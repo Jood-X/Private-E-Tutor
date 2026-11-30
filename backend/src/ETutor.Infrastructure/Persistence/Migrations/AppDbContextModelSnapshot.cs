@@ -3126,6 +3126,96 @@ namespace ETutor.Infrastructure.Persistence.Migrations
                     b.ToTable("StoredFiles", (string)null);
                 });
 
+            modelBuilder.Entity("ETutor.Domain.Progress.EnrollmentDailyActivity", b =>
+                {
+                    b.Property<Guid>("EnrollmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly>("ActivityDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("ActiveSeconds")
+                        .HasColumnType("int");
+
+                    b.Property<short>("AttemptsSubmitted")
+                        .HasColumnType("smallint");
+
+                    b.Property<short>("LessonsCompleted")
+                        .HasColumnType("smallint");
+
+                    b.HasKey("EnrollmentId", "ActivityDate");
+
+                    b.ToTable("EnrollmentDailyActivity", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_EnrollmentDailyActivity_NonNegative", "[ActiveSeconds] >= 0 AND [LessonsCompleted] >= 0 AND [AttemptsSubmitted] >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Progress.LessonProgress", b =>
+                {
+                    b.Property<Guid>("EnrollmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("LessonId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("CompletedAtUtc")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<DateTime>("FirstOpenedAtUtc")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<DateTime>("LastActivityAtUtc")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint");
+
+                    b.HasKey("EnrollmentId", "LessonId");
+
+                    b.HasIndex("LessonId");
+
+                    b.ToTable("LessonProgress", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_LessonProgress_Status", "[Status] IN (1, 2)");
+                        });
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Progress.ResourceProgress", b =>
+                {
+                    b.Property<Guid>("EnrollmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ResourceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("CompletedAtUtc")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<decimal>("CoveragePercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<DateTime>("LastActivityAtUtc")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<int>("VideoPositionSeconds")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("WatchedBitmap")
+                        .HasMaxLength(1080)
+                        .HasColumnType("varbinary(1080)");
+
+                    b.HasKey("EnrollmentId", "ResourceId");
+
+                    b.HasIndex("ResourceId");
+
+                    b.ToTable("ResourceProgress", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ResourceProgress_Coverage", "[CoveragePercent] BETWEEN 0 AND 100 AND [VideoPositionSeconds] >= 0");
+                        });
+                });
+
             modelBuilder.Entity("ETutor.Domain.Users.RefreshToken", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3707,6 +3797,47 @@ namespace ETutor.Infrastructure.Persistence.Migrations
                         .HasForeignKey("OwnerUserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Progress.EnrollmentDailyActivity", b =>
+                {
+                    b.HasOne("ETutor.Domain.Enrollments.Enrollment", null)
+                        .WithMany()
+                        .HasForeignKey("EnrollmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Progress.LessonProgress", b =>
+                {
+                    b.HasOne("ETutor.Domain.Enrollments.Enrollment", null)
+                        .WithMany()
+                        .HasForeignKey("EnrollmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ETutor.Domain.Content.Lesson", null)
+                        .WithMany()
+                        .HasForeignKey("LessonId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasAnnotation("ETutor:IntentionalCascade", true);
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Progress.ResourceProgress", b =>
+                {
+                    b.HasOne("ETutor.Domain.Enrollments.Enrollment", null)
+                        .WithMany()
+                        .HasForeignKey("EnrollmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ETutor.Domain.Content.LessonResource", null)
+                        .WithMany()
+                        .HasForeignKey("ResourceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasAnnotation("ETutor:IntentionalCascade", true);
                 });
 
             modelBuilder.Entity("ETutor.Domain.Users.RefreshToken", b =>

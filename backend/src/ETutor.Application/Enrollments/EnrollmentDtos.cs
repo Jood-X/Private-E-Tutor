@@ -19,7 +19,9 @@ public sealed record MyEnrollmentDto(
     EnrollmentStatus Status,
     string? DecisionNote,
     DateTime RequestedAtUtc,
-    DateTime? DecidedAtUtc);
+    DateTime? DecidedAtUtc,
+    int CompletedLessons,
+    int TotalLessons);
 
 /// <summary>An enrollment seen by the course's teacher.</summary>
 public sealed record TeacherEnrollmentDto(
@@ -33,4 +35,6 @@ public sealed record TeacherEnrollmentDto(
     string? RequestMessage,
     DateTime RequestedAtUtc,
     DateTime? DecidedAtUtc,
-    DateTime? LastActivityAtUtc);
+    DateTime? LastActivityAtUtc,
+    int CompletedLessons,
+    int TotalLessons);

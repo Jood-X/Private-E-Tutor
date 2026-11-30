@@ -58,7 +58,7 @@ localized messages**; codes are never renamed once published. They're defined in
 | 404 | Not found, **or exists but belongs to someone else** (prevents ID probing) | `common.not_found`, `catalog.country_not_found` |
 | 405 | Wrong HTTP method | `common.method_not_allowed` |
 | 409 | Conflict / concurrent modification | `auth.email_taken`, `enrollment.already_requested`, `common.concurrency_conflict` |
-| 422 | Valid input that breaks a business rule | `course.no_published_lesson`, `video.not_found`, `video.not_embeddable`, `video.unavailable` |
+| 422 | Valid input that breaks a business rule | `course.no_published_lesson`, `video.not_found`, `video.not_embeddable`, `video.unavailable`, `progress.required_resources_pending`, `progress.not_a_video` |
 | 503 | A dependency is temporarily unreachable; retry later | `video.provider_unavailable` |
 | 429 | Rate limited (`Retry-After` header set) | `common.rate_limited` |
 | 500 | Unexpected failure. Generic message only; no exception text, stack trace or SQL. | `common.unexpected` |
@@ -115,6 +115,10 @@ localized messages**; codes are never renamed once published. They're defined in
 | GET | `/api/v1/learning/courses/{id}` | Student | Course summary; outline only when approved |
 | GET | `/api/v1/learning/lessons/{id}` | Student (approved) | Lesson notes and resources |
 | GET | `/api/v1/resources/{id}/file` | Owner teacher or approved student | **File response** (not the envelope) |
+| POST | `/api/v1/learning/lessons/{id}/open` | Student (approved) | Start a lesson (never completes it); returns the lesson's progress |
+| POST | `/api/v1/learning/lessons/{id}/complete` | Student (approved) | Mark a notes-only lesson done (422 `progress.required_resources_pending` otherwise) |
+| POST | `/api/v1/learning/resources/{id}/complete` | Student (approved) | Mark a document or link done |
+| POST | `/api/v1/learning/resources/{id}/progress` | Student (approved) | Video report: `segments` watched, `positionSeconds`, `durationSeconds`; completes at 90 % unique coverage |
 | GET | `/api/v1/resources/{id}/playback` | Owner teacher or approved student | Provider and video ID for the in-app player (`no-store`) |
 
 ### Authentication

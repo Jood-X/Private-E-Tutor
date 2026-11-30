@@ -1,7 +1,9 @@
 using ETutor.Application.Abstractions;
 using ETutor.Application.Common;
 using ETutor.Application.Common.Results;
+using ETutor.Domain.Content;
 using ETutor.Domain.Enrollments;
+using ETutor.Domain.Progress;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
@@ -87,7 +89,7 @@ public sealed class TeacherEnrollmentService(
         return db.Enrollments.Where(item => item.Course!.TeacherId == teacherId);
     }
 
-    private static IQueryable<Row> Project(IQueryable<Enrollment> query) => query.Select(item => new Row(
+    private IQueryable<Row> Project(IQueryable<Enrollment> query) => query.Select(item => new Row(
         item.Id,
         item.CourseId,
         item.Course!.Title,
@@ -98,11 +100,17 @@ public sealed class TeacherEnrollmentService(
         item.RequestMessage,
         item.RequestedAtUtc,
         item.DecidedAtUtc,
-        item.LastActivityAtUtc));
+        item.LastActivityAtUtc,
+        db.Lessons.Count(lesson => lesson.CourseId == item.CourseId
+            && lesson.Status == ContentStatus.Published && lesson.Unit!.Status == ContentStatus.Published),
+        db.LessonProgress.Count(progress => progress.EnrollmentId == item.Id && progress.Status == LessonProgressStatus.Completed
+            && db.Lessons.Any(lesson => lesson.Id == progress.LessonId
+                && lesson.Status == ContentStatus.Published && lesson.Unit!.Status == ContentStatus.Published))));
 
     private TeacherEnrollmentDto ToDto(Row row) => new(
         row.Id, row.CourseId, row.CourseTitle, row.StudentId, row.StudentName, row.GradeName.Resolve(language.Code),
-        row.Status, row.RequestMessage, row.RequestedAtUtc, row.DecidedAtUtc, row.LastActivityAtUtc);
+        row.Status, row.RequestMessage, row.RequestedAtUtc, row.DecidedAtUtc, row.LastActivityAtUtc,
+        row.CompletedLessons, row.TotalLessons);
 
     private sealed record Row(
         Guid Id,
@@ -115,5 +123,7 @@ public sealed class TeacherEnrollmentService(
         string? RequestMessage,
         DateTime RequestedAtUtc,
         DateTime? DecidedAtUtc,
-        DateTime? LastActivityAtUtc);
+        DateTime? LastActivityAtUtc,
+        int TotalLessons,
+        int CompletedLessons);
 }

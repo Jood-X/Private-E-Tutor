@@ -5,6 +5,7 @@ using ETutor.Application.Courses;
 using ETutor.Application.Videos;
 using ETutor.Domain.Content;
 using ETutor.Domain.Enrollments;
+using ETutor.Domain.Progress;
 using Microsoft.EntityFrameworkCore;
 
 namespace ETutor.Application.Learning;
@@ -20,11 +21,14 @@ public sealed record StudentCourseDto(
     string TeacherName,
     Guid? EnrollmentId,
     EnrollmentStatus? EnrollmentStatus,
-    IReadOnlyList<StudentUnitDto>? Units);
+    IReadOnlyList<StudentUnitDto>? Units,
+    int CompletedLessons,
+    int TotalLessons);
 
 public sealed record StudentUnitDto(Guid Id, string Title, string Description, IReadOnlyList<StudentLessonDto> Lessons);
 
-public sealed record StudentLessonDto(Guid Id, string Title, string Summary, short? EstimatedMinutes);
+/// <summary>A lesson in the outline. <c>Status</c> is the student's progress (null until opened).</summary>
+public sealed record StudentLessonDto(Guid Id, string Title, string Summary, short? EstimatedMinutes, LessonProgressStatus? Status);
 
 /// <summary>A document ready to stream to the caller.</summary>
 public sealed record FileDownload(Stream Content, string ContentType, string FileName);
@@ -71,10 +75,12 @@ public sealed class LearningService(
             return Error.NotFound(ErrorCodes.Course.NotFound, "Course not found.");
         }
 
-        IReadOnlyList<StudentUnitDto>? units = approved ? await LoadOutlineAsync(courseId, cancellationToken) : null;
+        IReadOnlyList<StudentUnitDto>? units = approved ? await LoadOutlineAsync(courseId, course!.Enrollment!.Id, cancellationToken) : null;
+        var lessons = units?.SelectMany(unit => unit.Lessons).ToList() ?? [];
         return new StudentCourseDto(
             course!.Id, course.Title, course.Description, course.SubjectName.Resolve(language.Code), course.GradeName.Resolve(language.Code),
-            course.TeacherId, course.TeacherName, course.Enrollment?.Id, course.Enrollment?.Status, units);
+            course.TeacherId, course.TeacherName, course.Enrollment?.Id, course.Enrollment?.Status, units,
+            lessons.Count(lesson => lesson.Status == LessonProgressStatus.Completed), lessons.Count);
     }
 
     public async Task<Result<LessonDetailDto>> GetLessonAsync(Guid lessonId, CancellationToken cancellationToken) =>
@@ -137,7 +143,8 @@ public sealed class LearningService(
         return new VideoPlaybackDto(video.Id, video.Provider, video.ProviderAssetId, video.Title, video.DurationSeconds);
     }
 
-    private IQueryable<Lesson> VisibleLessons()
+    /// <summary>Lessons the current student may open (shared with progress tracking so both use one access rule).</summary>
+    internal IQueryable<Lesson> VisibleLessons()
     {
         var studentId = currentUser.RequireUserId();
         return db.Lessons.Where(lesson =>
@@ -147,7 +154,7 @@ public sealed class LearningService(
             && db.Enrollments.Any(e => e.CourseId == lesson.CourseId && e.StudentId == studentId && e.Status == EnrollmentStatus.Approved));
     }
 
-    private async Task<IReadOnlyList<StudentUnitDto>> LoadOutlineAsync(Guid courseId, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<StudentUnitDto>> LoadOutlineAsync(Guid courseId, Guid enrollmentId, CancellationToken cancellationToken)
     {
         var units = await db.Units.AsNoTracking()
             .Where(unit => unit.CourseId == courseId && unit.Status == ContentStatus.Published)
@@ -159,9 +166,13 @@ public sealed class LearningService(
             .OrderBy(lesson => lesson.SortOrder)
             .Select(lesson => new { lesson.UnitId, lesson.Id, lesson.Title, lesson.Summary, lesson.EstimatedMinutes })
             .ToListAsync(cancellationToken);
+        var statuses = await db.LessonProgress.AsNoTracking()
+            .Where(progress => progress.EnrollmentId == enrollmentId)
+            .ToDictionaryAsync(progress => progress.LessonId, progress => progress.Status, cancellationToken);
         var byUnit = lessons.ToLookup(lesson => lesson.UnitId);
         return units.ConvertAll(unit => new StudentUnitDto(
             unit.Id, unit.Title, unit.Description,
-            byUnit[unit.Id].Select(lesson => new StudentLessonDto(lesson.Id, lesson.Title, lesson.Summary, lesson.EstimatedMinutes)).ToList()));
+            byUnit[unit.Id].Select(lesson => new StudentLessonDto(
+                lesson.Id, lesson.Title, lesson.Summary, lesson.EstimatedMinutes, statuses.TryGetValue(lesson.Id, out var status) ? status : null)).ToList()));
     }
 }

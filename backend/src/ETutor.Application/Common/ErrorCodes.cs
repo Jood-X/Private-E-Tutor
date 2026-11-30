@@ -64,6 +64,14 @@ public static class ErrorCodes
         public const string ProviderUnavailable = "video.provider_unavailable";
     }
 
+    public static class Progress
+    {
+        public const string RequiredResourcesPending = "progress.required_resources_pending";
+        public const string VideoCompletesByWatching = "progress.video_completes_by_watching";
+        public const string NotAVideo = "progress.not_a_video";
+        public const string DurationUnknown = "progress.duration_unknown";
+    }
+
     public static class Enrollment
     {
         public const string NotFound = "enrollment.not_found";

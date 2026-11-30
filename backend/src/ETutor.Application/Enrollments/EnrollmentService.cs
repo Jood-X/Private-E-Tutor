@@ -3,6 +3,7 @@ using ETutor.Application.Common;
 using ETutor.Application.Common.Results;
 using ETutor.Domain.Content;
 using ETutor.Domain.Enrollments;
+using ETutor.Domain.Progress;
 using ETutor.Domain.Users;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -111,7 +112,7 @@ public sealed class EnrollmentService(
         return row is null ? Error.NotFound(ErrorCodes.Enrollment.NotFound, "Enrollment not found.") : ToDto(row);
     }
 
-    private static IQueryable<Row> Project(IQueryable<Enrollment> query) => query.Select(item => new Row(
+    private IQueryable<Row> Project(IQueryable<Enrollment> query) => query.Select(item => new Row(
         item.Id,
         item.CourseId,
         item.Course!.Title,
@@ -120,11 +121,16 @@ public sealed class EnrollmentService(
         item.Status,
         item.DecisionNote,
         item.RequestedAtUtc,
-        item.DecidedAtUtc));
+        item.DecidedAtUtc,
+        db.Lessons.Count(lesson => lesson.CourseId == item.CourseId
+            && lesson.Status == ContentStatus.Published && lesson.Unit!.Status == ContentStatus.Published),
+        db.LessonProgress.Count(progress => progress.EnrollmentId == item.Id && progress.Status == LessonProgressStatus.Completed
+            && db.Lessons.Any(lesson => lesson.Id == progress.LessonId
+                && lesson.Status == ContentStatus.Published && lesson.Unit!.Status == ContentStatus.Published))));
 
     private MyEnrollmentDto ToDto(Row row) => new(
         row.Id, row.CourseId, row.CourseTitle, row.SubjectName.Resolve(language.Code), row.TeacherName,
-        row.Status, row.DecisionNote, row.RequestedAtUtc, row.DecidedAtUtc);
+        row.Status, row.DecisionNote, row.RequestedAtUtc, row.DecidedAtUtc, row.CompletedLessons, row.TotalLessons);
 
     private sealed record Row(
         Guid Id,
@@ -135,5 +141,7 @@ public sealed class EnrollmentService(
         EnrollmentStatus Status,
         string? DecisionNote,
         DateTime RequestedAtUtc,
-        DateTime? DecidedAtUtc);
+        DateTime? DecidedAtUtc,
+        int TotalLessons,
+        int CompletedLessons);
 }

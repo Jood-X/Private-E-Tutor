@@ -4,6 +4,7 @@ using ETutor.Domain.Catalog;
 using ETutor.Domain.Content;
 using ETutor.Domain.Enrollments;
 using ETutor.Domain.Files;
+using ETutor.Domain.Progress;
 using ETutor.Domain.Users;
 using ETutor.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
@@ -56,6 +57,12 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<LessonResource> LessonResources => Set<LessonResource>();
 
     public DbSet<VideoAsset> VideoAssets => Set<VideoAsset>();
+
+    public DbSet<LessonProgress> LessonProgress => Set<LessonProgress>();
+
+    public DbSet<ResourceProgress> ResourceProgress => Set<ResourceProgress>();
+
+    public DbSet<EnrollmentDailyActivity> DailyActivity => Set<EnrollmentDailyActivity>();
 
     public DbSet<StoredFile> StoredFiles => Set<StoredFile>();
 

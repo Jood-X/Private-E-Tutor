@@ -6,7 +6,7 @@ namespace ETutor.IntegrationTests.Infrastructure;
 
 /// <summary>
 /// Stands in for YouTube: parses links with the real parser and answers lookups by the video ID's prefix, so tests
-/// sharing one host never interfere. "missing" → not found, "noembed" → embedding off, "outage" → provider down;
+/// sharing one host never interfere. "missing" → not found, "noembed" → embedding off, "outage" → provider down, "nodur" → found without a duration;
 /// anything else is a 10-minute video titled "Lecture {id}".
 /// </summary>
 public sealed class FakeVideoProvider : IVideoProvider
@@ -25,6 +25,8 @@ public sealed class FakeVideoProvider : IVideoProvider
             _ when assetId.StartsWith("missing", StringComparison.Ordinal) => new(VideoLookupStatus.NotFound),
             _ when assetId.StartsWith("noembed", StringComparison.Ordinal) => new(VideoLookupStatus.NotEmbeddable),
             _ when assetId.StartsWith("outage", StringComparison.Ordinal) => new(VideoLookupStatus.ProviderUnavailable),
+            // Like a keyless (oEmbed) lookup: title and thumbnail, but no duration.
+            _ when assetId.StartsWith("nodur", StringComparison.Ordinal) => VideoLookup.Found(new VideoMetadata($"Lecture {assetId}", null, null)),
             _ => VideoLookup.Found(new VideoMetadata($"Lecture {assetId}", 600, $"https://i.ytimg.com/vi/{assetId}/mqdefault.jpg")),
         };
         return Task.FromResult(result);

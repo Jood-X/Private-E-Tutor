@@ -5,6 +5,7 @@ using ETutor.Application.Courses;
 using ETutor.Application.Discovery;
 using ETutor.Application.Enrollments;
 using ETutor.Application.Learning;
+using ETutor.Application.Progress;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -18,7 +19,8 @@ namespace ETutor.Api.Controllers;
 public sealed class LearningController(
     DiscoveryService discovery,
     EnrollmentService enrollments,
-    LearningService learning) : ApiControllerBase
+    LearningService learning,
+    ProgressService progress) : ApiControllerBase
 {
     [HttpGet("teachers")]
     [ProducesResponseType<ApiResponse<PagedResult<TeacherCardDto>>>(StatusCodes.Status200OK)]
@@ -69,4 +71,40 @@ public sealed class LearningController(
     [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<LessonDetailDto>>> GetLesson(Guid lessonId, CancellationToken cancellationToken) =>
         FromResult(await learning.GetLessonAsync(lessonId, cancellationToken));
+
+    /// <summary>The student opened a lesson: starts its progress (opening never completes it). Returns the lesson's progress.</summary>
+    [HttpPost("learning/lessons/{lessonId:guid}/open")]
+    [ProducesResponseType<ApiResponse<LessonProgressDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ApiResponse<LessonProgressDto>>> OpenLesson(Guid lessonId, CancellationToken cancellationToken) =>
+        FromResult(await progress.OpenLessonAsync(lessonId, cancellationToken));
+
+    /// <summary>Marks a lesson without required resources (notes only) as done; 422 if it has required resources.</summary>
+    [HttpPost("learning/lessons/{lessonId:guid}/complete")]
+    [ProducesResponseType<ApiResponse<LessonProgressDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<ActionResult<ApiResponse<LessonProgressDto>>> CompleteLesson(Guid lessonId, CancellationToken cancellationToken) =>
+        FromResult(await progress.CompleteLessonAsync(lessonId, cancellationToken));
+
+    /// <summary>Marks a document or link as done (videos complete by watching).</summary>
+    [HttpPost("learning/resources/{resourceId:guid}/complete")]
+    [ProducesResponseType<ApiResponse<LessonProgressDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<ActionResult<ApiResponse<LessonProgressDto>>> CompleteResource(Guid resourceId, CancellationToken cancellationToken) =>
+        FromResult(await progress.CompleteResourceAsync(resourceId, cancellationToken));
+
+    /// <summary>
+    /// A batched video report: segments watched since the last report, the current position, and the duration the
+    /// player sees. Coverage counts unique 5-second buckets; the video completes at 90 %.
+    /// </summary>
+    [HttpPost("learning/resources/{resourceId:guid}/progress")]
+    [ProducesResponseType<ApiResponse<LessonProgressDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<ActionResult<ApiResponse<LessonProgressDto>>> ReportVideo(
+        Guid resourceId, VideoProgressReport report, CancellationToken cancellationToken) =>
+        FromResult(await progress.ReportVideoAsync(resourceId, report, cancellationToken));
 }

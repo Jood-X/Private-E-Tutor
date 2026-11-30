@@ -3,6 +3,7 @@ using ETutor.Domain.Catalog;
 using ETutor.Domain.Content;
 using ETutor.Domain.Enrollments;
 using ETutor.Domain.Files;
+using ETutor.Domain.Progress;
 using ETutor.Domain.Users;
 using Microsoft.EntityFrameworkCore;
 
@@ -51,6 +52,12 @@ public interface IAppDbContext
     DbSet<VideoAsset> VideoAssets { get; }
 
     DbSet<StoredFile> StoredFiles { get; }
+
+    DbSet<LessonProgress> LessonProgress { get; }
+
+    DbSet<ResourceProgress> ResourceProgress { get; }
+
+    DbSet<EnrollmentDailyActivity> DailyActivity { get; }
 
     DbSet<Enrollment> Enrollments { get; }
 

@@ -1,5 +1,31 @@
 # Progress
 
+## Phase 5a: Learning progress, backend (2026-11-30)
+
+### Implemented and tested
+* Migration `LearningProgress`: `LessonProgress`, `ResourceProgress` (watched bitmap, coverage, position) and
+  `EnrollmentDailyActivity`, with check constraints; progress cascades from its lesson/resource and restricts on the enrollment.
+* `ProgressPolicy` (Domain, pure): 5-second buckets, only fully watched buckets count, a short final bucket counts when the
+  end is reached, unique coverage, video done at 90 %, lesson done when all required resources are (notes-only lessons when
+  marked done).
+* `ProgressService` + endpoints: open lesson, mark lesson done, mark document/link done, batched video reports. Each write
+  updates the enrollment's last activity (set-based, no row-version clash) and the student's local day in one transaction;
+  a lost race inserting the first progress row is retried once. Reports are validated (segment count, 600 s cap, positions).
+* Course progress everywhere it's shown: lesson status in the student's outline, completed/total lessons on "My learning"
+  and on the teacher's student list (with last activity).
+
+### Checks run
+| Check | Result |
+|---|---|
+| `scripts/check-all.ps1` | all passed |
+| Backend unit tests | **118 passed** (+16 progress rules) |
+| Backend integration tests | **92 passed** (+8: open never completes, 90 % completes the lesson and every view agrees, daily activity, re-watching doesn't inflate, required vs optional resources, notes-only lessons, only approved students, invalid reports, player-supplied duration) |
+| Migration applied to the dev database | yes |
+
+### Not done yet (Phase 5a mobile)
+* App: report watching from the player, "Mark as done" for documents/links/notes-only lessons, progress bars on My learning,
+  the course outline and the teacher's student list.
+
 ## Phase 4b: Video, mobile (2026-11-24)
 
 ### Implemented and tested
