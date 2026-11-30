@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/routes.dart';
+import '../../../design_system/components/app_progress_bar.dart';
 import '../../../design_system/components/app_state_views.dart';
 import '../../../design_system/components/app_status_chip.dart';
 import '../../../design_system/tokens/app_colors.dart';
@@ -118,6 +119,14 @@ class _EnrollmentCard extends StatelessWidget {
           if (item.decisionNote case final note? when note.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.xs),
             Text(l10n.decisionNoteFromTeacher(note), style: textTheme.bodyMedium?.copyWith(color: AppColors.inkMuted)),
+          ],
+          if (item.status == EnrollmentStatus.approved && item.totalLessons > 0) ...[
+            const SizedBox(height: AppSpacing.sm),
+            AppProgressBar(
+              completed: item.completedLessons,
+              total: item.totalLessons,
+              label: l10n.lessonsProgress(item.completedLessons, item.totalLessons),
+            ),
           ],
         ],
       ),

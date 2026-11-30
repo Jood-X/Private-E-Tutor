@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -14,20 +17,63 @@ const _embedHosts = {'www.youtube-nocookie.com', 'www.youtube.com', 'youtube.com
 
 /// The official YouTube embed in a WebView: YouTube's own controls (captions, quality, fullscreen), privacy-enhanced
 /// mode (youtube-nocookie.com), and fullscreen shown in landscape on a separate route.
+/// One reading of the player: where playback is, how long the video is, and whether it is playing.
+typedef PlaybackSample = ({double currentTime, double? duration, bool playing});
+
 class YouTubeEmbed extends StatefulWidget {
-  const YouTubeEmbed({required this.videoId, required this.languageCode, super.key});
+  const YouTubeEmbed({
+    required this.videoId,
+    required this.languageCode,
+    this.startSeconds = 0,
+    this.onSample,
+    super.key,
+  });
 
   final String videoId;
   final String languageCode;
 
+  /// Where to resume (the student's last position).
+  final int startSeconds;
+
+  /// Called about once a second while the player page is loaded (for progress tracking).
+  final ValueChanged<PlaybackSample>? onSample;
+
   /// The embed page for [videoId]. The student pressed "play", so it starts playing.
-  static Uri embedUri(String videoId, String languageCode) => Uri.https('www.youtube-nocookie.com', '/embed/$videoId', {
-    'autoplay': '1',
-    'playsinline': '1',
-    'rel': '0',
-    'hl': languageCode,
-    'cc_lang_pref': languageCode,
-  });
+  static Uri embedUri(String videoId, String languageCode, {int startSeconds = 0}) =>
+      Uri.https('www.youtube-nocookie.com', '/embed/$videoId', {
+        'autoplay': '1',
+        'playsinline': '1',
+        'rel': '0',
+        'hl': languageCode,
+        'cc_lang_pref': languageCode,
+        if (startSeconds > 0) 'start': '$startSeconds',
+      });
+
+  /// Reads the page's HTML5 video element (the embed page is the top-level document, so it is readable).
+  static const sampleScript =
+      "(() => { const v = document.querySelector('video'); "
+      "return v ? JSON.stringify([v.currentTime, v.duration, !v.paused && !v.ended]) : ''; })()";
+
+  /// Parses [sampleScript]'s result. Android returns the JSON string itself JSON-encoded, so decode until it is a list.
+  static PlaybackSample? parseSample(Object? raw) {
+    Object? value = raw;
+    for (var i = 0; i < 2 && value is String; i++) {
+      if (value.isEmpty) return null;
+      try {
+        value = jsonDecode(value);
+      } on FormatException {
+        return null;
+      }
+    }
+
+    if (value is! List || value.length != 3 || value[0] is! num) return null;
+    final duration = value[1];
+    return (
+      currentTime: (value[0] as num).toDouble(),
+      duration: duration is num && duration.isFinite && duration > 0 ? duration.toDouble() : null,
+      playing: value[2] == true,
+    );
+  }
 
   @override
   State<YouTubeEmbed> createState() => _YouTubeEmbedState();
@@ -36,6 +82,7 @@ class YouTubeEmbed extends StatefulWidget {
 class _YouTubeEmbedState extends State<YouTubeEmbed> {
   late final WebViewController _controller;
   bool _loading = true;
+  Timer? _sampler;
 
   @override
   void initState() {
@@ -47,7 +94,11 @@ class _YouTubeEmbedState extends State<YouTubeEmbed> {
           ..setNavigationDelegate(
             NavigationDelegate(
               onPageFinished: (_) {
-                if (mounted) setState(() => _loading = false);
+                if (!mounted) return;
+                setState(() => _loading = false);
+                if (widget.onSample != null) {
+                  _sampler ??= Timer.periodic(const Duration(seconds: 1), (_) => _readPlayback());
+                }
               },
               onNavigationRequest: (request) {
                 final uri = Uri.tryParse(request.url);
@@ -64,7 +115,7 @@ class _YouTubeEmbedState extends State<YouTubeEmbed> {
             ),
           )
           ..loadRequest(
-            YouTubeEmbed.embedUri(widget.videoId, widget.languageCode),
+            YouTubeEmbed.embedUri(widget.videoId, widget.languageCode, startSeconds: widget.startSeconds),
             headers: const {'Referer': youtubeEmbedReferer},
           );
 
@@ -76,6 +127,17 @@ class _YouTubeEmbedState extends State<YouTubeEmbed> {
   }
 
   bool _fullscreen = false;
+
+  Future<void> _readPlayback() async {
+    try {
+      final sample = YouTubeEmbed.parseSample(
+        await _controller.runJavaScriptReturningResult(YouTubeEmbed.sampleScript),
+      );
+      if (sample != null && mounted) widget.onSample?.call(sample);
+    } on Object {
+      // The page may be navigating or not ready yet; the next tick tries again.
+    }
+  }
 
   void _enterFullscreen(Widget video, void Function() onHidden) {
     _fullscreen = true;
@@ -112,6 +174,7 @@ class _YouTubeEmbedState extends State<YouTubeEmbed> {
 
   @override
   void dispose() {
+    _sampler?.cancel();
     if (_fullscreen) _restoreOrientation();
     super.dispose();
   }

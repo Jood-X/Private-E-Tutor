@@ -86,11 +86,11 @@ void main() {
         tester,
         VideoPlayerScreen(
           createController: () => VideoPlaybackCubit(repository: learning, resourceId: 'r-3'),
-          playerBuilder: (_, playback) => Text('playing ${playback.assetId}'),
+          playerBuilder: (_, playback, start) => Text('playing ${playback.assetId} from $start'),
         ),
       );
 
-      expect(find.text('playing dQw4w9WgXcQ'), findsOneWidget);
+      expect(find.text('playing dQw4w9WgXcQ from 0'), findsOneWidget);
     });
 
     testWidgets('a video that is no longer available shows a localized error with retry', (tester) async {
@@ -103,7 +103,7 @@ void main() {
         tester,
         VideoPlayerScreen(
           createController: () => VideoPlaybackCubit(repository: learning, resourceId: 'r-3'),
-          playerBuilder: (_, _) => const Text('player'),
+          playerBuilder: (_, _, _) => const Text('player'),
         ),
       );
 

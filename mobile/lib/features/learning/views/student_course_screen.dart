@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/routes.dart';
+import '../../../design_system/components/app_progress_bar.dart';
 import '../../../design_system/components/app_status_chip.dart';
 import '../../../design_system/tokens/app_colors.dart';
 import '../../../design_system/tokens/app_dimensions.dart';
@@ -76,6 +77,14 @@ class _Course extends StatelessWidget {
         ],
         const SizedBox(height: AppSpacing.lg),
         if (units != null) ...[
+          if (course.totalLessons > 0) ...[
+            AppProgressBar(
+              completed: course.completedLessons,
+              total: course.totalLessons,
+              label: l10n.lessonsProgress(course.completedLessons, course.totalLessons),
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
           for (final unit in units) ...[_UnitSection(unit: unit), const SizedBox(height: AppSpacing.md)],
         ] else ...[
           _InfoBanner(text: status == EnrollmentStatus.pending ? l10n.coursePendingInfo : l10n.courseLockedInfo),
@@ -132,7 +141,7 @@ class _UnitSection extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
                   child: Row(
                     children: [
-                      const Icon(Icons.play_lesson_outlined, size: 20, color: AppColors.primary),
+                      _LessonStatusIcon(status: lesson.status),
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(child: Text(lesson.title, style: textTheme.bodyLarge)),
                       if (lesson.estimatedMinutes case final minutes?)
@@ -167,4 +176,22 @@ class _InfoBanner extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// Done, started or not started, with a spoken label (the icon alone carries no meaning for screen readers).
+class _LessonStatusIcon extends StatelessWidget {
+  const _LessonStatusIcon({required this.status});
+
+  final LessonProgressStatus? status;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final (icon, color, label) = switch (status) {
+      LessonProgressStatus.completed => (Icons.check_circle_rounded, AppColors.success, l10n.progressCompleted),
+      LessonProgressStatus.inProgress => (Icons.timelapse_rounded, AppColors.primary, l10n.progressInProgress),
+      null => (Icons.play_lesson_outlined, AppColors.inkMuted, null),
+    };
+    return Semantics(label: label, child: Icon(icon, size: 20, color: color));
+  }
 }

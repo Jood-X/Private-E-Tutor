@@ -117,6 +117,9 @@ void registerContentControllers(
     ..registerFactoryParam<StudentLessonCubit, String, void>(
       (lessonId, _) => StudentLessonCubit(repository: learning, lessonId: lessonId),
     )
+    ..registerFactoryParam<LessonProgressCubit, String, void>(
+      (lessonId, _) => LessonProgressCubit(repository: learning, lessonId: lessonId),
+    )
     ..registerFactoryParam<VideoPlaybackCubit, String, void>(
       (resourceId, _) => VideoPlaybackCubit(repository: learning, resourceId: resourceId),
     );

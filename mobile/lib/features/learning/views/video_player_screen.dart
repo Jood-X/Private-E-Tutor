@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -11,19 +13,29 @@ import '../../../design_system/tokens/app_dimensions.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../content/models/content_models.dart';
 import '../controllers/learning_cubits.dart';
+import '../controllers/watch_tracker.dart';
 import 'youtube_embed.dart';
 
 /// Builds the actual player. Injected so widget tests can replace the WebView-based YouTube player.
-typedef VideoPlayerBuilder = Widget Function(BuildContext context, VideoPlayback playback);
+typedef VideoPlayerBuilder = Widget Function(BuildContext context, VideoPlayback playback, int startSeconds);
 
-Widget youtubePlayer(BuildContext context, VideoPlayback playback) => YouTubePlayerView(playback: playback);
+Widget youtubePlayer(BuildContext context, VideoPlayback playback, int startSeconds) =>
+    YouTubePlayerView(playback: playback, startSeconds: startSeconds);
 
 /// Plays one lesson video. Playback details are fetched first (only approved students and the teacher get them).
 class VideoPlayerScreen extends StatelessWidget {
-  const VideoPlayerScreen({required this.createController, this.playerBuilder = youtubePlayer, super.key});
+  const VideoPlayerScreen({
+    required this.createController,
+    this.playerBuilder = youtubePlayer,
+    this.startSeconds = 0,
+    super.key,
+  });
 
   final VideoPlaybackCubit Function() createController;
   final VideoPlayerBuilder playerBuilder;
+
+  /// Where to resume (the student's last position).
+  final int startSeconds;
 
   @override
   Widget build(BuildContext context) => BlocProvider(
@@ -31,7 +43,7 @@ class VideoPlayerScreen extends StatelessWidget {
     child: BlocBuilder<VideoPlaybackCubit, Loadable<VideoPlayback>>(
       builder: (context, state) {
         final playback = state.value;
-        if (playback != null) return playerBuilder(context, playback);
+        if (playback != null) return playerBuilder(context, playback, startSeconds);
         final l10n = AppLocalizations.of(context);
         return Scaffold(
           appBar: AppBar(),
@@ -55,42 +67,129 @@ class VideoPlayerScreen extends StatelessWidget {
 }
 
 /// The video page: the YouTube player on top (its own controls: captions, quality, fullscreen), details below.
-class YouTubePlayerView extends StatelessWidget {
-  const YouTubePlayerView({required this.playback, super.key});
+/// Watched stretches are reported every [reportInterval] and once more when the student leaves.
+class YouTubePlayerView extends StatefulWidget {
+  const YouTubePlayerView({required this.playback, this.startSeconds = 0, super.key});
+
+  static const reportInterval = Duration(seconds: 15);
 
   final VideoPlayback playback;
+  final int startSeconds;
+
+  @override
+  State<YouTubePlayerView> createState() => _YouTubePlayerViewState();
+}
+
+class _YouTubePlayerViewState extends State<YouTubePlayerView> {
+  final _tracker = WatchTracker();
+  final List<WatchedSegment> _unsent = [];
+  Timer? _reporter;
+  bool _leaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _reporter = Timer.periodic(YouTubePlayerView.reportInterval, (_) => _report());
+  }
+
+  @override
+  void dispose() {
+    _reporter?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _report() async {
+    _unsent.addAll(_tracker.takeSegments());
+    if (_unsent.isEmpty) return;
+    final batch = List<WatchedSegment>.of(_unsent);
+    _unsent.clear();
+    final sent = await context.read<VideoPlaybackCubit>().report(
+      segments: batch,
+      positionSeconds: _tracker.positionSeconds,
+      durationSeconds: _tracker.durationSeconds,
+    );
+    // Keep a failed batch for the next report (e.g. a brief network drop).
+    if (!sent) _unsent.insertAll(0, batch);
+  }
+
+  /// Sends what is left before leaving, so the lesson shows up-to-date progress.
+  Future<void> _leave() async {
+    if (_leaving) return;
+    _leaving = true;
+    _reporter?.cancel();
+    await _report();
+    if (mounted) Navigator.of(context).pop();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
-    final duration = playback.durationSeconds;
-    return Scaffold(
-      appBar: AppBar(title: Text(playback.title, maxLines: 1, overflow: TextOverflow.ellipsis)),
-      body: SafeArea(
-        top: false,
-        child: ListView(
-          children: [
-            // Player interface and captions follow the app language.
-            YouTubeEmbed(videoId: playback.assetId, languageCode: Localizations.localeOf(context).languageCode),
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.pageGutter),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(playback.title, style: textTheme.titleLarge),
-                  if (duration != null) ...[
+    final duration = widget.playback.durationSeconds;
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _leave();
+      },
+      child: Scaffold(
+        appBar: AppBar(title: Text(widget.playback.title, maxLines: 1, overflow: TextOverflow.ellipsis)),
+        body: SafeArea(
+          top: false,
+          child: ListView(
+            children: [
+              // Player interface and captions follow the app language.
+              YouTubeEmbed(
+                videoId: widget.playback.assetId,
+                languageCode: Localizations.localeOf(context).languageCode,
+                startSeconds: widget.startSeconds,
+                onSample:
+                    (sample) => _tracker.sample(
+                      currentTime: sample.currentTime,
+                      playing: sample.playing,
+                      duration: sample.duration,
+                    ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.pageGutter),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(widget.playback.title, style: textTheme.titleLarge),
                     const SizedBox(height: AppSpacing.xs),
-                    Semantics(
-                      label: l10n.videoDuration(formatDuration(duration)),
-                      excludeSemantics: true,
-                      child: AppStatusChip(label: formatDuration(duration)),
+                    Wrap(
+                      spacing: AppSpacing.xs,
+                      runSpacing: AppSpacing.xs,
+                      children: [
+                        if (duration != null)
+                          Semantics(
+                            label: l10n.videoDuration(formatDuration(duration)),
+                            excludeSemantics: true,
+                            child: AppStatusChip(label: formatDuration(duration)),
+                          ),
+                        ValueListenableBuilder<ResourceProgress?>(
+                          valueListenable: context.read<VideoPlaybackCubit>().watched,
+                          builder:
+                              (_, watched, _) =>
+                                  watched == null
+                                      ? const SizedBox.shrink()
+                                      : Semantics(
+                                        liveRegion: true,
+                                        child: AppStatusChip(
+                                          label:
+                                              watched.isCompleted
+                                                  ? l10n.videoWatched
+                                                  : l10n.videoWatchedPercent(watched.coveragePercent.floor()),
+                                          tone: watched.isCompleted ? StatusTone.success : StatusTone.info,
+                                        ),
+                                      ),
+                        ),
+                      ],
                     ),
                   ],
-                ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -116,11 +215,23 @@ class _PlayerPlaceholder extends StatelessWidget {
 }
 
 /// The lesson's video card: 16:9 thumbnail, a large play button, duration at the trailing edge, title below.
+/// Watch progress shown on a video tile: "Watched", "45% watched", or nothing before the first report.
+String? videoProgressLabel(AppLocalizations l10n, ResourceProgress? progress) => switch (progress) {
+  ResourceProgress(isCompleted: true) => l10n.videoWatched,
+  ResourceProgress(:final coveragePercent) when coveragePercent >= 1 => l10n.videoWatchedPercent(
+    coveragePercent.floor(),
+  ),
+  _ => null,
+};
+
 class VideoTile extends StatelessWidget {
-  const VideoTile({required this.resource, required this.onPlay, super.key});
+  const VideoTile({required this.resource, required this.onPlay, this.progress, super.key});
 
   final LessonResource resource;
   final VoidCallback onPlay;
+
+  /// The student's progress on this video, if any.
+  final ResourceProgress? progress;
 
   @override
   Widget build(BuildContext context) {
@@ -128,11 +239,13 @@ class VideoTile extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final video = resource.video;
     final available = video?.isAvailable ?? true;
+    final watchedLabel = videoProgressLabel(l10n, progress);
     final duration = video?.durationSeconds;
     final label = [
       l10n.playVideo(resource.title),
       if (duration != null) l10n.videoDuration(formatDuration(duration)),
       if (resource.isRequired) l10n.resourceRequired,
+      if (watchedLabel != null) watchedLabel,
     ].join(', ');
 
     return Semantics(
@@ -209,6 +322,26 @@ class VideoTile extends StatelessWidget {
                       children: [
                         Text(resource.title, style: textTheme.titleSmall),
                         if (!available) Text(l10n.videoUnavailableTile, style: textTheme.bodySmall),
+                        if (available && watchedLabel != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: AppSpacing.xxs),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  progress!.isCompleted ? Icons.check_circle_rounded : Icons.timelapse_rounded,
+                                  size: 16,
+                                  color: progress!.isCompleted ? AppColors.success : AppColors.inkMuted,
+                                ),
+                                const SizedBox(width: AppSpacing.xxs),
+                                Text(
+                                  watchedLabel,
+                                  style: textTheme.bodySmall?.copyWith(
+                                    color: progress!.isCompleted ? AppColors.success : AppColors.inkMuted,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                       ],
                     ),
                   ),

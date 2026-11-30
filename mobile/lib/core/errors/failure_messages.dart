@@ -49,6 +49,7 @@ String? messageForCode(String? code, AppLocalizations l10n) => switch (code) {
   'course.invalid_link' => l10n.errorInvalidLink,
   'course.invalid_catalog_selection' => l10n.errorInvalidCatalogSelection,
   'common.concurrency_conflict' => l10n.errorConcurrency,
+  'progress.required_resources_pending' => l10n.errorRequiredResourcesPending,
   'video.invalid_url' => l10n.errorVideoInvalidUrl,
   'video.not_found' => l10n.errorVideoNotFound,
   'video.not_embeddable' => l10n.errorVideoNotEmbeddable,

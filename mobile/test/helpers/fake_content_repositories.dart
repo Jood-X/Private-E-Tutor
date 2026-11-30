@@ -195,6 +195,49 @@ class FakeLearningRepository implements LearningRepository {
   @override
   Future<ApiResult<VideoPlayback>> getPlayback(String resourceId) async => playbackResult;
 
+  /// Progress returned by every progress call; tests change it to simulate the server.
+  LessonProgress progress = const LessonProgress(
+    lessonId: 'l-1',
+    status: LessonProgressStatus.inProgress,
+    resources: [],
+  );
+  ApiResult<LessonProgress>? progressError;
+  final List<String> openedLessons = [];
+  final List<String> completedLessons = [];
+  final List<String> completedResources = [];
+  final List<(String, List<WatchedSegment>, int, int?)> videoReports = [];
+
+  Future<ApiResult<LessonProgress>> _progress() async => progressError ?? ApiSuccess(progress);
+
+  @override
+  Future<ApiResult<LessonProgress>> openLesson(String lessonId) {
+    openedLessons.add(lessonId);
+    return _progress();
+  }
+
+  @override
+  Future<ApiResult<LessonProgress>> completeLesson(String lessonId) {
+    completedLessons.add(lessonId);
+    return _progress();
+  }
+
+  @override
+  Future<ApiResult<LessonProgress>> completeResource(String resourceId) {
+    completedResources.add(resourceId);
+    return _progress();
+  }
+
+  @override
+  Future<ApiResult<LessonProgress>> reportVideo(
+    String resourceId, {
+    required List<WatchedSegment> segments,
+    required int positionSeconds,
+    int? durationSeconds,
+  }) {
+    videoReports.add((resourceId, segments, positionSeconds, durationSeconds));
+    return _progress();
+  }
+
   @override
   Future<ApiResult<Paged<TeacherCard>>> searchTeachers(TeacherQuery query, {int page = 1}) {
     searches.add((query, page));

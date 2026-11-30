@@ -94,6 +94,7 @@ void main() {
       tester,
       StudentLessonScreen(
         createController: () => StudentLessonCubit(repository: learning, lessonId: 'l-1'),
+        createProgressController: () => LessonProgressCubit(repository: learning, lessonId: 'l-1'),
         openLink: (uri) async {
           opened.add(uri);
           return true;

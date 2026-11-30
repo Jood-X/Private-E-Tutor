@@ -808,5 +808,72 @@
   "errorVideoProviderUnavailable": "YouTube can't be reached right now. Try again in a moment.",
   "@errorVideoProviderUnavailable": {
     "description": "video.provider_unavailable"
+  },
+  "videoWatched": "Watched",
+  "@videoWatched": {
+    "description": "Chip on the player when the video counts as watched."
+  },
+  "videoWatchedPercent": "{percent}% watched",
+  "@videoWatchedPercent": {
+    "description": "Chip on the player with unique coverage.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "progressInProgress": "In progress",
+  "@progressInProgress": {
+    "description": "Lesson status chip."
+  },
+  "progressCompleted": "Completed",
+  "@progressCompleted": {
+    "description": "Lesson status chip."
+  },
+  "progressDone": "Done",
+  "@progressDone": {
+    "description": "Resource marked done."
+  },
+  "actionMarkDone": "Mark as done",
+  "@actionMarkDone": {
+    "description": "Button on a document or link."
+  },
+  "actionMarkLessonDone": "Mark lesson as done",
+  "@actionMarkLessonDone": {
+    "description": "Button on a lesson without required resources."
+  },
+  "lessonCompletedMessage": "Lesson completed. Well done!",
+  "@lessonCompletedMessage": {
+    "description": "Shown when a lesson becomes complete."
+  },
+  "lessonsProgress": "{completed} of {total, plural, =1{1 lesson} other{{total} lessons}}",
+  "@lessonsProgress": {
+    "description": "Course progress label.",
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "lastActive": "Last active {date}",
+  "@lastActive": {
+    "description": "Teacher student list; date like 30 Nov.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "30 Nov"
+      }
+    }
+  },
+  "notStartedYet": "Not started yet",
+  "@notStartedYet": {
+    "description": "Teacher student list: no activity."
+  },
+  "errorRequiredResourcesPending": "Finish the required resources to complete this lesson.",
+  "@errorRequiredResourcesPending": {
+    "description": "progress.required_resources_pending"
   }
 }

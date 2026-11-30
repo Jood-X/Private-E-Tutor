@@ -61,7 +61,8 @@ abstract final class AppRoutes {
   static String teacherProfile(String teacherId) => '/s/teachers/$teacherId';
   static String studentCourse(String courseId) => '/s/courses/$courseId';
   static String studentLesson(String lessonId) => '/s/lessons/$lessonId';
-  static String studentVideo(String resourceId) => '/s/videos/$resourceId';
+  static String studentVideo(String resourceId, {int startSeconds = 0}) =>
+      startSeconds > 0 ? '/s/videos/$resourceId?start=$startSeconds' : '/s/videos/$resourceId';
 
   // Teacher
   static const teacherCourses = '/t/courses';
@@ -188,14 +189,17 @@ List<RouteBase> _studentRoutes(GetIt locator, SessionCubit session) => [
   GoRoute(
     path: '/s/videos/:id',
     builder:
-        (_, state) =>
-            VideoPlayerScreen(createController: () => locator<VideoPlaybackCubit>(param1: state.pathParameters['id'])),
+        (_, state) => VideoPlayerScreen(
+          createController: () => locator<VideoPlaybackCubit>(param1: state.pathParameters['id']),
+          startSeconds: int.tryParse(state.uri.queryParameters['start'] ?? '') ?? 0,
+        ),
   ),
   GoRoute(
     path: '/s/lessons/:id',
     builder:
         (_, state) => StudentLessonScreen(
           createController: () => locator<StudentLessonCubit>(param1: state.pathParameters['id']),
+          createProgressController: () => locator<LessonProgressCubit>(param1: state.pathParameters['id']),
         ),
   ),
 ];

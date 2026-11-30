@@ -21,7 +21,7 @@ Updated at the end of every phase. Items move to "Resolved" with the phase that 
 | L15 | Video | Without a YouTube API key, linked videos have no duration, and private videos can't be told apart from videos with embedding turned off. Video status is checked only when a video is linked: a video deleted or made private on YouTube later still appears until it is linked again (playback then fails in the player). | Configure `YouTube:ApiKey`; periodic re-check later |
 | L16 | Video | Unlisted YouTube IDs can be copied and shared outside the app; YouTube offers no signed URLs or DRM for ordinary channels (decision D3). | Another provider with signed playback (post-MVP) |
 | L17 | Video | Android "ATD" emulator images (e.g. the `Pixel_6_Pro_API_35` AVD) can't render WebView video: the player area stays blank. Use a Google APIs / Play Store image (e.g. `flutter_emulator`) or a real device to test playback. | Test-environment only |
-| L18 | Video | The API records progress (Phase 5a backend), but the app doesn't report it yet: watching, marking done and progress bars arrive with the mobile part of 5a. | Phase 5a (mobile) |
+| L20 | Video | Watch tracking reads the `<video>` element of YouTube's embed page (D28). If YouTube changes that page, tracking stops (playback still works) until the script is updated. | Watch YouTube changes; revisit with a newer player package |
 | L19 | Progress | Video progress is reported by the client, so a modified app could fake it. It is fine for learning analytics, not for certification-grade proof (design section 9). | By design |
 | L11 | Mobile logs | On Android, flutter_secure_storage 10 logs `EncryptedSharedPreferences initialization failed … Falling back to custom ciphers` at startup (legacy-format check). Harmless: tokens are stored and read correctly. | Watch library updates |
 
@@ -31,3 +31,4 @@ Updated at the end of every phase. Items move to "Resolved" with the phase that 
 |---|---|---|
 | L2 | Phase 1 | Fonts bundled: Figtree (static weights 400–700, upstream erikdkennedy/figtree) and IBM Plex Sans Arabic (google/fonts), with their OFL licences, in `mobile/assets/fonts/` (~1.2 MB). Verified on Flutter web: Arabic renders on the first frame without a network font download. |
 | — | Phase 1 | Design token `onPrimaryMuted` (#CCE7E3 on teal) failed WCAG AA (4.20:1). Changed to #E6F2F0 (4.78:1); the mockups were updated too. |
+| L18 | Phase 5a | The app now reports watching, marks resources and notes-only lessons done, and shows progress (My learning, course outline, teacher's student list). |

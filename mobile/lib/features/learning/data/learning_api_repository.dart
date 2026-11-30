@@ -86,12 +86,15 @@ class LearningApiRepository implements LearningRepository {
                           title: lesson['title'] as String,
                           summary: lesson['summary'] as String,
                           estimatedMinutes: lesson['estimatedMinutes'] as int?,
+                          status: LessonProgressStatus.fromName(lesson['status'] as String?),
                         ),
                       )
                       .toList(growable: false),
                 ),
               )
               .toList(growable: false),
+          completedLessons: json['completedLessons'] as int? ?? 0,
+          totalLessons: json['totalLessons'] as int? ?? 0,
         );
       });
 
@@ -104,6 +107,32 @@ class LearningApiRepository implements LearningRepository {
     '$_base/resources/$resourceId/playback',
     (data) => VideoPlayback.fromJson(data! as Map<String, dynamic>),
   );
+
+  @override
+  Future<ApiResult<LessonProgress>> openLesson(String lessonId) =>
+      _client.post('$_base/learning/lessons/$lessonId/open', null, _progress);
+
+  @override
+  Future<ApiResult<LessonProgress>> completeLesson(String lessonId) =>
+      _client.post('$_base/learning/lessons/$lessonId/complete', null, _progress);
+
+  @override
+  Future<ApiResult<LessonProgress>> completeResource(String resourceId) =>
+      _client.post('$_base/learning/resources/$resourceId/complete', null, _progress);
+
+  @override
+  Future<ApiResult<LessonProgress>> reportVideo(
+    String resourceId, {
+    required List<WatchedSegment> segments,
+    required int positionSeconds,
+    int? durationSeconds,
+  }) => _client.post('$_base/learning/resources/$resourceId/progress', {
+    'segments': [for (final segment in segments) segment.toJson()],
+    'positionSeconds': positionSeconds,
+    'durationSeconds': durationSeconds,
+  }, _progress);
+
+  static LessonProgress _progress(Object? data) => LessonProgress.fromJson(data! as Map<String, dynamic>);
 
   static TeacherCard _teacherCard(Map<String, dynamic> json) => TeacherCard(
     id: json['id'] as String,
@@ -137,6 +166,8 @@ class LearningApiRepository implements LearningRepository {
       teacherName: json['teacherName'] as String,
       status: EnrollmentStatus.fromName(json['status'] as String),
       decisionNote: json['decisionNote'] as String?,
+      completedLessons: json['completedLessons'] as int? ?? 0,
+      totalLessons: json['totalLessons'] as int? ?? 0,
     );
   }
 }

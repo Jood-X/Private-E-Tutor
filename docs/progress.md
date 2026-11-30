@@ -1,5 +1,29 @@
 # Progress
 
+## Phase 5a: Learning progress, mobile (2026-11-30)
+
+### Implemented and tested
+* Player: samples the embed's playhead every second; `WatchTracker` turns samples into watched segments (seeks and pauses
+  close a segment); reports every 15 s and on leaving (failed batches retried); resumes from the last position; shows
+  "N% watched" / "Watched" (decision D28).
+* Lesson: opening records the visit ("In progress"); documents and links have "Mark as done" (then "Done" with a check);
+  notes-only lessons have "Mark lesson as done"; video tiles show watch progress; progress refreshes after the player.
+  Confirmations are announced and give light haptic feedback.
+* Progress shown with `AppProgressBar` (bar + "3 of 5 lessons", one spoken label): My learning, the course page (plus a
+  status icon per lesson) and the teacher's student list (with "Last active" or "Not started yet"). Lesson counts use
+  plural forms in English and Arabic.
+
+### Checks run
+| Check | Result |
+|---|---|
+| `scripts/check-all.ps1` | all passed (backend 118 unit + 92 integration) |
+| Mobile tests | **108 passed** (+15: watch tracker, sample parsing, plural forms, reports and failed reports, lesson open/mark done/notes-only/video progress, My learning bar, teacher list) |
+| Emulator (Google Play image) vs. local API | lesson opened → "In progress"; ~45 s of the video → 4 reports, "16% watched" in the player, "20% watched" on the lesson after leaving; database: duration 213 s filled from the player, 20.93 % coverage, position 45 s, 45 s of activity today |
+
+### Found and fixed
+* "0 of 1 lessons": lesson counts now use ICU plurals (Arabic one/two/few/many forms too).
+* Awaiting the haptic could hold back the confirmation message; it no longer waits.
+
 ## Phase 5a: Learning progress, backend (2026-11-30)
 
 ### Implemented and tested
@@ -22,9 +46,6 @@
 | Backend integration tests | **92 passed** (+8: open never completes, 90 % completes the lesson and every view agrees, daily activity, re-watching doesn't inflate, required vs optional resources, notes-only lessons, only approved students, invalid reports, player-supplied duration) |
 | Migration applied to the dev database | yes |
 
-### Not done yet (Phase 5a mobile)
-* App: report watching from the player, "Mark as done" for documents/links/notes-only lessons, progress bars on My learning,
-  the course outline and the teacher's student list.
 
 ## Phase 4b: Video, mobile (2026-11-24)
 

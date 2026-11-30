@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../design_system/components/app_progress_bar.dart';
 import '../../../design_system/components/app_state_views.dart';
 import '../../../design_system/components/app_status_chip.dart';
 import '../../../design_system/tokens/app_colors.dart';
@@ -122,6 +123,20 @@ class _EnrollmentCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xxs),
           Text(item.courseTitle, style: textTheme.bodyMedium),
+          if (!pending) ...[
+            const SizedBox(height: AppSpacing.sm),
+            if (item.totalLessons > 0)
+              AppProgressBar(
+                completed: item.completedLessons,
+                total: item.totalLessons,
+                label: l10n.lessonsProgress(item.completedLessons, item.totalLessons),
+              ),
+            const SizedBox(height: AppSpacing.xxs),
+            Text(switch (item.lastActivityAt) {
+              final last? => l10n.lastActive(MaterialLocalizations.of(context).formatShortMonthDay(last.toLocal())),
+              null => l10n.notStartedYet,
+            }, style: textTheme.bodySmall?.copyWith(color: AppColors.inkMuted)),
+          ],
           if (item.requestMessage case final message?) ...[
             const SizedBox(height: AppSpacing.xs),
             Text('“$message”', style: textTheme.bodyLarge),

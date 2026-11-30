@@ -101,6 +101,8 @@ class MyEnrollment extends Equatable {
     required this.teacherName,
     required this.status,
     this.decisionNote,
+    this.completedLessons = 0,
+    this.totalLessons = 0,
   });
 
   final String id;
@@ -110,21 +112,42 @@ class MyEnrollment extends Equatable {
   final String teacherName;
   final EnrollmentStatus status;
   final String? decisionNote;
+  final int completedLessons;
+  final int totalLessons;
 
   @override
-  List<Object?> get props => [id, courseId, courseTitle, subjectName, teacherName, status, decisionNote];
+  List<Object?> get props => [
+    id,
+    courseId,
+    courseTitle,
+    subjectName,
+    teacherName,
+    status,
+    decisionNote,
+    completedLessons,
+    totalLessons,
+  ];
 }
 
 class StudentLesson extends Equatable {
-  const StudentLesson({required this.id, required this.title, required this.summary, this.estimatedMinutes});
+  const StudentLesson({
+    required this.id,
+    required this.title,
+    required this.summary,
+    this.estimatedMinutes,
+    this.status,
+  });
 
   final String id;
   final String title;
   final String summary;
   final int? estimatedMinutes;
 
+  /// The student's progress; null until opened.
+  final LessonProgressStatus? status;
+
   @override
-  List<Object?> get props => [id, title, summary, estimatedMinutes];
+  List<Object?> get props => [id, title, summary, estimatedMinutes, status];
 }
 
 class StudentUnit extends Equatable {
@@ -151,6 +174,8 @@ class StudentCourse extends Equatable {
     this.enrollmentId,
     this.enrollmentStatus,
     this.units,
+    this.completedLessons = 0,
+    this.totalLessons = 0,
   });
 
   final String id;
@@ -163,6 +188,8 @@ class StudentCourse extends Equatable {
   final String? enrollmentId;
   final EnrollmentStatus? enrollmentStatus;
   final List<StudentUnit>? units;
+  final int completedLessons;
+  final int totalLessons;
 
   @override
   List<Object?> get props => [
@@ -176,6 +203,8 @@ class StudentCourse extends Equatable {
     enrollmentId,
     enrollmentStatus,
     units,
+    completedLessons,
+    totalLessons,
   ];
 }
 
@@ -207,4 +236,21 @@ abstract interface class LearningRepository {
   Future<ApiResult<LessonDetail>> getLesson(String lessonId);
 
   Future<ApiResult<VideoPlayback>> getPlayback(String resourceId);
+
+  /// Starts the lesson (never completes it) and returns its progress.
+  Future<ApiResult<LessonProgress>> openLesson(String lessonId);
+
+  /// Marks a notes-only lesson done.
+  Future<ApiResult<LessonProgress>> completeLesson(String lessonId);
+
+  /// Marks a document or link done.
+  Future<ApiResult<LessonProgress>> completeResource(String resourceId);
+
+  /// Reports watched segments, the current position and the duration the player sees.
+  Future<ApiResult<LessonProgress>> reportVideo(
+    String resourceId, {
+    required List<WatchedSegment> segments,
+    required int positionSeconds,
+    int? durationSeconds,
+  });
 }

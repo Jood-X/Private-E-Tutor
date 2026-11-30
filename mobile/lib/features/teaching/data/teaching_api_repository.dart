@@ -160,6 +160,12 @@ class TeachingApiRepository implements TeachingRepository {
       studentGradeName: json['studentGradeName'] as String,
       status: EnrollmentStatus.fromName(json['status'] as String),
       requestMessage: json['requestMessage'] as String?,
+      completedLessons: json['completedLessons'] as int? ?? 0,
+      totalLessons: json['totalLessons'] as int? ?? 0,
+      lastActivityAt: switch (json['lastActivityAtUtc']) {
+        final String value => DateTime.parse(value.endsWith('Z') ? value : '${value}Z'),
+        _ => null,
+      },
     );
   }
 }

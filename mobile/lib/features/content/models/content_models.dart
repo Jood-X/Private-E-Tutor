@@ -176,3 +176,80 @@ class LessonDetail extends Equatable {
   @override
   List<Object?> get props => [id, courseId, title, summary, notes, status, estimatedMinutes, resources];
 }
+
+enum LessonProgressStatus {
+  inProgress,
+  completed;
+
+  static LessonProgressStatus? fromName(String? name) => switch (name) {
+    'InProgress' => inProgress,
+    'Completed' => completed,
+    _ => null,
+  };
+}
+
+/// The student's progress on one resource. Videos carry coverage and the last position.
+class ResourceProgress extends Equatable {
+  const ResourceProgress({
+    required this.resourceId,
+    required this.coveragePercent,
+    required this.positionSeconds,
+    required this.isCompleted,
+  });
+
+  factory ResourceProgress.fromJson(Map<String, dynamic> json) => ResourceProgress(
+    resourceId: json['resourceId'] as String,
+    coveragePercent: (json['coveragePercent'] as num).toDouble(),
+    positionSeconds: json['positionSeconds'] as int,
+    isCompleted: json['isCompleted'] as bool,
+  );
+
+  final String resourceId;
+  final double coveragePercent;
+  final int positionSeconds;
+  final bool isCompleted;
+
+  @override
+  List<Object?> get props => [resourceId, coveragePercent, positionSeconds, isCompleted];
+}
+
+/// The student's progress in one lesson; [status] is null until the lesson is opened.
+class LessonProgress extends Equatable {
+  const LessonProgress({required this.lessonId, required this.resources, this.status});
+
+  factory LessonProgress.fromJson(Map<String, dynamic> json) => LessonProgress(
+    lessonId: json['lessonId'] as String,
+    status: LessonProgressStatus.fromName(json['status'] as String?),
+    resources: (json['resources'] as List<Object?>)
+        .cast<Map<String, dynamic>>()
+        .map(ResourceProgress.fromJson)
+        .toList(growable: false),
+  );
+
+  final String lessonId;
+  final LessonProgressStatus? status;
+  final List<ResourceProgress> resources;
+
+  bool get isCompleted => status == LessonProgressStatus.completed;
+
+  ResourceProgress? forResource(String resourceId) =>
+      resources.where((progress) => progress.resourceId == resourceId).firstOrNull;
+
+  @override
+  List<Object?> get props => [lessonId, status, resources];
+}
+
+/// A stretch of video the student actually watched (seconds from the start).
+class WatchedSegment extends Equatable {
+  const WatchedSegment(this.fromSeconds, this.toSeconds);
+
+  final int fromSeconds;
+  final int toSeconds;
+
+  int get length => toSeconds - fromSeconds;
+
+  Map<String, Object> toJson() => {'fromSeconds': fromSeconds, 'toSeconds': toSeconds};
+
+  @override
+  List<Object?> get props => [fromSeconds, toSeconds];
+}

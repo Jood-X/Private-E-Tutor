@@ -7,7 +7,7 @@
 | 2 | Authentication & profiles: Identity, JWT + refresh rotation, teacher/student registration, profiles with country/curriculum/grade, secure token storage, dev seed command | **Done** (see `progress.md`) |
 | 3 | Courses & enrollment: teacher discovery, per-course enrollment requests and approval, units/lessons/resources CRUD, ownership tests, file uploads | **Done** (see `progress.md`) |
 | 4 | Video: provider abstraction, YouTube "link an unlisted video" flow, in-app player, playback authorization | **Done** (see `progress.md`) |
-| 5a | Learning progress: resource/lesson/course progress, video coverage bitmap, engagement metrics | **Backend done**; mobile next |
+| 5a | Learning progress: resource/lesson/course progress, video coverage bitmap, engagement metrics | **Done** (see `progress.md`) |
 | 5b | Assessments: question bank, quizzes and mock exams, assignments and grading, topic analytics | |
 | 6 | Scheduling: availability, booking requests with auto-enrollment, recurring bookings, sessions, DB-enforced conflict prevention, time zones | |
 | 7 | Release preparation: security review, accessibility audit, performance checks, clean-machine setup test | |

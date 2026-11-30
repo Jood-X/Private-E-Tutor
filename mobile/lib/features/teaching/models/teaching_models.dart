@@ -97,6 +97,9 @@ class TeacherEnrollment extends Equatable {
     required this.studentGradeName,
     required this.status,
     this.requestMessage,
+    this.completedLessons = 0,
+    this.totalLessons = 0,
+    this.lastActivityAt,
   });
 
   final String id;
@@ -105,9 +108,24 @@ class TeacherEnrollment extends Equatable {
   final String studentGradeName;
   final EnrollmentStatus status;
   final String? requestMessage;
+  final int completedLessons;
+  final int totalLessons;
+
+  /// Last learning activity (UTC); null until the student does something.
+  final DateTime? lastActivityAt;
 
   @override
-  List<Object?> get props => [id, courseTitle, studentName, studentGradeName, status, requestMessage];
+  List<Object?> get props => [
+    id,
+    courseTitle,
+    studentName,
+    studentGradeName,
+    status,
+    requestMessage,
+    completedLessons,
+    totalLessons,
+    lastActivityAt,
+  ];
 }
 
 class NewCourse {
