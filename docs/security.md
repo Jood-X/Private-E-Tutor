@@ -68,12 +68,23 @@ Living document: each phase updates the "Implemented" and "Open risks" sections.
 | YouTube API key server-side only, sent in a header (never in URLs or logs) | `YouTubeVideoProvider`, `YouTubeOptions` | `DataApi_SendsTheKeyInAHeader_NotTheUrl` |
 | Provider timeouts and failures become 503 `video.provider_unavailable`, never 500 | `YouTubeVideoProvider.LookupAsync` | `NetworkFailures_MeanProviderUnavailable` |
 
+## Implemented (Phase 5b, quizzes)
+
+| Control | Where | Tested by |
+|---|---|---|
+| Answer key never in student responses until the review policy allows (options' `IsCorrect`, explanations, per-question results) | `AttemptService.ToDtoAsync` | `FullFlow_TheAnswerKeyStaysHidden…`, `ReviewPolicyNever_…` |
+| Scoring only on the server; answers validated against the question's own options and the type's selection count | `AttemptService`, `AssessmentRules.Score` | `InvalidAnswers_AreRefused`, rule tests |
+| Deadlines enforced on the server (+30 s grace), late attempts auto-submitted | `AssessmentRules.IsExpired`, `CloseIfExpiredAsync` | `AfterTheDeadline_…` |
+| One open attempt per student (filtered unique index), attempt limits | `UX_Attempts_OneInProgress`, `StartAsync` | `StartingTwiceResumes_AndAttemptLimitsHold` |
+| Attempts tied to the student's own enrollment (composite FK) and visible only to their owner | `AttemptConfiguration`, `MineAsync` | `OnlyTheOwnerTeacherAndApprovedStudentsGetIn` |
+| Given questions are immutable (locked; edits copy) so results can't be rewritten | `QuestionBankService.UpdateQuestionAsync` | `EditingAQuestionAlreadyGiven_…` |
+| Attempt responses are `no-store` | `StudentAssessmentsController` | `FullFlow_…` |
+
 ## Planned (by phase)
 
 | Phase | Control |
 |---|---|
 | 7 | Malware scanning of uploads before production; blob storage with private containers. |
-| 5 | Answer keys never in student DTOs; server-side scoring and timers. |
 | 6 | Booking ownership checks; DB-enforced slot reservations against double booking. |
 
 ## Open risks and limitations

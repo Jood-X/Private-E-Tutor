@@ -11,22 +11,35 @@ import '../../../design_system/tokens/app_dimensions.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../content/models/content_models.dart';
 import '../../content/views/content_labels.dart';
+import '../../quizzes/controllers/teacher_quiz_cubits.dart';
+import '../../quizzes/views/teacher_quizzes_section.dart';
 import '../controllers/teacher_courses_cubit.dart';
 import '../models/teaching_models.dart';
 
 /// Builds a course: units and lessons, each with its own status; publishing the course makes it discoverable.
 class CourseEditorScreen extends StatelessWidget {
-  const CourseEditorScreen({required this.createController, super.key});
+  const CourseEditorScreen({required this.createController, this.createQuizzesController, super.key});
 
   final CourseEditorCubit Function() createController;
 
+  /// The course's quizzes and mock exams.
+  final CourseQuizListCubit Function()? createQuizzesController;
+
   @override
-  Widget build(BuildContext context) =>
-      BlocProvider(create: (_) => createController()..load(), child: const _CourseEditorView());
+  Widget build(BuildContext context) {
+    final quizzes = createQuizzesController;
+    final view = BlocProvider(
+      create: (_) => createController()..load(),
+      child: _CourseEditorView(showQuizzes: quizzes != null),
+    );
+    return quizzes == null ? view : BlocProvider(create: (_) => quizzes()..load(), child: view);
+  }
 }
 
 class _CourseEditorView extends StatelessWidget {
-  const _CourseEditorView();
+  const _CourseEditorView({required this.showQuizzes});
+
+  final bool showQuizzes;
 
   @override
   Widget build(BuildContext context) {
@@ -36,10 +49,18 @@ class _CourseEditorView extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(course.value?.title ?? '')),
       body: RefreshIndicator(
-        onRefresh: cubit.load,
+        onRefresh: () async {
+          await Future.wait([cubit.load(), if (showQuizzes) context.read<CourseQuizListCubit>().load()]);
+        },
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.pageGutter),
-          children: [LoadableView(loadable: course, onRetry: cubit.load, builder: (value) => _Outline(course: value))],
+          children: [
+            LoadableView(loadable: course, onRetry: cubit.load, builder: (value) => _Outline(course: value)),
+            if (showQuizzes && course.value != null) ...[
+              const SizedBox(height: AppSpacing.xl),
+              const TeacherQuizzesSection(),
+            ],
+          ],
         ),
       ),
     );

@@ -64,6 +64,27 @@ public static class ErrorCodes
         public const string ProviderUnavailable = "video.provider_unavailable";
     }
 
+    public static class Assessment
+    {
+        public const string NotFound = "assessment.not_found";
+        public const string QuestionNotFound = "assessment.question_not_found";
+        public const string TopicNotFound = "assessment.topic_not_found";
+        public const string TopicExists = "assessment.topic_exists";
+        public const string InvalidOptions = "assessment.invalid_options";
+        public const string InvalidPlacement = "assessment.invalid_placement";
+        public const string NotDraft = "assessment.not_draft";
+        public const string NoQuestions = "assessment.no_questions";
+        public const string HasAttempts = "assessment.has_attempts";
+        public const string StatusChangeNotAllowed = "assessment.status_change_not_allowed";
+        public const string QuestionUnavailable = "assessment.question_unavailable";
+        public const string NotOpen = "assessment.not_open";
+        public const string NoAttemptsLeft = "assessment.no_attempts_left";
+        public const string AttemptNotFound = "assessment.attempt_not_found";
+        public const string AttemptClosed = "assessment.attempt_closed";
+        public const string TimeUp = "assessment.time_up";
+        public const string InvalidAnswer = "assessment.invalid_answer";
+    }
+
     public static class Progress
     {
         public const string RequiredResourcesPending = "progress.required_resources_pending";

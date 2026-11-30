@@ -22,6 +22,381 @@ namespace ETutor.Infrastructure.Persistence.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("ETutor.Domain.Assessments.Assessment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte>("AttemptScoring")
+                        .HasColumnType("tinyint");
+
+                    b.Property<DateTime?>("AvailableFromUtc")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<Guid>("CourseId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<DateTime?>("DueAtUtc")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<string>("Instructions")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<byte>("Kind")
+                        .HasColumnType("tinyint");
+
+                    b.Property<Guid?>("LessonId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte?>("MaxAttempts")
+                        .HasColumnType("tinyint");
+
+                    b.Property<decimal>("MaxPoints")
+                        .HasPrecision(8, 2)
+                        .HasColumnType("decimal(8,2)");
+
+                    b.Property<decimal?>("PassingPercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<byte>("ReviewPolicy")
+                        .HasColumnType("tinyint");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<bool>("ShuffleOptions")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("ShuffleQuestions")
+                        .HasColumnType("bit");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint");
+
+                    b.Property<short?>("TimeLimitMinutes")
+                        .HasColumnType("smallint");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid?>("UnitId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("datetime2(0)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LessonId");
+
+                    b.HasIndex("UnitId");
+
+                    b.HasIndex("CourseId", "Status");
+
+                    b.ToTable("Assessments", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Assessments_AttemptScoring", "[AttemptScoring] IN (1, 2)");
+
+                            t.HasCheckConstraint("CK_Assessments_Kind", "[Kind] IN (1, 2, 3)");
+
+                            t.HasCheckConstraint("CK_Assessments_Limits", "([TimeLimitMinutes] IS NULL OR [TimeLimitMinutes] > 0) AND ([MaxAttempts] IS NULL OR [MaxAttempts] > 0) AND ([PassingPercent] IS NULL OR [PassingPercent] BETWEEN 0 AND 100)");
+
+                            t.HasCheckConstraint("CK_Assessments_MaxPoints", "[Kind] = 3 OR [Status] = 0 OR [MaxPoints] > 0");
+
+                            t.HasCheckConstraint("CK_Assessments_ReviewPolicy", "[ReviewPolicy] IN (1, 2, 3)");
+
+                            t.HasCheckConstraint("CK_Assessments_Status", "[Status] IN (0, 1, 2)");
+
+                            t.HasCheckConstraint("CK_Assessments_Window", "[AvailableFromUtc] IS NULL OR [DueAtUtc] IS NULL OR [AvailableFromUtc] < [DueAtUtc]");
+                        });
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Assessments.AssessmentQuestion", b =>
+                {
+                    b.Property<Guid>("AssessmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("QuestionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Points")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("decimal(6,2)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.HasKey("AssessmentId", "QuestionId");
+
+                    b.HasIndex("QuestionId");
+
+                    b.ToTable("AssessmentQuestions", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_AssessmentQuestions_Points", "[Points] > 0");
+                        });
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Assessments.Attempt", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AssessmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<short>("AttemptNumber")
+                        .HasColumnType("smallint");
+
+                    b.Property<DateTime?>("DeadlineAtUtc")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<Guid>("EnrollmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("MaxScore")
+                        .HasPrecision(8, 2)
+                        .HasColumnType("decimal(8,2)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<decimal?>("Score")
+                        .HasPrecision(8, 2)
+                        .HasColumnType("decimal(8,2)");
+
+                    b.Property<DateTime>("StartedAtUtc")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint");
+
+                    b.Property<Guid>("StudentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("SubmittedAtUtc")
+                        .HasColumnType("datetime2(0)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssessmentId", "StudentId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Attempts_OneInProgress")
+                        .HasFilter("[Status] = 1");
+
+                    b.HasIndex("EnrollmentId", "StudentId");
+
+                    b.HasIndex("StudentId", "Status");
+
+                    b.HasIndex("AssessmentId", "StudentId", "AttemptNumber")
+                        .IsUnique();
+
+                    b.ToTable("Attempts", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Attempts_Number", "[AttemptNumber] > 0");
+
+                            t.HasCheckConstraint("CK_Attempts_Status", "[Status] IN (1, 2, 3)");
+                        });
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Assessments.AttemptAnswer", b =>
+                {
+                    b.Property<Guid>("AttemptId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("QuestionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("AnsweredAtUtc")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<bool?>("IsCorrect")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal?>("PointsAwarded")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("decimal(6,2)");
+
+                    b.HasKey("AttemptId", "QuestionId");
+
+                    b.ToTable("AttemptAnswers", (string)null);
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Assessments.AttemptAnswerOption", b =>
+                {
+                    b.Property<Guid>("AttemptId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("QuestionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("OptionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("AttemptId", "QuestionId", "OptionId");
+
+                    b.HasIndex("OptionId");
+
+                    b.ToTable("AttemptAnswerOptions", (string)null);
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Assessments.AttemptQuestion", b =>
+                {
+                    b.Property<Guid>("AttemptId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("QuestionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Points")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("decimal(6,2)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.HasKey("AttemptId", "QuestionId");
+
+                    b.HasIndex("QuestionId");
+
+                    b.ToTable("AttemptQuestions", (string)null);
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Assessments.Question", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CourseId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<decimal>("DefaultPoints")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("decimal(6,2)");
+
+                    b.Property<byte>("Difficulty")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("Explanation")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<bool>("IsLocked")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid?>("LessonId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("Stem")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<Guid?>("TopicId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte>("Type")
+                        .HasColumnType("tinyint");
+
+                    b.Property<Guid?>("UnitId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("datetime2(0)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LessonId");
+
+                    b.HasIndex("TopicId");
+
+                    b.HasIndex("UnitId");
+
+                    b.HasIndex("CourseId", "Status");
+
+                    b.ToTable("Questions", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Questions_DefaultPoints", "[DefaultPoints] > 0");
+
+                            t.HasCheckConstraint("CK_Questions_Difficulty", "[Difficulty] IN (1, 2, 3)");
+
+                            t.HasCheckConstraint("CK_Questions_Status", "[Status] IN (1, 2)");
+
+                            t.HasCheckConstraint("CK_Questions_Type", "[Type] IN (1, 2, 3)");
+                        });
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Assessments.QuestionOption", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("IsCorrect")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("QuestionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuestionId", "SortOrder");
+
+                    b.ToTable("QuestionOptions", (string)null);
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Assessments.Topic", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CourseId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseId", "Name")
+                        .IsUnique();
+
+                    b.ToTable("Topics", (string)null);
+                });
+
             modelBuilder.Entity("ETutor.Domain.Catalog.AcademicYear", b =>
                 {
                     b.Property<int>("Id")
@@ -3050,8 +3425,6 @@ namespace ETutor.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasAlternateKey("Id", "StudentId");
-
                     b.HasIndex("CourseId", "StudentId")
                         .IsUnique()
                         .HasDatabaseName("UX_Enrollments_Active")
@@ -3589,6 +3962,156 @@ namespace ETutor.Infrastructure.Persistence.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("ETutor.Domain.Assessments.Assessment", b =>
+                {
+                    b.HasOne("ETutor.Domain.Content.Course", "Course")
+                        .WithMany()
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ETutor.Domain.Content.Lesson", null)
+                        .WithMany()
+                        .HasForeignKey("LessonId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("ETutor.Domain.Content.Unit", null)
+                        .WithMany()
+                        .HasForeignKey("UnitId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("Course");
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Assessments.AssessmentQuestion", b =>
+                {
+                    b.HasOne("ETutor.Domain.Assessments.Assessment", null)
+                        .WithMany("Questions")
+                        .HasForeignKey("AssessmentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasAnnotation("ETutor:IntentionalCascade", true);
+
+                    b.HasOne("ETutor.Domain.Assessments.Question", "Question")
+                        .WithMany()
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Question");
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Assessments.Attempt", b =>
+                {
+                    b.HasOne("ETutor.Domain.Assessments.Assessment", "Assessment")
+                        .WithMany()
+                        .HasForeignKey("AssessmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ETutor.Domain.Enrollments.Enrollment", null)
+                        .WithMany()
+                        .HasForeignKey("EnrollmentId", "StudentId")
+                        .HasPrincipalKey("Id", "StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Assessment");
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Assessments.AttemptAnswer", b =>
+                {
+                    b.HasOne("ETutor.Domain.Assessments.AttemptQuestion", null)
+                        .WithOne()
+                        .HasForeignKey("ETutor.Domain.Assessments.AttemptAnswer", "AttemptId", "QuestionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasAnnotation("ETutor:IntentionalCascade", true);
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Assessments.AttemptAnswerOption", b =>
+                {
+                    b.HasOne("ETutor.Domain.Assessments.QuestionOption", null)
+                        .WithMany()
+                        .HasForeignKey("OptionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ETutor.Domain.Assessments.AttemptAnswer", null)
+                        .WithMany("SelectedOptions")
+                        .HasForeignKey("AttemptId", "QuestionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasAnnotation("ETutor:IntentionalCascade", true);
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Assessments.AttemptQuestion", b =>
+                {
+                    b.HasOne("ETutor.Domain.Assessments.Attempt", null)
+                        .WithMany("Questions")
+                        .HasForeignKey("AttemptId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasAnnotation("ETutor:IntentionalCascade", true);
+
+                    b.HasOne("ETutor.Domain.Assessments.Question", "Question")
+                        .WithMany()
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Question");
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Assessments.Question", b =>
+                {
+                    b.HasOne("ETutor.Domain.Content.Course", "Course")
+                        .WithMany()
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ETutor.Domain.Content.Lesson", null)
+                        .WithMany()
+                        .HasForeignKey("LessonId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("ETutor.Domain.Assessments.Topic", "Topic")
+                        .WithMany()
+                        .HasForeignKey("TopicId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("ETutor.Domain.Content.Unit", null)
+                        .WithMany()
+                        .HasForeignKey("UnitId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("Course");
+
+                    b.Navigation("Topic");
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Assessments.QuestionOption", b =>
+                {
+                    b.HasOne("ETutor.Domain.Assessments.Question", null)
+                        .WithMany("Options")
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasAnnotation("ETutor:IntentionalCascade", true);
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Assessments.Topic", b =>
+                {
+                    b.HasOne("ETutor.Domain.Content.Course", "Course")
+                        .WithMany()
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+                });
+
             modelBuilder.Entity("ETutor.Domain.Catalog.AcademicYear", b =>
                 {
                     b.HasOne("ETutor.Domain.Catalog.Curriculum", "Curriculum")
@@ -3981,6 +4504,26 @@ namespace ETutor.Infrastructure.Persistence.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Assessments.Assessment", b =>
+                {
+                    b.Navigation("Questions");
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Assessments.Attempt", b =>
+                {
+                    b.Navigation("Questions");
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Assessments.AttemptAnswer", b =>
+                {
+                    b.Navigation("SelectedOptions");
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Assessments.Question", b =>
+                {
+                    b.Navigation("Options");
                 });
 
             modelBuilder.Entity("ETutor.Domain.Catalog.Country", b =>

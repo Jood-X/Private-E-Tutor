@@ -64,6 +64,7 @@ public sealed class ProgressService(
     IClock clock,
     IDatabaseErrors databaseErrors,
     LearningService learning,
+    ActivityRecorder activity,
     IValidator<VideoProgressReport> reportValidator)
 {
     /// <summary>The student opened the lesson: it is now in progress (never completed by opening).</summary>
@@ -251,32 +252,8 @@ public sealed class ProgressService(
         return progress;
     }
 
-    /// <summary>Updates the enrollment's last activity and the student's day (in their own time zone).</summary>
-    private async Task TouchAsync(Guid enrollmentId, int activeSeconds, int lessonsCompleted, CancellationToken ct)
-    {
-        var now = clock.UtcNow;
-        // Set-based update: no row-version conflict with a teacher deciding on the enrollment at the same moment.
-        await db.Enrollments.Where(item => item.Id == enrollmentId)
-            .ExecuteUpdateAsync(setters => setters.SetProperty(item => item.LastActivityAtUtc, now), ct);
-
-        var timeZoneId = await db.UserProfiles.Where(user => user.Id == currentUser.RequireUserId())
-            .Select(user => user.TimeZoneId).FirstAsync(ct);
-        var today = LocalDate(now, timeZoneId);
-        var day = await db.DailyActivity.FirstOrDefaultAsync(item => item.EnrollmentId == enrollmentId && item.ActivityDate == today, ct);
-        if (day is null)
-        {
-            day = new EnrollmentDailyActivity { EnrollmentId = enrollmentId, ActivityDate = today };
-            db.DailyActivity.Add(day);
-        }
-
-        day.ActiveSeconds += activeSeconds;
-        day.LessonsCompleted += (short)lessonsCompleted;
-    }
-
-    private static DateOnly LocalDate(DateTime utc, string timeZoneId) =>
-        DateOnly.FromDateTime(TimeZoneInfo.TryFindSystemTimeZoneById(timeZoneId, out var zone)
-            ? TimeZoneInfo.ConvertTimeFromUtc(utc, zone)
-            : utc);
+    private Task TouchAsync(Guid enrollmentId, int activeSeconds, int lessonsCompleted, CancellationToken ct) =>
+        activity.RecordAsync(enrollmentId, ct, activeSeconds: activeSeconds, lessonsCompleted: lessonsCompleted);
 
     private async Task<LessonProgressDto> GetLessonProgressAsync(Guid enrollmentId, Guid lessonId, CancellationToken ct)
     {

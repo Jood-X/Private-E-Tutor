@@ -1,5 +1,6 @@
 using ETutor.Application.Abstractions;
 using ETutor.Application.Common.Results;
+using ETutor.Domain.Assessments;
 using ETutor.Domain.Catalog;
 using ETutor.Domain.Content;
 using ETutor.Domain.Enrollments;
@@ -65,6 +66,24 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<EnrollmentDailyActivity> DailyActivity => Set<EnrollmentDailyActivity>();
 
     public DbSet<StoredFile> StoredFiles => Set<StoredFile>();
+
+    public DbSet<Topic> Topics => Set<Topic>();
+
+    public DbSet<Question> Questions => Set<Question>();
+
+    public DbSet<QuestionOption> QuestionOptions => Set<QuestionOption>();
+
+    public DbSet<Assessment> Assessments => Set<Assessment>();
+
+    public DbSet<AssessmentQuestion> AssessmentQuestions => Set<AssessmentQuestion>();
+
+    public DbSet<Attempt> Attempts => Set<Attempt>();
+
+    public DbSet<AttemptQuestion> AttemptQuestions => Set<AttemptQuestion>();
+
+    public DbSet<AttemptAnswer> AttemptAnswers => Set<AttemptAnswer>();
+
+    public DbSet<AttemptAnswerOption> AttemptAnswerOptions => Set<AttemptAnswerOption>();
 
     public DbSet<Enrollment> Enrollments => Set<Enrollment>();
 

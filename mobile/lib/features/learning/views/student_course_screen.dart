@@ -10,22 +10,35 @@ import '../../../design_system/tokens/app_dimensions.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../content/models/content_models.dart';
 import '../../content/views/content_labels.dart';
+import '../../quizzes/controllers/attempt_cubit.dart';
+import '../../quizzes/views/course_quizzes_section.dart';
 import '../controllers/learning_cubits.dart';
 import '../models/learning_models.dart';
 
 /// A course for the student: the outline once approved, otherwise a status banner.
 class StudentCourseScreen extends StatelessWidget {
-  const StudentCourseScreen({required this.createController, super.key});
+  const StudentCourseScreen({required this.createController, this.createQuizzesController, super.key});
 
   final StudentCourseCubit Function() createController;
 
+  /// The course's quizzes (shown once the student is approved).
+  final CourseQuizzesCubit Function()? createQuizzesController;
+
   @override
-  Widget build(BuildContext context) =>
-      BlocProvider(create: (_) => createController()..load(), child: const _StudentCourseView());
+  Widget build(BuildContext context) {
+    final quizzes = createQuizzesController;
+    final view = BlocProvider(
+      create: (_) => createController()..load(),
+      child: _StudentCourseView(showQuizzes: quizzes != null),
+    );
+    return quizzes == null ? view : BlocProvider(create: (_) => quizzes()..load(), child: view);
+  }
 }
 
 class _StudentCourseView extends StatelessWidget {
-  const _StudentCourseView();
+  const _StudentCourseView({required this.showQuizzes});
+
+  final bool showQuizzes;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +51,13 @@ class _StudentCourseView extends StatelessWidget {
         onRefresh: cubit.load,
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.pageGutter),
-          children: [LoadableView(loadable: course, onRetry: cubit.load, builder: (value) => _Course(course: value))],
+          children: [
+            LoadableView(
+              loadable: course,
+              onRetry: cubit.load,
+              builder: (value) => _Course(course: value, showQuizzes: showQuizzes),
+            ),
+          ],
         ),
       ),
     );
@@ -46,9 +65,10 @@ class _StudentCourseView extends StatelessWidget {
 }
 
 class _Course extends StatelessWidget {
-  const _Course({required this.course});
+  const _Course({required this.course, required this.showQuizzes});
 
   final StudentCourse course;
+  final bool showQuizzes;
 
   @override
   Widget build(BuildContext context) {
@@ -86,6 +106,7 @@ class _Course extends StatelessWidget {
             const SizedBox(height: AppSpacing.md),
           ],
           for (final unit in units) ...[_UnitSection(unit: unit), const SizedBox(height: AppSpacing.md)],
+          if (showQuizzes) ...[const SizedBox(height: AppSpacing.sm), const CourseQuizzesSection()],
         ] else ...[
           _InfoBanner(text: status == EnrollmentStatus.pending ? l10n.coursePendingInfo : l10n.courseLockedInfo),
           if (status != EnrollmentStatus.pending) ...[

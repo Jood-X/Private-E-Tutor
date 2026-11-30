@@ -1,5 +1,59 @@
 # Progress
 
+## Phase 5b.1: Quizzes and mock exams, mobile (2026-12-01)
+
+### Implemented and tested
+* Student: a "Quizzes and mock exams" section on the course page (approved students): questions, time limit, attempts
+  left, best score, and Start / Resume / Try again (or why it can't start). The quiz screen shows one question per page
+  with progress, saves each choice in the background (optimistic, restored if the save fails), has Previous/Next, and
+  asks before submitting (saying how many are unanswered). A countdown (read out at 5 and 1 minutes) reloads the attempt
+  when time is up. The result shows the score, percent and pass mark, then each question with the correct answers, the
+  student's choices and the explanation, or a note when the teacher hides the review.
+* Teacher: a quizzes section in the course editor with "New quiz" (settings form: quiz or mock exam, title, instructions,
+  time limit, attempts, pass mark, review, shuffling). The quiz editor shows the settings summary, status, and the
+  ordered questions with their answer key; while a draft: new question (single choice, several answers, true/false,
+  2-6 answers, points, explanation), add from the course's question bank (search, multi-select), edit (a question
+  students have answered is saved as a copy) and remove; publish/unpublish/archive/delete as the backend allows; a
+  results screen per student.
+* Routes `/s/quizzes/:id` and `/t/quizzes/:id`; English and Arabic strings (plural forms) and messages for the
+  `assessment.*` error codes.
+
+### Checks run
+| Check | Result |
+|---|---|
+| `scripts/check-all.ps1` | all passed: backend 144 unit + 101 integration, mobile analyze clean, **123 tests** (+15 quiz tests) |
+| Android emulator (flutter_emulator) against the local API | teacher: quizzes section, editor, new true/false question saved and added, publish; student: quiz card, timed attempt, single and multiple choice saved, submit confirmation, score 1/4 (all-or-nothing on a partly answered question), review with explanations, course card updated to "1 attempt left" / "Best score 1 / 4" / "Try again" |
+
+### Not verified on a device
+* The teacher results screen, the bank picker and editing a locked question (covered by widget/cubit tests only).
+* Auto-submit when the countdown reaches zero (covered by the cubit test and backend tests).
+* The correct-answer toggle in the question form was moved down 12 dp to line up with its field after the device run;
+  that tweak has not been re-checked on the emulator.
+* Arabic layout of the quiz screens.
+
+## Phase 5b.1: Question bank, quizzes and mock exams, backend (2026-12-01)
+
+### Implemented and tested
+* Migration `QuestionBankAndQuizzes`: Topics, Questions, QuestionOptions, Assessments, AssessmentQuestions, Attempts,
+  AttemptQuestions, AttemptAnswers, AttemptAnswerOptions, with check constraints, `UX_Attempts_OneInProgress`, the
+  `(EnrollmentId, StudentId)` composite FK, and unit/lesson links that are cleared when a draft unit or lesson is deleted.
+* `AssessmentRules` (Domain, pure): deadline = min(time limit, due), 30 s grace, availability window, attempt limits,
+  all-or-nothing scoring, option rules per type, deterministic shuffle, review policy, counted score (highest/latest),
+  status changes.
+* Teacher: topics, question bank (filter/search/paging; locked questions are copied on edit; used ones retired on delete),
+  quizzes and exams (settings, ordered questions with points for drafts, publish/archive, delete drafts, results per student).
+* Student: course quizzes with attempts used and counted score; start/resume (questions frozen, order and options shuffled
+  per attempt, questions locked), save answers, submit (server scoring, activity recorded), lazy auto-submit, my attempts.
+* `ActivityRecorder` shared by progress and assessments (last activity + the student's day).
+
+### Checks run
+| Check | Result |
+|---|---|
+| `scripts/check-all.ps1` | all passed (mobile 108) |
+| Backend unit tests | **144 passed** (+26 assessment rules) |
+| Backend integration tests | **101 passed** (+9: full flow with hidden key and server score, review "never", resume and limits, deadline and auto-submit, invalid answers, copy-on-edit, teacher rules, access, deleting a draft lesson with questions) |
+| Migration applied to the dev database | yes |
+
 ## Phase 5a: Learning progress, mobile (2026-11-30)
 
 ### Implemented and tested

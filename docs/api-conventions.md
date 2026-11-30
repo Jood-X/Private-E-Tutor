@@ -58,7 +58,7 @@ localized messages**; codes are never renamed once published. They're defined in
 | 404 | Not found, **or exists but belongs to someone else** (prevents ID probing) | `common.not_found`, `catalog.country_not_found` |
 | 405 | Wrong HTTP method | `common.method_not_allowed` |
 | 409 | Conflict / concurrent modification | `auth.email_taken`, `enrollment.already_requested`, `common.concurrency_conflict` |
-| 422 | Valid input that breaks a business rule | `course.no_published_lesson`, `video.not_found`, `video.not_embeddable`, `video.unavailable`, `progress.required_resources_pending`, `progress.not_a_video` |
+| 422 | Valid input that breaks a business rule | `course.no_published_lesson`, `video.not_found`, `video.not_embeddable`, `video.unavailable`, `progress.required_resources_pending`, `progress.not_a_video`, `assessment.no_questions`, `assessment.not_draft`, `assessment.time_up`, `assessment.no_attempts_left` |
 | 503 | A dependency is temporarily unreachable; retry later | `video.provider_unavailable` |
 | 429 | Rate limited (`Retry-After` header set) | `common.rate_limited` |
 | 500 | Unexpected failure. Generic message only; no exception text, stack trace or SQL. | `common.unexpected` |
@@ -119,6 +119,17 @@ localized messages**; codes are never renamed once published. They're defined in
 | POST | `/api/v1/learning/lessons/{id}/complete` | Student (approved) | Mark a notes-only lesson done (422 `progress.required_resources_pending` otherwise) |
 | POST | `/api/v1/learning/resources/{id}/complete` | Student (approved) | Mark a document or link done |
 | POST | `/api/v1/learning/resources/{id}/progress` | Student (approved) | Video report: `segments` watched, `positionSeconds`, `durationSeconds`; completes at 90 % unique coverage |
+| GET, POST | `/api/v1/teacher/courses/{id}/topics` · DELETE `/teacher/topics/{id}` | Teacher (owner) | Topics for questions |
+| GET, POST | `/api/v1/teacher/courses/{id}/questions?topicId=&lessonId=&status=&search=&page=` | Teacher (owner) | Question bank (paginated) |
+| GET, PUT, DELETE | `/api/v1/teacher/questions/{id}` | Teacher (owner) | Edit (locked → edited copy), delete (used → retired) |
+| GET, POST | `/api/v1/teacher/courses/{id}/assessments` | Teacher (owner) | Quizzes and mock exams |
+| GET, PUT, DELETE | `/api/v1/teacher/assessments/{id}` (+ `/questions`, `/status`, `/results`) | Teacher (owner) | Settings, ordered question list (drafts), status, results |
+| GET | `/api/v1/learning/courses/{id}/assessments` | Student (approved) | Quizzes with attempts used, counted score, can-start |
+| POST | `/api/v1/learning/assessments/{id}/attempts` | Student (approved) | Start or resume (`no-store`); 422 `assessment.not_open` / `assessment.no_attempts_left` |
+| GET | `/api/v1/learning/assessments/{id}/attempts` | Student (approved) | My attempts |
+| GET | `/api/v1/learning/attempts/{id}` | Student (owner) | Attempt (auto-submits when time is up); answer key only per review policy |
+| PUT | `/api/v1/learning/attempts/{id}/answers/{questionId}` | Student (owner) | Save selected options; 422 `assessment.time_up` |
+| POST | `/api/v1/learning/attempts/{id}/submit` | Student (owner) | Score on the server; idempotent |
 | GET | `/api/v1/resources/{id}/playback` | Owner teacher or approved student | Provider and video ID for the in-app player (`no-store`) |
 
 ### Authentication

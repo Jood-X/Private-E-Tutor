@@ -30,6 +30,10 @@ import '../features/onboarding/controllers/curriculum_selection_cubit.dart';
 import '../features/onboarding/models/catalog_models.dart';
 import '../features/onboarding/views/curriculum_selection_screen.dart';
 import '../features/profile/views/profile_screen.dart';
+import '../features/quizzes/controllers/attempt_cubit.dart';
+import '../features/quizzes/controllers/teacher_quiz_cubits.dart';
+import '../features/quizzes/views/attempt_screen.dart';
+import '../features/quizzes/views/quiz_editor_screen.dart';
 import '../features/settings/views/settings_screen.dart';
 import '../features/teaching/controllers/create_course_cubit.dart';
 import '../features/teaching/controllers/enrollment_requests_cubit.dart';
@@ -63,6 +67,7 @@ abstract final class AppRoutes {
   static String studentLesson(String lessonId) => '/s/lessons/$lessonId';
   static String studentVideo(String resourceId, {int startSeconds = 0}) =>
       startSeconds > 0 ? '/s/videos/$resourceId?start=$startSeconds' : '/s/videos/$resourceId';
+  static String studentQuiz(String quizId) => '/s/quizzes/$quizId';
 
   // Teacher
   static const teacherCourses = '/t/courses';
@@ -71,6 +76,7 @@ abstract final class AppRoutes {
   static const teacherAccount = '/t/profile';
   static String courseEditor(String courseId) => '/t/courses/$courseId';
   static String lessonEditor(String lessonId) => '/t/lessons/$lessonId';
+  static String quizEditor(String quizId) => '/t/quizzes/$quizId';
 
   /// Where a signed-in user starts.
   static String homeFor(UserRole? role) => role == UserRole.teacher ? teacherCourses : learning;
@@ -184,7 +190,13 @@ List<RouteBase> _studentRoutes(GetIt locator, SessionCubit session) => [
     builder:
         (_, state) => StudentCourseScreen(
           createController: () => locator<StudentCourseCubit>(param1: state.pathParameters['id']),
+          createQuizzesController: () => locator<CourseQuizzesCubit>(param1: state.pathParameters['id']),
         ),
+  ),
+  GoRoute(
+    path: '/s/quizzes/:id',
+    builder:
+        (_, state) => AttemptScreen(createController: () => locator<AttemptCubit>(param1: state.pathParameters['id'])),
   ),
   GoRoute(
     path: '/s/videos/:id',
@@ -251,8 +263,19 @@ List<RouteBase> _teacherRoutes(GetIt locator, SessionCubit session) => [
   GoRoute(
     path: '/t/courses/:id',
     builder:
-        (_, state) =>
-            CourseEditorScreen(createController: () => locator<CourseEditorCubit>(param1: state.pathParameters['id'])),
+        (_, state) => CourseEditorScreen(
+          createController: () => locator<CourseEditorCubit>(param1: state.pathParameters['id']),
+          createQuizzesController: () => locator<CourseQuizListCubit>(param1: state.pathParameters['id']),
+        ),
+  ),
+  GoRoute(
+    path: '/t/quizzes/:id',
+    builder:
+        (_, state) => QuizEditorScreen(
+          createController: () => locator<QuizEditorCubit>(param1: state.pathParameters['id']),
+          createBankController: (courseId) => locator<BankPickerCubit>(param1: courseId),
+          createResultsController: () => locator<QuizResultsCubit>(param1: state.pathParameters['id']),
+        ),
   ),
   GoRoute(
     path: '/t/lessons/:id',

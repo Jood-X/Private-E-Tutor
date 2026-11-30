@@ -19,15 +19,27 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'fake_auth_repository.dart';
 import 'fake_catalog_repository.dart';
 import 'fake_content_repositories.dart';
+import 'fake_quiz_repositories.dart';
 
 /// The real app (router, redirects, theme, localization) wired to in-memory fakes.
 class TestApp {
-  TestApp._(this.auth, this.catalog, this.teaching, this.learning, this.tokens, this.session);
+  TestApp._(
+    this.auth,
+    this.catalog,
+    this.teaching,
+    this.learning,
+    this.quizzes,
+    this.teacherQuizzes,
+    this.tokens,
+    this.session,
+  );
 
   final FakeAuthRepository auth;
   final FakeCatalogRepository catalog;
   final FakeTeachingRepository teaching;
   final FakeLearningRepository learning;
+  final FakeQuizRepository quizzes;
+  final FakeTeacherQuizRepository teacherQuizzes;
   final InMemoryTokenStore tokens;
   final SessionCubit session;
 
@@ -38,6 +50,8 @@ class TestApp {
     FakeCatalogRepository? catalog,
     FakeTeachingRepository? teaching,
     FakeLearningRepository? learning,
+    FakeQuizRepository? quizzes,
+    FakeTeacherQuizRepository? teacherQuizzes,
     bool restoreSession = true,
   }) async {
     SharedPreferences.setMockInitialValues({if (savedLanguage != null) 'settings.language': savedLanguage});
@@ -46,6 +60,8 @@ class TestApp {
     final catalogRepository = catalog ?? FakeCatalogRepository();
     final teachingRepository = teaching ?? FakeTeachingRepository();
     final learningRepository = learning ?? FakeLearningRepository();
+    final quizRepository = quizzes ?? FakeQuizRepository();
+    final teacherQuizRepository = teacherQuizzes ?? FakeTeacherQuizRepository();
     final tokens = InMemoryTokenStore();
     final session = SessionCubit(repository: authRepository, tokenStore: tokens);
 
@@ -62,7 +78,13 @@ class TestApp {
           ..registerFactoryParam<StudyDetailsCubit, Curriculum, void>(
             (curriculum, _) => StudyDetailsCubit(repository: catalogRepository, curriculum: curriculum),
           );
-    registerContentControllers(locator, teaching: teachingRepository, learning: learningRepository);
+    registerContentControllers(
+      locator,
+      teaching: teachingRepository,
+      learning: learningRepository,
+      quizzes: quizRepository,
+      teacherQuizzes: teacherQuizRepository,
+    );
 
     await tester.pumpWidget(
       EtutorApp(languageCubit: LanguageCubit(preferences), sessionCubit: session, router: buildRouter(locator)),
@@ -74,6 +96,15 @@ class TestApp {
       // The splash spinner animates until the session is restored, so the app never "settles".
       await tester.pump();
     }
-    return TestApp._(authRepository, catalogRepository, teachingRepository, learningRepository, tokens, session);
+    return TestApp._(
+      authRepository,
+      catalogRepository,
+      teachingRepository,
+      learningRepository,
+      quizRepository,
+      teacherQuizRepository,
+      tokens,
+      session,
+    );
   }
 }

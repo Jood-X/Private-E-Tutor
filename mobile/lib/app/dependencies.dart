@@ -24,6 +24,10 @@ import '../features/onboarding/controllers/curriculum_selection_cubit.dart';
 import '../features/onboarding/data/catalog_api_repository.dart';
 import '../features/onboarding/models/catalog_models.dart';
 import '../features/onboarding/models/catalog_repository.dart';
+import '../features/quizzes/controllers/attempt_cubit.dart';
+import '../features/quizzes/controllers/teacher_quiz_cubits.dart';
+import '../features/quizzes/data/quiz_api_repositories.dart';
+import '../features/quizzes/models/quiz_models.dart';
 import '../features/settings/controllers/language_cubit.dart';
 import '../features/settings/data/language_preferences.dart';
 import '../features/teaching/controllers/create_course_cubit.dart';
@@ -77,6 +81,8 @@ Future<GetIt> configureDependencies(AppConfig config, {GetIt? locator, TokenStor
     getIt,
     teaching: TeachingApiRepository(getIt<ApiClient>()),
     learning: LearningApiRepository(getIt<ApiClient>()),
+    quizzes: QuizApiRepository(getIt<ApiClient>()),
+    teacherQuizzes: TeacherQuizApiRepository(getIt<ApiClient>()),
   );
 
   return getIt;
@@ -87,10 +93,30 @@ void registerContentControllers(
   GetIt getIt, {
   required TeachingRepository teaching,
   required LearningRepository learning,
+  required QuizRepository quizzes,
+  required TeacherQuizRepository teacherQuizzes,
 }) {
   getIt
     ..registerSingleton<TeachingRepository>(teaching)
     ..registerSingleton<LearningRepository>(learning)
+    ..registerSingleton<QuizRepository>(quizzes)
+    ..registerSingleton<TeacherQuizRepository>(teacherQuizzes)
+    ..registerFactoryParam<CourseQuizzesCubit, String, void>(
+      (courseId, _) => CourseQuizzesCubit(repository: quizzes, courseId: courseId),
+    )
+    ..registerFactoryParam<AttemptCubit, String, void>((quizId, _) => AttemptCubit(repository: quizzes, quizId: quizId))
+    ..registerFactoryParam<CourseQuizListCubit, String, void>(
+      (courseId, _) => CourseQuizListCubit(repository: teacherQuizzes, courseId: courseId),
+    )
+    ..registerFactoryParam<QuizEditorCubit, String, void>(
+      (quizId, _) => QuizEditorCubit(repository: teacherQuizzes, quizId: quizId),
+    )
+    ..registerFactoryParam<BankPickerCubit, String, void>(
+      (courseId, _) => BankPickerCubit(repository: teacherQuizzes, courseId: courseId),
+    )
+    ..registerFactoryParam<QuizResultsCubit, String, void>(
+      (quizId, _) => QuizResultsCubit(repository: teacherQuizzes, quizId: quizId),
+    )
     ..registerFactory(() => TeacherCoursesCubit(teaching))
     ..registerFactoryParam<CreateCourseCubit, String, void>(
       (countryCode, _) => CreateCourseCubit(catalog: getIt(), teaching: teaching, countryCode: countryCode),

@@ -97,8 +97,17 @@ public sealed class CourseContentService(
             return OnlyDraftCanBeDeleted();
         }
 
-        db.Units.Remove(unit);
-        await db.SaveChangesAsync(cancellationToken);
+        await db.ExecuteInTransactionAsync<bool>(async ct =>
+        {
+            // Questions and assessments attached to the unit or its lessons stay in the course, just unattached.
+            var lessonIds = db.Lessons.Where(item => item.UnitId == unitId).Select(item => item.Id);
+            await db.Questions.Where(item => item.UnitId == unitId || (item.LessonId != null && lessonIds.Contains(item.LessonId.Value)))
+                .ExecuteUpdateAsync(setters => setters.SetProperty(item => item.UnitId, (Guid?)null).SetProperty(item => item.LessonId, (Guid?)null), ct);
+            await db.Assessments.Where(item => item.UnitId == unitId || (item.LessonId != null && lessonIds.Contains(item.LessonId.Value)))
+                .ExecuteUpdateAsync(setters => setters.SetProperty(item => item.UnitId, (Guid?)null).SetProperty(item => item.LessonId, (Guid?)null), ct);
+            await db.Units.Where(item => item.Id == unitId).ExecuteDeleteAsync(ct);
+            return true;
+        }, cancellationToken);
         return await courses.GetAsync(unit.CourseId, cancellationToken);
     }
 
@@ -201,8 +210,16 @@ public sealed class CourseContentService(
             return OnlyDraftCanBeDeleted();
         }
 
-        db.Lessons.Remove(lesson);
-        await db.SaveChangesAsync(cancellationToken);
+        await db.ExecuteInTransactionAsync<bool>(async ct =>
+        {
+            // Questions and assessments attached to the lesson stay in the course, just unattached.
+            await db.Questions.Where(item => item.LessonId == lessonId)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(item => item.LessonId, (Guid?)null), ct);
+            await db.Assessments.Where(item => item.LessonId == lessonId)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(item => item.LessonId, (Guid?)null), ct);
+            await db.Lessons.Where(item => item.Id == lessonId).ExecuteDeleteAsync(ct);
+            return true;
+        }, cancellationToken);
         return await courses.GetAsync(lesson.CourseId, cancellationToken);
     }
 

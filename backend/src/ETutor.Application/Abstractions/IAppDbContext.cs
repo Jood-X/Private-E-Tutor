@@ -1,4 +1,5 @@
 using ETutor.Application.Common.Results;
+using ETutor.Domain.Assessments;
 using ETutor.Domain.Catalog;
 using ETutor.Domain.Content;
 using ETutor.Domain.Enrollments;
@@ -58,6 +59,24 @@ public interface IAppDbContext
     DbSet<ResourceProgress> ResourceProgress { get; }
 
     DbSet<EnrollmentDailyActivity> DailyActivity { get; }
+
+    DbSet<Topic> Topics { get; }
+
+    DbSet<Question> Questions { get; }
+
+    DbSet<QuestionOption> QuestionOptions { get; }
+
+    DbSet<Assessment> Assessments { get; }
+
+    DbSet<AssessmentQuestion> AssessmentQuestions { get; }
+
+    DbSet<Attempt> Attempts { get; }
+
+    DbSet<AttemptQuestion> AttemptQuestions { get; }
+
+    DbSet<AttemptAnswer> AttemptAnswers { get; }
+
+    DbSet<AttemptAnswerOption> AttemptAnswerOptions { get; }
 
     DbSet<Enrollment> Enrollments { get; }
 

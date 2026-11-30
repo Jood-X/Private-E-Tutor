@@ -875,5 +875,472 @@
   "errorRequiredResourcesPending": "Finish the required resources to complete this lesson.",
   "@errorRequiredResourcesPending": {
     "description": "progress.required_resources_pending"
+  },
+  "quizzesTitle": "Quizzes and mock exams",
+  "@quizzesTitle": {
+    "description": "Course page section heading."
+  },
+  "kindQuiz": "Quiz",
+  "@kindQuiz": {
+    "description": "Assessment kind."
+  },
+  "kindExam": "Mock exam",
+  "@kindExam": {
+    "description": "Assessment kind."
+  },
+  "quizQuestionCount": "{count, plural, =1{1 question} other{{count} questions}}",
+  "@quizQuestionCount": {
+    "description": "Number of questions in a quiz.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quizAttemptsLeft": "{count, plural, =0{No attempts left} =1{1 attempt left} other{{count} attempts left}}",
+  "@quizAttemptsLeft": {
+    "description": "Attempts the student still has.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quizAttemptCount": "{count, plural, =0{No attempts} =1{1 attempt} other{{count} attempts}}",
+  "@quizAttemptCount": {
+    "description": "Number of submitted attempts.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quizMaxAttempts": "{count, plural, =1{1 attempt allowed} other{{count} attempts allowed}}",
+  "@quizMaxAttempts": {
+    "description": "Quiz setting summary.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quizPassMark": "Pass mark {percent}%",
+  "@quizPassMark": {
+    "description": "Quiz setting summary.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "quizScore": "Best score {score} / {max}",
+  "@quizScore": {
+    "description": "Counted score on a quiz card.",
+    "placeholders": {
+      "score": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "quizPoints": "{points} pts",
+  "@quizPoints": {
+    "description": "Points; points is already formatted.",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "actionStartQuiz": "Start",
+  "@actionStartQuiz": {
+    "description": "Quiz card button."
+  },
+  "actionResumeQuiz": "Resume",
+  "@actionResumeQuiz": {
+    "description": "Quiz card button for an open attempt."
+  },
+  "actionRetakeQuiz": "Try again",
+  "@actionRetakeQuiz": {
+    "description": "Quiz card button after an attempt."
+  },
+  "quizNoAttemptsLeft": "No attempts left",
+  "@quizNoAttemptsLeft": {
+    "description": "Disabled quiz button."
+  },
+  "quizClosed": "Not open",
+  "@quizClosed": {
+    "description": "Disabled quiz button when the quiz is closed."
+  },
+  "questionOf": "Question {current} of {total}",
+  "@questionOf": {
+    "description": "Quiz progress.",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseOne": "Choose one answer",
+  "@chooseOne": {
+    "description": "Hint under a single-choice question."
+  },
+  "chooseAll": "Choose all correct answers",
+  "@chooseAll": {
+    "description": "Hint under a multiple-choice question."
+  },
+  "actionPrevious": "Previous",
+  "@actionPrevious": {
+    "description": "Quiz navigation."
+  },
+  "actionNext": "Next",
+  "@actionNext": {
+    "description": "Quiz navigation."
+  },
+  "actionSubmit": "Submit",
+  "@actionSubmit": {
+    "description": "Submit a quiz."
+  },
+  "confirmSubmitQuiz": "{unanswered, plural, =0{Submit your answers? You can't change them afterwards.} =1{1 question is unanswered. Submit anyway?} other{{unanswered} questions are unanswered. Submit anyway?}}",
+  "@confirmSubmitQuiz": {
+    "description": "Submit confirmation.",
+    "placeholders": {
+      "unanswered": {
+        "type": "int"
+      }
+    }
+  },
+  "savingAnswer": "Saving…",
+  "@savingAnswer": {
+    "description": "Answer is being saved."
+  },
+  "answerSaved": "Answer saved",
+  "@answerSaved": {
+    "description": "Answer saved."
+  },
+  "timeLeft": "Time left {time}",
+  "@timeLeft": {
+    "description": "Countdown label for screen readers.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "timeAlmostUp": "{minutes, plural, =1{1 minute left} other{{minutes} minutes left}}",
+  "@timeAlmostUp": {
+    "description": "Announced at 5 and 1 minutes.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "timeUp": "Time ran out, so your answers were submitted.",
+  "@timeUp": {
+    "description": "Shown on an auto-submitted attempt."
+  },
+  "quizResultTitle": "Your score",
+  "@quizResultTitle": {
+    "description": "Result card heading."
+  },
+  "quizPassed": "Passed",
+  "@quizPassed": {
+    "description": "Result chip."
+  },
+  "quizNotPassed": "Not passed",
+  "@quizNotPassed": {
+    "description": "Result chip."
+  },
+  "reviewHidden": "Your teacher hasn't made the answers available for review.",
+  "@reviewHidden": {
+    "description": "Shown when review is not allowed."
+  },
+  "answerCorrect": "Correct",
+  "@answerCorrect": {
+    "description": "Review chip."
+  },
+  "answerIncorrect": "Incorrect",
+  "@answerIncorrect": {
+    "description": "Review chip."
+  },
+  "yourAnswer": "Your answer",
+  "@yourAnswer": {
+    "description": "Review label on an option."
+  },
+  "correctAnswer": "Correct answer",
+  "@correctAnswer": {
+    "description": "Review label on an option."
+  },
+  "noAnswerGiven": "Not answered",
+  "@noAnswerGiven": {
+    "description": "Review chip."
+  },
+  "backToCourse": "Back to course",
+  "@backToCourse": {
+    "description": "Result screen button."
+  },
+  "quizzesEmpty": "No quizzes yet. Create one to check your students' understanding.",
+  "@quizzesEmpty": {
+    "description": "Teacher: no quizzes."
+  },
+  "newQuiz": "New quiz",
+  "@newQuiz": {
+    "description": "Teacher: create a quiz."
+  },
+  "quizSettings": "Quiz settings",
+  "@quizSettings": {
+    "description": "Teacher: quiz settings screen."
+  },
+  "quizKind": "Type",
+  "@quizKind": {
+    "description": "Teacher: quiz or mock exam."
+  },
+  "fieldQuizTitle": "Title",
+  "@fieldQuizTitle": {
+    "description": "Quiz title field."
+  },
+  "fieldInstructions": "Instructions (optional)",
+  "@fieldInstructions": {
+    "description": "Quiz instructions field."
+  },
+  "fieldTimeLimit": "Time limit in minutes (optional)",
+  "@fieldTimeLimit": {
+    "description": "Quiz time limit field."
+  },
+  "fieldMaxAttempts": "Attempts allowed (optional)",
+  "@fieldMaxAttempts": {
+    "description": "Quiz attempts field."
+  },
+  "fieldPassingPercent": "Pass mark % (optional)",
+  "@fieldPassingPercent": {
+    "description": "Quiz pass mark field."
+  },
+  "fieldReviewPolicy": "After submitting, students can",
+  "@fieldReviewPolicy": {
+    "description": "Review policy heading."
+  },
+  "reviewAfterSubmit": "See the correct answers",
+  "@reviewAfterSubmit": {
+    "description": "Review policy option."
+  },
+  "reviewNever": "See only their score",
+  "@reviewNever": {
+    "description": "Review policy option."
+  },
+  "shuffleQuestions": "Shuffle questions",
+  "@shuffleQuestions": {
+    "description": "Quiz setting."
+  },
+  "shuffleOptions": "Shuffle answers",
+  "@shuffleOptions": {
+    "description": "Quiz setting."
+  },
+  "quizResults": "Results",
+  "@quizResults": {
+    "description": "Teacher: quiz results."
+  },
+  "quizResultsEmpty": "No student has submitted this quiz yet.",
+  "@quizResultsEmpty": {
+    "description": "Teacher: no results."
+  },
+  "quizDraftHint": "Students can't see this quiz until you publish it.",
+  "@quizDraftHint": {
+    "description": "Teacher: draft quiz."
+  },
+  "quizArchivedHint": "This quiz is archived. Students can still see their own results.",
+  "@quizArchivedHint": {
+    "description": "Teacher: archived quiz."
+  },
+  "quizPublishedHint": "Published. Unpublish it to change the questions.",
+  "@quizPublishedHint": {
+    "description": "Teacher: published quiz without attempts."
+  },
+  "quizPublishedWithAttemptsHint": "Published. Students have taken it, so the questions can't change; archive it instead.",
+  "@quizPublishedWithAttemptsHint": {
+    "description": "Teacher: published quiz with attempts."
+  },
+  "publishQuiz": "Publish quiz",
+  "@publishQuiz": {
+    "description": "Teacher: publish button."
+  },
+  "quizNoQuestions": "Add questions to this quiz before publishing it.",
+  "@quizNoQuestions": {
+    "description": "Teacher: quiz without questions."
+  },
+  "newQuestion": "New question",
+  "@newQuestion": {
+    "description": "Teacher: create a question."
+  },
+  "editQuestion": "Edit question",
+  "@editQuestion": {
+    "description": "Teacher: question form title."
+  },
+  "addFromBank": "Add from question bank",
+  "@addFromBank": {
+    "description": "Teacher: open the bank."
+  },
+  "questionBank": "Question bank",
+  "@questionBank": {
+    "description": "Bank picker title."
+  },
+  "questionBankEmpty": "No other questions in this course's bank.",
+  "@questionBankEmpty": {
+    "description": "Bank picker empty."
+  },
+  "searchQuestions": "Search questions",
+  "@searchQuestions": {
+    "description": "Bank search field."
+  },
+  "addSelected": "{count, plural, =0{Add questions} =1{Add 1 question} other{Add {count} questions}}",
+  "@addSelected": {
+    "description": "Bank picker button.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "removeFromQuiz": "Remove from quiz",
+  "@removeFromQuiz": {
+    "description": "Teacher: remove a question."
+  },
+  "actionEdit": "Edit",
+  "@actionEdit": {
+    "description": "Edit action."
+  },
+  "questionLockedHint": "Students have answered this question, so saving creates a new copy. Their results stay the same.",
+  "@questionLockedHint": {
+    "description": "Locked question note."
+  },
+  "questionType": "Question type",
+  "@questionType": {
+    "description": "Question form."
+  },
+  "typeSingleChoice": "One answer",
+  "@typeSingleChoice": {
+    "description": "Question type."
+  },
+  "typeMultipleChoice": "Several answers",
+  "@typeMultipleChoice": {
+    "description": "Question type."
+  },
+  "typeTrueFalse": "True or false",
+  "@typeTrueFalse": {
+    "description": "Question type."
+  },
+  "fieldQuestion": "Question",
+  "@fieldQuestion": {
+    "description": "Question text field."
+  },
+  "fieldPoints": "Points",
+  "@fieldPoints": {
+    "description": "Question points field."
+  },
+  "fieldOptions": "Answers",
+  "@fieldOptions": {
+    "description": "Question options heading."
+  },
+  "markCorrectOne": "Tap the circle next to the correct answer.",
+  "@markCorrectOne": {
+    "description": "Question form hint."
+  },
+  "markCorrectMany": "Tick every correct answer.",
+  "@markCorrectMany": {
+    "description": "Question form hint."
+  },
+  "markCorrect": "Correct answer",
+  "@markCorrect": {
+    "description": "Tooltip of the correct toggle."
+  },
+  "optionLabel": "Answer {number}",
+  "@optionLabel": {
+    "description": "Option field label.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "optionTrue": "True",
+  "@optionTrue": {
+    "description": "True/false option."
+  },
+  "optionFalse": "False",
+  "@optionFalse": {
+    "description": "True/false option."
+  },
+  "addOption": "Add answer",
+  "@addOption": {
+    "description": "Question form."
+  },
+  "removeOption": "Remove answer",
+  "@removeOption": {
+    "description": "Question form."
+  },
+  "fieldExplanation": "Explanation (optional)",
+  "@fieldExplanation": {
+    "description": "Question explanation field."
+  },
+  "fieldExplanationHelp": "Shown to students when they review their answers.",
+  "@fieldExplanationHelp": {
+    "description": "Question explanation helper."
+  },
+  "validationPoints": "Enter points between 0 and 1000.",
+  "@validationPoints": {
+    "description": "Points validation."
+  },
+  "validationOptionsFilled": "Fill in every answer or remove the empty ones.",
+  "@validationOptionsFilled": {
+    "description": "Options validation."
+  },
+  "validationOptionsCorrect": "Mark at least one correct answer.",
+  "@validationOptionsCorrect": {
+    "description": "Options validation."
+  },
+  "errorQuizNotOpen": "This quiz isn't open right now.",
+  "@errorQuizNotOpen": {
+    "description": "assessment.not_open"
+  },
+  "errorNoAttemptsLeft": "You have used all your attempts.",
+  "@errorNoAttemptsLeft": {
+    "description": "assessment.no_attempts_left"
+  },
+  "errorAttemptClosed": "This attempt has already been submitted.",
+  "@errorAttemptClosed": {
+    "description": "assessment.attempt_closed"
+  },
+  "errorTimeUp": "Time is up; your answers were submitted.",
+  "@errorTimeUp": {
+    "description": "assessment.time_up"
+  },
+  "errorInvalidAnswer": "That answer isn't valid for this question.",
+  "@errorInvalidAnswer": {
+    "description": "assessment.invalid_answer"
+  },
+  "errorQuizNotDraft": "Unpublish the quiz to change its questions.",
+  "@errorQuizNotDraft": {
+    "description": "assessment.not_draft"
+  },
+  "errorQuizNoQuestions": "Add at least one question before publishing.",
+  "@errorQuizNoQuestions": {
+    "description": "assessment.no_questions"
+  },
+  "errorQuizHasAttempts": "Students have taken this quiz; archive it instead.",
+  "@errorQuizHasAttempts": {
+    "description": "assessment.has_attempts"
+  },
+  "errorInvalidOptions": "Check the answers: fill them in and mark the correct ones.",
+  "@errorInvalidOptions": {
+    "description": "assessment.invalid_options"
+  },
+  "errorQuestionUnavailable": "One of the questions is no longer available. Refresh and try again.",
+  "@errorQuestionUnavailable": {
+    "description": "assessment.question_unavailable"
   }
 }

@@ -27,7 +27,11 @@ public static class DependencyInjection
         services.AddScoped<CourseContentService>();
         services.AddScoped<LessonQueries>();
         services.AddScoped<Videos.VideoResourceService>();
+        services.AddScoped<Progress.ActivityRecorder>();
         services.AddScoped<Progress.ProgressService>();
+        services.AddScoped<Assessments.QuestionBankService>();
+        services.AddScoped<Assessments.TeacherAssessmentService>();
+        services.AddScoped<Assessments.AttemptService>();
         services.AddScoped<LessonResourceService>();
         services.AddScoped<EnrollmentService>();
         services.AddScoped<TeacherEnrollmentService>();

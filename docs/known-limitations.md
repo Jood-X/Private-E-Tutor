@@ -23,6 +23,7 @@ Updated at the end of every phase. Items move to "Resolved" with the phase that 
 | L17 | Video | Android "ATD" emulator images (e.g. the `Pixel_6_Pro_API_35` AVD) can't render WebView video: the player area stays blank. Use a Google APIs / Play Store image (e.g. `flutter_emulator`) or a real device to test playback. | Test-environment only |
 | L20 | Video | Watch tracking reads the `<video>` element of YouTube's embed page (D28). If YouTube changes that page, tracking stops (playback still works) until the script is updated. | Watch YouTube changes; revisit with a newer player package |
 | L19 | Progress | Video progress is reported by the client, so a modified app could fake it. It is fine for learning analytics, not for certification-grade proof (design section 9). | By design |
+| L21 | Assessments | Phase 5b.1 covers quizzes and mock exams (backend and app). Assignments (free response + files, teacher grading) and performance by topic are still to come. The app doesn't yet offer topics, difficulty, due dates, availability windows, per-question points overrides or reordering questions (the API supports them). A quiz attached to a lesson doesn't yet count toward that lesson's completion. Questions are text only (no images or formulas). | Phase 5b.2 / mobile |
 | L11 | Mobile logs | On Android, flutter_secure_storage 10 logs `EncryptedSharedPreferences initialization failed … Falling back to custom ciphers` at startup (legacy-format check). Harmless: tokens are stored and read correctly. | Watch library updates |
 
 ## Resolved
