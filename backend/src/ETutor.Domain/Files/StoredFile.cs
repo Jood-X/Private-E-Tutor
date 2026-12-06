@@ -3,6 +3,7 @@ namespace ETutor.Domain.Files;
 public enum FilePurpose : byte
 {
     LessonDocument = 1,
+    SubmissionFile = 2,
 }
 
 /// <summary>

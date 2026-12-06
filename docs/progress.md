@@ -1,5 +1,57 @@
 # Progress
 
+## Phase 5b.2: Assignments, mobile (2026-12-07)
+
+### Implemented and tested
+* Student: an "Assignments" section on the course page (due date, points, status: not started / draft / handed in
+  (late) / grade / closed). The assignment screen shows the instructions, an answer field that autosaves as a draft
+  ("Draft saved" is announced), attached files (add through the system picker with upload progress, open, remove), and
+  "Hand in" (disabled until there is text or a file). After handing in, a note explains that changes make it a draft
+  again; graded work shows the grade and the teacher's feedback and becomes read-only.
+* Teacher: an "Assignments" section in the course editor (due date, points, handed-in count, "N to grade") with "New
+  assignment" (title, instructions, maximum points, optional due date and time). The assignment screen shows status
+  actions (publish, unpublish while nobody has started, archive, delete drafts) and handed-in work, ungraded first, with
+  late flags. The review screen shows the answer and files (open) and grades with feedback ("Update grade" to re-grade).
+* `ApiClient.upload` (multipart with progress) and `ApiClient.download` (bytes, with the error envelope on failure);
+  `FileGateway` for picking and opening files (D31, proposed). Routes `/s/assignments/:id`, `/t/assignments/:id`; EN/AR
+  strings with plural forms; messages for the `assignment.*` error codes.
+* The "file attached" confirmation is announced to screen readers rather than shown as a snackbar, which covered the
+  Hand in button.
+
+### Checks run
+| Check | Result |
+|---|---|
+| `scripts/check-all.ps1` | all passed: backend 155 unit + 106 integration, mobile analyze clean, **133 tests** (+10 assignment tests) |
+| Android emulator (flutter_emulator) against the local API | student: section and card, autosave of the answer, PDF attached through the system picker and accepted by the server, file opened in the device PDF viewer, handed in; teacher: "1 to grade" in the course editor, handed-in list, review screen, grade 8.5 with feedback saved; student: card shows "8.5 / 10", screen shows grade and feedback and is read-only |
+
+### Not verified on a device
+* Images (PNG/JPEG) uploads, removing a file, the 10 MB and 5-file limits (covered by widget/cubit and backend tests).
+* Creating an assignment from the app's settings form (the device run used an API-created assignment), unpublish,
+  archive and delete.
+* Late work on the device, and the Arabic layout of these screens.
+
+## Phase 5b.2: Assignments, backend (2026-12-07)
+
+### Implemented and tested
+* Migration `AssignmentSubmissions`: `AssignmentSubmissions` (one per student and assignment, composite enrollment FK,
+  status/grade check constraints, `RowVersion`) and `SubmissionFiles`; new file purpose `SubmissionFile`.
+* `AssignmentRules` (Domain, pure): file type from bytes, accepting work, late flag with grace, editing, content, grade
+  range, status changes (D30, proposed).
+* Teacher: create/update/publish/archive/delete assignments (max points, availability, due date, unit/lesson placement),
+  list handed-in work (ungraded first, late flag, file count), open a submission and its files, grade with feedback.
+* Student: course assignments with my status and grade, save text, attach/remove PDF/PNG/JPEG files, hand in (late work
+  marked; activity recorded), download own files; graded work is final; archived assignments are read-only.
+* The quiz endpoints now ignore assignments; `NoStore()` moved to the shared API controller base.
+
+### Checks run
+| Check | Result |
+|---|---|
+| `scripts/check-all.ps1` | all passed: backend **155 unit** (+11) and **106 integration** (+5), mobile analyze clean, 123 tests |
+| Migration applied to the dev database | yes (creates two tables; nothing else changed) |
+
+### Not done yet
+* App screens for assignments (next), and performance by topic.
+
 ## Phase 5b.1: Quizzes and mock exams, mobile (2026-12-01)
 
 ### Implemented and tested

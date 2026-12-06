@@ -16,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fake_assignment_repositories.dart';
 import 'fake_auth_repository.dart';
 import 'fake_catalog_repository.dart';
 import 'fake_content_repositories.dart';
@@ -30,6 +31,9 @@ class TestApp {
     this.learning,
     this.quizzes,
     this.teacherQuizzes,
+    this.assignments,
+    this.teacherAssignments,
+    this.files,
     this.tokens,
     this.session,
   );
@@ -40,6 +44,9 @@ class TestApp {
   final FakeLearningRepository learning;
   final FakeQuizRepository quizzes;
   final FakeTeacherQuizRepository teacherQuizzes;
+  final FakeAssignmentRepository assignments;
+  final FakeTeacherAssignmentRepository teacherAssignments;
+  final FakeFileGateway files;
   final InMemoryTokenStore tokens;
   final SessionCubit session;
 
@@ -52,6 +59,9 @@ class TestApp {
     FakeLearningRepository? learning,
     FakeQuizRepository? quizzes,
     FakeTeacherQuizRepository? teacherQuizzes,
+    FakeAssignmentRepository? assignments,
+    FakeTeacherAssignmentRepository? teacherAssignments,
+    FakeFileGateway? files,
     bool restoreSession = true,
   }) async {
     SharedPreferences.setMockInitialValues({if (savedLanguage != null) 'settings.language': savedLanguage});
@@ -62,6 +72,9 @@ class TestApp {
     final learningRepository = learning ?? FakeLearningRepository();
     final quizRepository = quizzes ?? FakeQuizRepository();
     final teacherQuizRepository = teacherQuizzes ?? FakeTeacherQuizRepository();
+    final assignmentRepository = assignments ?? FakeAssignmentRepository();
+    final teacherAssignmentRepository = teacherAssignments ?? FakeTeacherAssignmentRepository();
+    final fileGateway = files ?? FakeFileGateway();
     final tokens = InMemoryTokenStore();
     final session = SessionCubit(repository: authRepository, tokenStore: tokens);
 
@@ -84,6 +97,9 @@ class TestApp {
       learning: learningRepository,
       quizzes: quizRepository,
       teacherQuizzes: teacherQuizRepository,
+      assignments: assignmentRepository,
+      teacherAssignments: teacherAssignmentRepository,
+      files: fileGateway,
     );
 
     await tester.pumpWidget(
@@ -103,6 +119,9 @@ class TestApp {
       learningRepository,
       quizRepository,
       teacherQuizRepository,
+      assignmentRepository,
+      teacherAssignmentRepository,
+      fileGateway,
       tokens,
       session,
     );

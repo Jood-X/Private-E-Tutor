@@ -5,6 +5,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/assignments/controllers/assignment_cubits.dart';
+import '../features/assignments/views/assignment_editor_screen.dart';
+import '../features/assignments/views/assignment_screen.dart';
 import '../features/auth/controllers/session_cubit.dart';
 import '../features/auth/controllers/sign_in_cubit.dart';
 import '../features/auth/controllers/student_signup_cubit.dart';
@@ -68,6 +71,7 @@ abstract final class AppRoutes {
   static String studentVideo(String resourceId, {int startSeconds = 0}) =>
       startSeconds > 0 ? '/s/videos/$resourceId?start=$startSeconds' : '/s/videos/$resourceId';
   static String studentQuiz(String quizId) => '/s/quizzes/$quizId';
+  static String studentAssignment(String assignmentId) => '/s/assignments/$assignmentId';
 
   // Teacher
   static const teacherCourses = '/t/courses';
@@ -77,6 +81,7 @@ abstract final class AppRoutes {
   static String courseEditor(String courseId) => '/t/courses/$courseId';
   static String lessonEditor(String lessonId) => '/t/lessons/$lessonId';
   static String quizEditor(String quizId) => '/t/quizzes/$quizId';
+  static String assignmentEditor(String assignmentId) => '/t/assignments/$assignmentId';
 
   /// Where a signed-in user starts.
   static String homeFor(UserRole? role) => role == UserRole.teacher ? teacherCourses : learning;
@@ -191,6 +196,15 @@ List<RouteBase> _studentRoutes(GetIt locator, SessionCubit session) => [
         (_, state) => StudentCourseScreen(
           createController: () => locator<StudentCourseCubit>(param1: state.pathParameters['id']),
           createQuizzesController: () => locator<CourseQuizzesCubit>(param1: state.pathParameters['id']),
+          createAssignmentsController: () => locator<CourseAssignmentsCubit>(param1: state.pathParameters['id']),
+        ),
+  ),
+  GoRoute(
+    path: '/s/assignments/:id',
+    builder:
+        (_, state) => AssignmentScreen(
+          createController: () => locator<AssignmentWorkCubit>(param1: state.pathParameters['id']),
+          files: locator(),
         ),
   ),
   GoRoute(
@@ -266,6 +280,16 @@ List<RouteBase> _teacherRoutes(GetIt locator, SessionCubit session) => [
         (_, state) => CourseEditorScreen(
           createController: () => locator<CourseEditorCubit>(param1: state.pathParameters['id']),
           createQuizzesController: () => locator<CourseQuizListCubit>(param1: state.pathParameters['id']),
+          createAssignmentsController: () => locator<CourseAssignmentListCubit>(param1: state.pathParameters['id']),
+        ),
+  ),
+  GoRoute(
+    path: '/t/assignments/:id',
+    builder:
+        (_, state) => AssignmentEditorScreen(
+          createController: () => locator<AssignmentEditorCubit>(param1: state.pathParameters['id']),
+          createReviewController: (submissionId) => locator<SubmissionReviewCubit>(param1: submissionId),
+          files: locator(),
         ),
   ),
   GoRoute(

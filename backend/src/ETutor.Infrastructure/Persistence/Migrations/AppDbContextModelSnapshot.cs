@@ -148,6 +148,80 @@ namespace ETutor.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ETutor.Domain.Assessments.AssignmentSubmission", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AssessmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("BodyText")
+                        .HasMaxLength(20000)
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<Guid>("EnrollmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Feedback")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<decimal?>("Grade")
+                        .HasPrecision(8, 2)
+                        .HasColumnType("decimal(8,2)");
+
+                    b.Property<DateTime?>("GradedAtUtc")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<bool>("IsLate")
+                        .HasColumnType("bit");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint");
+
+                    b.Property<Guid>("StudentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("SubmittedAtUtc")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("datetime2(0)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssessmentId", "Status");
+
+                    b.HasIndex("AssessmentId", "StudentId")
+                        .IsUnique();
+
+                    b.HasIndex("EnrollmentId", "StudentId");
+
+                    b.HasIndex("StudentId", "Status");
+
+                    b.ToTable("AssignmentSubmissions", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_AssignmentSubmissions_Grade", "[Grade] IS NULL OR [Grade] >= 0");
+
+                            t.HasCheckConstraint("CK_AssignmentSubmissions_Graded", "[Status] <> 3 OR ([Grade] IS NOT NULL AND [GradedAtUtc] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_AssignmentSubmissions_Status", "[Status] IN (1, 2, 3)");
+
+                            t.HasCheckConstraint("CK_AssignmentSubmissions_Submitted", "[Status] = 1 OR [SubmittedAtUtc] IS NOT NULL");
+                        });
+                });
+
             modelBuilder.Entity("ETutor.Domain.Assessments.Attempt", b =>
                 {
                     b.Property<Guid>("Id")
@@ -373,6 +447,22 @@ namespace ETutor.Infrastructure.Persistence.Migrations
                     b.HasIndex("QuestionId", "SortOrder");
 
                     b.ToTable("QuestionOptions", (string)null);
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Assessments.SubmissionFile", b =>
+                {
+                    b.Property<Guid>("SubmissionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("FileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("SubmissionId", "FileId");
+
+                    b.HasIndex("FileId")
+                        .IsUnique();
+
+                    b.ToTable("SubmissionFiles", (string)null);
                 });
 
             modelBuilder.Entity("ETutor.Domain.Assessments.Topic", b =>
@@ -4001,6 +4091,24 @@ namespace ETutor.Infrastructure.Persistence.Migrations
                     b.Navigation("Question");
                 });
 
+            modelBuilder.Entity("ETutor.Domain.Assessments.AssignmentSubmission", b =>
+                {
+                    b.HasOne("ETutor.Domain.Assessments.Assessment", "Assessment")
+                        .WithMany()
+                        .HasForeignKey("AssessmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ETutor.Domain.Enrollments.Enrollment", null)
+                        .WithMany()
+                        .HasForeignKey("EnrollmentId", "StudentId")
+                        .HasPrincipalKey("Id", "StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Assessment");
+                });
+
             modelBuilder.Entity("ETutor.Domain.Assessments.Attempt", b =>
                 {
                     b.HasOne("ETutor.Domain.Assessments.Assessment", "Assessment")
@@ -4099,6 +4207,24 @@ namespace ETutor.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasAnnotation("ETutor:IntentionalCascade", true);
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Assessments.SubmissionFile", b =>
+                {
+                    b.HasOne("ETutor.Domain.Files.StoredFile", "File")
+                        .WithMany()
+                        .HasForeignKey("FileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ETutor.Domain.Assessments.AssignmentSubmission", null)
+                        .WithMany("Files")
+                        .HasForeignKey("SubmissionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasAnnotation("ETutor:IntentionalCascade", true);
+
+                    b.Navigation("File");
                 });
 
             modelBuilder.Entity("ETutor.Domain.Assessments.Topic", b =>
@@ -4509,6 +4635,11 @@ namespace ETutor.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("ETutor.Domain.Assessments.Assessment", b =>
                 {
                     b.Navigation("Questions");
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Assessments.AssignmentSubmission", b =>
+                {
+                    b.Navigation("Files");
                 });
 
             modelBuilder.Entity("ETutor.Domain.Assessments.Attempt", b =>

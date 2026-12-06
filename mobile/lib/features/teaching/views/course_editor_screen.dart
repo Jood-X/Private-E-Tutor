@@ -9,6 +9,8 @@ import '../../../design_system/components/app_status_chip.dart';
 import '../../../design_system/tokens/app_colors.dart';
 import '../../../design_system/tokens/app_dimensions.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../assignments/controllers/assignment_cubits.dart';
+import '../../assignments/views/teacher_assignments_section.dart';
 import '../../content/models/content_models.dart';
 import '../../content/views/content_labels.dart';
 import '../../quizzes/controllers/teacher_quiz_cubits.dart';
@@ -18,28 +20,40 @@ import '../models/teaching_models.dart';
 
 /// Builds a course: units and lessons, each with its own status; publishing the course makes it discoverable.
 class CourseEditorScreen extends StatelessWidget {
-  const CourseEditorScreen({required this.createController, this.createQuizzesController, super.key});
+  const CourseEditorScreen({
+    required this.createController,
+    this.createQuizzesController,
+    this.createAssignmentsController,
+    super.key,
+  });
 
   final CourseEditorCubit Function() createController;
 
   /// The course's quizzes and mock exams.
   final CourseQuizListCubit Function()? createQuizzesController;
 
+  /// The course's assignments.
+  final CourseAssignmentListCubit Function()? createAssignmentsController;
+
   @override
   Widget build(BuildContext context) {
     final quizzes = createQuizzesController;
-    final view = BlocProvider(
+    final assignments = createAssignmentsController;
+    Widget view = BlocProvider(
       create: (_) => createController()..load(),
-      child: _CourseEditorView(showQuizzes: quizzes != null),
+      child: _CourseEditorView(showQuizzes: quizzes != null, showAssignments: assignments != null),
     );
-    return quizzes == null ? view : BlocProvider(create: (_) => quizzes()..load(), child: view);
+    if (quizzes != null) view = BlocProvider(create: (_) => quizzes()..load(), child: view);
+    if (assignments != null) view = BlocProvider(create: (_) => assignments()..load(), child: view);
+    return view;
   }
 }
 
 class _CourseEditorView extends StatelessWidget {
-  const _CourseEditorView({required this.showQuizzes});
+  const _CourseEditorView({required this.showQuizzes, required this.showAssignments});
 
   final bool showQuizzes;
+  final bool showAssignments;
 
   @override
   Widget build(BuildContext context) {
@@ -50,12 +64,20 @@ class _CourseEditorView extends StatelessWidget {
       appBar: AppBar(title: Text(course.value?.title ?? '')),
       body: RefreshIndicator(
         onRefresh: () async {
-          await Future.wait([cubit.load(), if (showQuizzes) context.read<CourseQuizListCubit>().load()]);
+          await Future.wait([
+            cubit.load(),
+            if (showQuizzes) context.read<CourseQuizListCubit>().load(),
+            if (showAssignments) context.read<CourseAssignmentListCubit>().load(),
+          ]);
         },
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.pageGutter),
           children: [
             LoadableView(loadable: course, onRetry: cubit.load, builder: (value) => _Outline(course: value)),
+            if (showAssignments && course.value != null) ...[
+              const SizedBox(height: AppSpacing.xl),
+              const TeacherAssignmentsSection(),
+            ],
             if (showQuizzes && course.value != null) ...[
               const SizedBox(height: AppSpacing.xl),
               const TeacherQuizzesSection(),

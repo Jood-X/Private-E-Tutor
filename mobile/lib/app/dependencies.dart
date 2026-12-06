@@ -8,6 +8,10 @@ import '../core/api/dio_factory.dart';
 import '../core/auth/auth_interceptor.dart';
 import '../core/auth/token_store.dart';
 import '../core/config/app_config.dart';
+import '../features/assignments/controllers/assignment_cubits.dart';
+import '../features/assignments/data/assignment_api_repositories.dart';
+import '../features/assignments/data/file_gateway.dart';
+import '../features/assignments/models/assignment_models.dart';
 import '../features/auth/controllers/session_cubit.dart';
 import '../features/auth/controllers/sign_in_cubit.dart';
 import '../features/auth/controllers/student_signup_cubit.dart';
@@ -83,6 +87,9 @@ Future<GetIt> configureDependencies(AppConfig config, {GetIt? locator, TokenStor
     learning: LearningApiRepository(getIt<ApiClient>()),
     quizzes: QuizApiRepository(getIt<ApiClient>()),
     teacherQuizzes: TeacherQuizApiRepository(getIt<ApiClient>()),
+    assignments: AssignmentApiRepository(getIt<ApiClient>()),
+    teacherAssignments: TeacherAssignmentApiRepository(getIt<ApiClient>()),
+    files: const DeviceFileGateway(),
   );
 
   return getIt;
@@ -95,8 +102,27 @@ void registerContentControllers(
   required LearningRepository learning,
   required QuizRepository quizzes,
   required TeacherQuizRepository teacherQuizzes,
+  required AssignmentRepository assignments,
+  required TeacherAssignmentRepository teacherAssignments,
+  required FileGateway files,
 }) {
   getIt
+    ..registerSingleton<FileGateway>(files)
+    ..registerFactoryParam<CourseAssignmentsCubit, String, void>(
+      (courseId, _) => CourseAssignmentsCubit(repository: assignments, courseId: courseId),
+    )
+    ..registerFactoryParam<AssignmentWorkCubit, String, void>(
+      (assignmentId, _) => AssignmentWorkCubit(repository: assignments, assignmentId: assignmentId),
+    )
+    ..registerFactoryParam<CourseAssignmentListCubit, String, void>(
+      (courseId, _) => CourseAssignmentListCubit(repository: teacherAssignments, courseId: courseId),
+    )
+    ..registerFactoryParam<AssignmentEditorCubit, String, void>(
+      (assignmentId, _) => AssignmentEditorCubit(repository: teacherAssignments, assignmentId: assignmentId),
+    )
+    ..registerFactoryParam<SubmissionReviewCubit, String, void>(
+      (submissionId, _) => SubmissionReviewCubit(repository: teacherAssignments, submissionId: submissionId),
+    )
     ..registerSingleton<TeachingRepository>(teaching)
     ..registerSingleton<LearningRepository>(learning)
     ..registerSingleton<QuizRepository>(quizzes)

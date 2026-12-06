@@ -130,6 +130,15 @@ localized messages**; codes are never renamed once published. They're defined in
 | GET | `/api/v1/learning/attempts/{id}` | Student (owner) | Attempt (auto-submits when time is up); answer key only per review policy |
 | PUT | `/api/v1/learning/attempts/{id}/answers/{questionId}` | Student (owner) | Save selected options; 422 `assessment.time_up` |
 | POST | `/api/v1/learning/attempts/{id}/submit` | Student (owner) | Score on the server; idempotent |
+| GET, POST | `/api/v1/teacher/courses/{id}/assignments` | Teacher (owner) | Assignments with handed-in and graded counts |
+| GET, PUT, DELETE | `/api/v1/teacher/assignments/{id}` (+ `/status`, `/submissions`) | Teacher (owner) | Settings, status, handed-in work |
+| GET | `/api/v1/teacher/submissions/{id}` (+ `/files/{fileId}`) | Teacher (owner) | One submission and its files (`no-store`) |
+| PUT | `/api/v1/teacher/submissions/{id}/grade` | Teacher (owner) | Grade 0..max points with feedback; 400 `assignment.invalid_grade` |
+| GET | `/api/v1/learning/courses/{id}/assignments` | Student (approved) | Assignments with my status, late flag and grade |
+| GET | `/api/v1/learning/assignments/{id}` | Student (approved) | Assignment and my submission (`no-store`) |
+| PUT | `/api/v1/learning/assignments/{id}/submission` | Student (approved) | Save text (draft); 422 `assessment.not_open` / `assignment.already_graded` |
+| POST, DELETE | `/api/v1/learning/assignments/{id}/submission/files` (`/{fileId}` to delete; GET to download) | Student (owner) | Multipart `file`: PDF/PNG/JPEG, 10 MB, 5 files; 400 `assignment.invalid_file` / `assignment.file_too_large`, 422 `assignment.too_many_files` |
+| POST | `/api/v1/learning/assignments/{id}/submission/submit` | Student (owner) | Hand in; 422 `assignment.empty_submission`; marks late work |
 | GET | `/api/v1/resources/{id}/playback` | Owner teacher or approved student | Provider and video ID for the in-app player (`no-store`) |
 
 ### Authentication

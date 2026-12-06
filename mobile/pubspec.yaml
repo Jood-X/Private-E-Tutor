@@ -23,6 +23,9 @@ dependencies:
   url_launcher: ^6.3.2
   webview_flutter: ^4.13.0
   webview_flutter_android: ^4.10.1
+  file_picker: ^11.0.3
+  path_provider: ^2.1.5
+  open_filex: ^5.0.0
 
 dev_dependencies:
   flutter_test:

@@ -85,6 +85,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
 
     public DbSet<AttemptAnswerOption> AttemptAnswerOptions => Set<AttemptAnswerOption>();
 
+    public DbSet<AssignmentSubmission> AssignmentSubmissions => Set<AssignmentSubmission>();
+
+    public DbSet<SubmissionFile> SubmissionFiles => Set<SubmissionFile>();
+
     public DbSet<Enrollment> Enrollments => Set<Enrollment>();
 
     public async Task<Result<T>> ExecuteInTransactionAsync<T>(

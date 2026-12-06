@@ -1342,5 +1342,414 @@
   "errorQuestionUnavailable": "One of the questions is no longer available. Refresh and try again.",
   "@errorQuestionUnavailable": {
     "description": "assessment.question_unavailable"
+  },
+  "assignmentsTitle": "Assignments",
+  "@assignmentsTitle": {
+    "description": "Course section heading."
+  },
+  "assignmentDue": "Due {date}",
+  "@assignmentDue": {
+    "description": "Due date line; date already formatted.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "assignmentNoDueDate": "No due date",
+  "@assignmentNoDueDate": {
+    "description": "Assignment without a due date."
+  },
+  "assignmentPoints": "{points} points",
+  "@assignmentPoints": {
+    "description": "Maximum points; points already formatted.",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "assignmentGrade": "{grade} / {max}",
+  "@assignmentGrade": {
+    "description": "Grade out of maximum points.",
+    "placeholders": {
+      "grade": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "assignmentClosed": "Closed",
+  "@assignmentClosed": {
+    "description": "The assignment no longer accepts work."
+  },
+  "submissionNotStarted": "Not started",
+  "@submissionNotStarted": {
+    "description": "Student has no work yet."
+  },
+  "submissionDraft": "Draft, not handed in",
+  "@submissionDraft": {
+    "description": "Student saved work but has not handed it in."
+  },
+  "submissionHandedIn": "Handed in",
+  "@submissionHandedIn": {
+    "description": "Work handed in."
+  },
+  "submissionHandedInLate": "Handed in late",
+  "@submissionHandedInLate": {
+    "description": "Work handed in after the due date."
+  },
+  "submissionGraded": "Graded",
+  "@submissionGraded": {
+    "description": "Work graded."
+  },
+  "assignmentInstructions": "Instructions",
+  "@assignmentInstructions": {
+    "description": "Heading."
+  },
+  "yourAnswerHint": "Write your answer here. It is saved as you type.",
+  "@yourAnswerHint": {
+    "description": "Hint in the answer field."
+  },
+  "draftSaved": "Draft saved",
+  "@draftSaved": {
+    "description": "Autosave status."
+  },
+  "noAnswerText": "No written answer.",
+  "@noAnswerText": {
+    "description": "When there is no text."
+  },
+  "attachedFiles": "Files",
+  "@attachedFiles": {
+    "description": "Heading of attached files."
+  },
+  "fileRules": "{max, plural, other{PDF, PNG or JPEG · up to 10 MB each · up to {max} files}}",
+  "@fileRules": {
+    "description": "Upload limits.",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "noFilesYet": "No files attached yet.",
+  "@noFilesYet": {
+    "description": "Student: no files."
+  },
+  "noFilesAttached": "No files attached.",
+  "@noFilesAttached": {
+    "description": "Teacher: no files."
+  },
+  "addFile": "Attach a file",
+  "@addFile": {
+    "description": "Button."
+  },
+  "fileAdded": "{name} attached",
+  "@fileAdded": {
+    "description": "After upload.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fileUploading": "Uploading {name}…",
+  "@fileUploading": {
+    "description": "Upload progress label.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fileRemove": "Remove {name}",
+  "@fileRemove": {
+    "description": "Tooltip of the remove button.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmRemoveFile": "Remove {name} from your work?",
+  "@confirmRemoveFile": {
+    "description": "Confirmation.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "actionRemove": "Remove",
+  "@actionRemove": {
+    "description": "Remove action."
+  },
+  "fileOpening": "Opening {name}…",
+  "@fileOpening": {
+    "description": "While downloading a file.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fileOpenFailed": "No app on this device can open this file.",
+  "@fileOpenFailed": {
+    "description": "When the file could not be opened."
+  },
+  "fileTypePdf": "PDF",
+  "@fileTypePdf": {
+    "description": "File type label for screen readers."
+  },
+  "fileTypeImage": "Image",
+  "@fileTypeImage": {
+    "description": "File type label for screen readers."
+  },
+  "fileSizeKb": "{size} KB",
+  "@fileSizeKb": {
+    "description": "File size.",
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "fileSizeMb": "{size} MB",
+  "@fileSizeMb": {
+    "description": "File size.",
+    "placeholders": {
+      "size": {
+        "type": "double",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "fileCount": "{count, plural, =0{No files} =1{1 file} other{{count} files}}",
+  "@fileCount": {
+    "description": "Number of files.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "actionHandIn": "Hand in",
+  "@actionHandIn": {
+    "description": "Hand in the work."
+  },
+  "handInNeedsContent": "Write an answer or attach a file to hand in",
+  "@handInNeedsContent": {
+    "description": "Disabled hand-in button."
+  },
+  "handedInMessage": "Handed in. Your teacher can now see your work.",
+  "@handedInMessage": {
+    "description": "After handing in."
+  },
+  "handedInOn": "Handed in {date}",
+  "@handedInOn": {
+    "description": "Date work was handed in.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "handedInEditHint": "Changing your work makes it a draft again until you hand it in again.",
+  "@handedInEditHint": {
+    "description": "Note after handing in."
+  },
+  "yourGrade": "Your grade",
+  "@yourGrade": {
+    "description": "Grade card heading."
+  },
+  "teacherFeedback": "Feedback from your teacher",
+  "@teacherFeedback": {
+    "description": "Feedback heading."
+  },
+  "assignmentsEmpty": "No assignments yet. Create one for written work or files.",
+  "@assignmentsEmpty": {
+    "description": "Teacher: no assignments."
+  },
+  "newAssignment": "New assignment",
+  "@newAssignment": {
+    "description": "Create an assignment."
+  },
+  "assignmentSettings": "Assignment settings",
+  "@assignmentSettings": {
+    "description": "Settings screen."
+  },
+  "fieldAssignmentTitle": "Title",
+  "@fieldAssignmentTitle": {
+    "description": "Assignment title field."
+  },
+  "fieldMaxPoints": "Maximum points",
+  "@fieldMaxPoints": {
+    "description": "Max points field."
+  },
+  "fieldDueDate": "Due date (optional)",
+  "@fieldDueDate": {
+    "description": "Due date field."
+  },
+  "chooseDueDate": "Choose a due date",
+  "@chooseDueDate": {
+    "description": "Button."
+  },
+  "clearDueDate": "Remove the due date",
+  "@clearDueDate": {
+    "description": "Tooltip."
+  },
+  "dueDateHelp": "Work handed in after this is accepted and marked late.",
+  "@dueDateHelp": {
+    "description": "Helper under the due date."
+  },
+  "validationMaxPoints": "Enter points between 0 and 1000.",
+  "@validationMaxPoints": {
+    "description": "Max points validation."
+  },
+  "assignmentDraftHint": "Students can't see this assignment until you publish it.",
+  "@assignmentDraftHint": {
+    "description": "Teacher: draft."
+  },
+  "assignmentArchivedHint": "Archived. Students who worked on it can still read it and their grade.",
+  "@assignmentArchivedHint": {
+    "description": "Teacher: archived."
+  },
+  "assignmentPublishedHint": "Published. Students can work on it and hand it in.",
+  "@assignmentPublishedHint": {
+    "description": "Teacher: published."
+  },
+  "publishAssignment": "Publish assignment",
+  "@publishAssignment": {
+    "description": "Publish button."
+  },
+  "handedInWork": "Handed-in work",
+  "@handedInWork": {
+    "description": "Heading of submissions."
+  },
+  "noWorkHandedIn": "No student has handed in work yet.",
+  "@noWorkHandedIn": {
+    "description": "No submissions."
+  },
+  "handedInCount": "{count, plural, =0{none handed in} =1{1 handed in} other{{count} handed in}}",
+  "@handedInCount": {
+    "description": "Number of handed-in submissions.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "toGradeCount": "{count, plural, =1{1 to grade} other{{count} to grade}}",
+  "@toGradeCount": {
+    "description": "Ungraded submissions.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gradedOf": "{graded} of {total} graded",
+  "@gradedOf": {
+    "description": "Grading progress.",
+    "placeholders": {
+      "graded": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "toGrade": "To grade",
+  "@toGrade": {
+    "description": "Ungraded chip."
+  },
+  "lateChip": "Late",
+  "@lateChip": {
+    "description": "Late chip."
+  },
+  "studentAnswer": "Student's answer",
+  "@studentAnswer": {
+    "description": "Heading."
+  },
+  "gradeTitle": "Grade",
+  "@gradeTitle": {
+    "description": "Heading of the grade form."
+  },
+  "fieldGrade": "Points out of {max}",
+  "@fieldGrade": {
+    "description": "Grade field.",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "validationGrade": "Enter a grade from 0 to {max}.",
+  "@validationGrade": {
+    "description": "Grade validation.",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "fieldFeedback": "Feedback (optional)",
+  "@fieldFeedback": {
+    "description": "Feedback field."
+  },
+  "feedbackHint": "What went well, and what to improve.",
+  "@feedbackHint": {
+    "description": "Feedback hint."
+  },
+  "actionSaveGrade": "Save grade",
+  "@actionSaveGrade": {
+    "description": "Button."
+  },
+  "actionUpdateGrade": "Update grade",
+  "@actionUpdateGrade": {
+    "description": "Button when already graded."
+  },
+  "gradeSaved": "Grade saved. The student can see it now.",
+  "@gradeSaved": {
+    "description": "After grading."
+  },
+  "gradeFinalHint": "Once graded, the student can no longer change this work.",
+  "@gradeFinalHint": {
+    "description": "Note under the grade button."
+  },
+  "errorAlreadyGraded": "This work has been graded and can't be changed.",
+  "@errorAlreadyGraded": {
+    "description": "assignment.already_graded"
+  },
+  "errorEmptySubmission": "Write an answer or attach a file before handing in.",
+  "@errorEmptySubmission": {
+    "description": "assignment.empty_submission"
+  },
+  "errorTooManyFiles": "You can attach up to 5 files.",
+  "@errorTooManyFiles": {
+    "description": "assignment.too_many_files"
+  },
+  "errorFileTooLarge": "Files can be up to 10 MB.",
+  "@errorFileTooLarge": {
+    "description": "assignment.file_too_large"
+  },
+  "errorInvalidFile": "Only PDF, PNG and JPEG files can be attached.",
+  "@errorInvalidFile": {
+    "description": "assignment.invalid_file"
+  },
+  "errorFileNotFound": "That file is no longer available.",
+  "@errorFileNotFound": {
+    "description": "assignment.file_not_found"
+  },
+  "errorHasSubmissions": "Students have started work; archive it instead.",
+  "@errorHasSubmissions": {
+    "description": "assignment.has_submissions"
+  },
+  "errorInvalidGrade": "The grade must be between 0 and the maximum points.",
+  "@errorInvalidGrade": {
+    "description": "assignment.invalid_grade"
   }
 }

@@ -64,6 +64,4 @@ public sealed class StudentAssessmentsController(AttemptService attempts) : ApiC
         NoStore();
         return FromResult(await attempts.SubmitAsync(attemptId, cancellationToken));
     }
-
-    private void NoStore() => Response.Headers.CacheControl = "private, no-store";
 }

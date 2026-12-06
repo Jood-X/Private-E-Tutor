@@ -80,6 +80,16 @@ Living document: each phase updates the "Implemented" and "Open risks" sections.
 | Given questions are immutable (locked; edits copy) so results can't be rewritten | `QuestionBankService.UpdateQuestionAsync` | `EditingAQuestionAlreadyGiven_…` |
 | Attempt responses are `no-store` | `StudentAssessmentsController` | `FullFlow_…` |
 
+## Implemented (Phase 5b.2, assignments)
+
+| Control | Where | Tested by |
+|---|---|---|
+| Uploaded files accepted by their bytes only (PDF, PNG, JPEG signatures), size-limited before and after reading, stored under random keys with the original name kept for display only | `StudentAssignmentService.AddFileAsync`, `AssignmentRules.DetectFileType` | `Files_AreCheckedByTheirBytes_…`, `FileType_ComesFromTheFirstBytes` |
+| Submission files readable only by their student and the course's teacher; downloads are `private, no-store` | `OpenFileAsync` (both services) | `Files_…` (another student gets 404), `FullFlow_…` |
+| Drafts are private to the student; teachers see handed-in work of their own assignments only | `TeacherAssignmentService.Reviewable` | `HandingIn_…`, `Access_…` |
+| Grades are server-validated (0..max) and graded work is immutable for the student; concurrent edits and grading conflict on `RowVersion` (409) | `GradeAsync`, `AssignmentRules.CanEdit` | `TeacherRules_…`, `FullFlow_…` |
+| Submissions tied to the student's own enrollment (composite FK) | `AssignmentSubmissionConfiguration` | migration, `Access_…` |
+
 ## Planned (by phase)
 
 | Phase | Control |

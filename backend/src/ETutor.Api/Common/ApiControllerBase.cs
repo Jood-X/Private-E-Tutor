@@ -14,6 +14,9 @@ namespace ETutor.Api.Common;
 [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status500InternalServerError)]
 public abstract class ApiControllerBase : ControllerBase
 {
+    /// <summary>Marks a private response (attempts, submissions) as never cacheable.</summary>
+    protected void NoStore() => Response.Headers.CacheControl = "private, no-store";
+
     protected ActionResult<ApiResponse<T>> OkResponse<T>(T data) =>
         Ok(ApiResponse.Ok(data, HttpContext.GetTraceId()));
 

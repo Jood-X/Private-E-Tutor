@@ -193,3 +193,52 @@ internal sealed class AttemptAnswerOptionConfiguration : IEntityTypeConfiguratio
         builder.HasIndex(option => option.OptionId);
     }
 }
+
+internal sealed class AssignmentSubmissionConfiguration : IEntityTypeConfiguration<AssignmentSubmission>
+{
+    public void Configure(EntityTypeBuilder<AssignmentSubmission> builder)
+    {
+        builder.ToTable("AssignmentSubmissions", table =>
+        {
+            table.HasCheckConstraint("CK_AssignmentSubmissions_Status", "[Status] IN (1, 2, 3)");
+            table.HasCheckConstraint("CK_AssignmentSubmissions_Grade", "[Grade] IS NULL OR [Grade] >= 0");
+            // Graded work has a grade; a draft was never handed in.
+            table.HasCheckConstraint("CK_AssignmentSubmissions_Graded", "[Status] <> 3 OR ([Grade] IS NOT NULL AND [GradedAtUtc] IS NOT NULL)");
+            table.HasCheckConstraint("CK_AssignmentSubmissions_Submitted", "[Status] = 1 OR [SubmittedAtUtc] IS NOT NULL");
+        });
+        builder.HasKey(submission => submission.Id);
+        builder.Property(submission => submission.Status).HasConversion<byte>();
+        builder.Property(submission => submission.BodyText).HasMaxLength(AssignmentRules.BodyMax);
+        builder.Property(submission => submission.Feedback).HasMaxLength(AssignmentRules.FeedbackMax);
+        builder.Property(submission => submission.Grade).HasPrecision(8, 2);
+        builder.Property(submission => submission.SubmittedAtUtc).HasColumnType("datetime2(0)");
+        builder.Property(submission => submission.GradedAtUtc).HasColumnType("datetime2(0)");
+        builder.Property(submission => submission.CreatedAtUtc).HasColumnType("datetime2(0)");
+        builder.Property(submission => submission.UpdatedAtUtc).HasColumnType("datetime2(0)");
+        builder.Property(submission => submission.RowVersion).IsRowVersion();
+
+        builder.HasOne(submission => submission.Assessment).WithMany().HasForeignKey(submission => submission.AssessmentId);
+        // (EnrollmentId, StudentId) → Enrollment(Id, StudentId), as for attempts.
+        builder.HasOne<Enrollment>().WithMany()
+            .HasForeignKey(submission => new { submission.EnrollmentId, submission.StudentId })
+            .HasPrincipalKey(enrollment => new { enrollment.Id, enrollment.StudentId });
+        builder.HasMany(submission => submission.Files).WithOne().HasForeignKey(file => file.SubmissionId)
+            .OnDelete(DeleteBehavior.Cascade).HasAnnotation(AppDbContext.CascadeAnnotation, true);
+
+        builder.HasIndex(submission => new { submission.AssessmentId, submission.StudentId }).IsUnique();
+        builder.HasIndex(submission => new { submission.StudentId, submission.Status });
+        builder.HasIndex(submission => new { submission.AssessmentId, submission.Status });
+    }
+}
+
+internal sealed class SubmissionFileConfiguration : IEntityTypeConfiguration<SubmissionFile>
+{
+    public void Configure(EntityTypeBuilder<SubmissionFile> builder)
+    {
+        builder.ToTable("SubmissionFiles");
+        builder.HasKey(item => new { item.SubmissionId, item.FileId });
+        builder.HasOne(item => item.File).WithMany().HasForeignKey(item => item.FileId);
+        // A stored file belongs to one submission.
+        builder.HasIndex(item => item.FileId).IsUnique();
+    }
+}

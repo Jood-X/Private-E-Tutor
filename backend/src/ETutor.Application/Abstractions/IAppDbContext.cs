@@ -78,6 +78,10 @@ public interface IAppDbContext
 
     DbSet<AttemptAnswerOption> AttemptAnswerOptions { get; }
 
+    DbSet<AssignmentSubmission> AssignmentSubmissions { get; }
+
+    DbSet<SubmissionFile> SubmissionFiles { get; }
+
     DbSet<Enrollment> Enrollments { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);

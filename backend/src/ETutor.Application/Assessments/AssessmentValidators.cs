@@ -41,7 +41,7 @@ internal sealed class AssessmentRequestValidator : AbstractValidator<AssessmentR
     public AssessmentRequestValidator()
     {
         RuleFor(request => request.Kind).IsInEnum()
-            .NotEqual(AssessmentKind.Assignment).WithMessage("Assignments arrive in a later phase.");
+            .NotEqual(AssessmentKind.Assignment).WithMessage("Assignments have their own endpoints (/assignments).");
         RuleFor(request => request.Title).NotEmpty().MaximumLength(AssessmentLimits.TitleMax);
         RuleFor(request => request.Instructions).NotNull().MaximumLength(AssessmentLimits.InstructionsMax);
         RuleFor(request => request.TimeLimitMinutes).InclusiveBetween((short)1, AssessmentLimits.MaxTimeLimitMinutes)

@@ -65,5 +65,13 @@ String? messageForCode(String? code, AppLocalizations l10n) => switch (code) {
   'assessment.has_attempts' => l10n.errorQuizHasAttempts,
   'assessment.invalid_options' => l10n.errorInvalidOptions,
   'assessment.question_unavailable' => l10n.errorQuestionUnavailable,
+  'assignment.already_graded' => l10n.errorAlreadyGraded,
+  'assignment.empty_submission' => l10n.errorEmptySubmission,
+  'assignment.too_many_files' => l10n.errorTooManyFiles,
+  'assignment.file_too_large' => l10n.errorFileTooLarge,
+  'assignment.invalid_file' => l10n.errorInvalidFile,
+  'assignment.file_not_found' => l10n.errorFileNotFound,
+  'assignment.has_submissions' => l10n.errorHasSubmissions,
+  'assignment.invalid_grade' => l10n.errorInvalidGrade,
   _ => null,
 };

@@ -27,7 +27,7 @@ public sealed class TeacherAssessmentService(
             return CourseNotFound();
         }
 
-        return await db.Assessments.AsNoTracking()
+        return await Owned().AsNoTracking()
             .Where(assessment => assessment.CourseId == courseId)
             .OrderBy(assessment => assessment.DueAtUtc == null)
             .ThenBy(assessment => assessment.DueAtUtc)
@@ -286,7 +286,9 @@ public sealed class TeacherAssessmentService(
     private IQueryable<Assessment> Owned()
     {
         var teacherId = currentUser.RequireUserId();
-        return db.Assessments.Where(assessment => db.Courses.Any(course => course.Id == assessment.CourseId && course.TeacherId == teacherId));
+        // Assignments have their own service (TeacherAssignmentService).
+        return db.Assessments.Where(assessment => assessment.Kind != AssessmentKind.Assignment
+            && db.Courses.Any(course => course.Id == assessment.CourseId && course.TeacherId == teacherId));
     }
 
     private Task<bool> OwnsCourseAsync(Guid courseId, CancellationToken cancellationToken)

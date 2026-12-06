@@ -85,6 +85,20 @@ public static class ErrorCodes
         public const string InvalidAnswer = "assessment.invalid_answer";
     }
 
+    public static class Assignment
+    {
+        public const string SubmissionNotFound = "assignment.submission_not_found";
+        public const string FileNotFound = "assignment.file_not_found";
+        public const string AlreadyGraded = "assignment.already_graded";
+        public const string EmptySubmission = "assignment.empty_submission";
+        public const string TooManyFiles = "assignment.too_many_files";
+        public const string FileTooLarge = "assignment.file_too_large";
+        public const string InvalidFile = "assignment.invalid_file";
+        public const string HasSubmissions = "assignment.has_submissions";
+        public const string NotSubmitted = "assignment.not_submitted";
+        public const string InvalidGrade = "assignment.invalid_grade";
+    }
+
     public static class Progress
     {
         public const string RequiredResourcesPending = "progress.required_resources_pending";
