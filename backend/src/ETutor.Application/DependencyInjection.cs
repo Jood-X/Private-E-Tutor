@@ -34,6 +34,7 @@ public static class DependencyInjection
         services.AddScoped<Assessments.AttemptService>();
         services.AddScoped<Assessments.TeacherAssignmentService>();
         services.AddScoped<Assessments.StudentAssignmentService>();
+        services.AddScoped<Assessments.PerformanceService>();
         services.AddScoped<LessonResourceService>();
         services.AddScoped<EnrollmentService>();
         services.AddScoped<TeacherEnrollmentService>();

@@ -20,6 +20,7 @@ import 'fake_assignment_repositories.dart';
 import 'fake_auth_repository.dart';
 import 'fake_catalog_repository.dart';
 import 'fake_content_repositories.dart';
+import 'fake_performance_repositories.dart';
 import 'fake_quiz_repositories.dart';
 
 /// The real app (router, redirects, theme, localization) wired to in-memory fakes.
@@ -61,6 +62,8 @@ class TestApp {
     FakeTeacherQuizRepository? teacherQuizzes,
     FakeAssignmentRepository? assignments,
     FakeTeacherAssignmentRepository? teacherAssignments,
+    FakePerformanceRepository? performance,
+    FakeTeacherPerformanceRepository? teacherPerformance,
     FakeFileGateway? files,
     bool restoreSession = true,
   }) async {
@@ -74,6 +77,8 @@ class TestApp {
     final teacherQuizRepository = teacherQuizzes ?? FakeTeacherQuizRepository();
     final assignmentRepository = assignments ?? FakeAssignmentRepository();
     final teacherAssignmentRepository = teacherAssignments ?? FakeTeacherAssignmentRepository();
+    final performanceRepository = performance ?? FakePerformanceRepository();
+    final teacherPerformanceRepository = teacherPerformance ?? FakeTeacherPerformanceRepository();
     final fileGateway = files ?? FakeFileGateway();
     final tokens = InMemoryTokenStore();
     final session = SessionCubit(repository: authRepository, tokenStore: tokens);
@@ -99,6 +104,8 @@ class TestApp {
       teacherQuizzes: teacherQuizRepository,
       assignments: assignmentRepository,
       teacherAssignments: teacherAssignmentRepository,
+      performance: performanceRepository,
+      teacherPerformance: teacherPerformanceRepository,
       files: fileGateway,
     );
 

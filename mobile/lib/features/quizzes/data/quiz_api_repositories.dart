@@ -100,4 +100,17 @@ class TeacherQuizApiRepository implements TeacherQuizRepository {
   @override
   Future<ApiResult<BankQuestion>> updateQuestion(String questionId, QuestionDraft draft) =>
       _client.put('$_base/questions/$questionId', draft.toJson(), _question);
+
+  @override
+  Future<ApiResult<List<Topic>>> topics(String courseId) => _client.get(
+    '$_base/courses/$courseId/topics',
+    (data) => (data! as List<Object?>).cast<Map<String, dynamic>>().map(Topic.fromJson).toList(growable: false),
+  );
+
+  @override
+  Future<ApiResult<Topic>> createTopic(String courseId, String name) => _client.post(
+    '$_base/courses/$courseId/topics',
+    {'name': name.trim()},
+    (data) => Topic.fromJson(data! as Map<String, dynamic>),
+  );
 }

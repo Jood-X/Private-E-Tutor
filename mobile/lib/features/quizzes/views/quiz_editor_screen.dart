@@ -208,9 +208,11 @@ class _QuizOutline extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           OutlinedButton.icon(
             onPressed: () async {
-              final draft = await Navigator.of(
-                context,
-              ).push<QuestionDraft>(MaterialPageRoute(builder: (_) => const QuestionFormScreen()));
+              final draft = await Navigator.of(context).push<QuestionDraft>(
+                MaterialPageRoute(
+                  builder: (_) => QuestionFormScreen(loadTopics: cubit.topics, createTopic: cubit.createTopic),
+                ),
+              );
               if (draft != null && context.mounted) await _run(context, cubit.addNewQuestion(draft));
             },
             icon: const Icon(Icons.add_rounded),
@@ -296,9 +298,16 @@ class _QuestionCard extends StatelessWidget {
                   (_) => [
                     PopupMenuItem(
                       value: () async {
-                        final draft = await Navigator.of(
-                          context,
-                        ).push<QuestionDraft>(MaterialPageRoute(builder: (_) => QuestionFormScreen(initial: question)));
+                        final draft = await Navigator.of(context).push<QuestionDraft>(
+                          MaterialPageRoute(
+                            builder:
+                                (_) => QuestionFormScreen(
+                                  initial: question,
+                                  loadTopics: cubit.topics,
+                                  createTopic: cubit.createTopic,
+                                ),
+                          ),
+                        );
                         if (draft != null && context.mounted) {
                           await _run(context, cubit.editQuestion(question.id, draft));
                         }

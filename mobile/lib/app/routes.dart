@@ -32,6 +32,8 @@ import '../features/learning/views/video_player_screen.dart';
 import '../features/onboarding/controllers/curriculum_selection_cubit.dart';
 import '../features/onboarding/models/catalog_models.dart';
 import '../features/onboarding/views/curriculum_selection_screen.dart';
+import '../features/performance/controllers/performance_cubits.dart';
+import '../features/performance/views/performance_screens.dart';
 import '../features/profile/views/profile_screen.dart';
 import '../features/quizzes/controllers/attempt_cubit.dart';
 import '../features/quizzes/controllers/teacher_quiz_cubits.dart';
@@ -72,6 +74,7 @@ abstract final class AppRoutes {
       startSeconds > 0 ? '/s/videos/$resourceId?start=$startSeconds' : '/s/videos/$resourceId';
   static String studentQuiz(String quizId) => '/s/quizzes/$quizId';
   static String studentAssignment(String assignmentId) => '/s/assignments/$assignmentId';
+  static String myPerformance(String courseId) => '/s/courses/$courseId/performance';
 
   // Teacher
   static const teacherCourses = '/t/courses';
@@ -82,6 +85,9 @@ abstract final class AppRoutes {
   static String lessonEditor(String lessonId) => '/t/lessons/$lessonId';
   static String quizEditor(String quizId) => '/t/quizzes/$quizId';
   static String assignmentEditor(String assignmentId) => '/t/assignments/$assignmentId';
+  static String classPerformance(String courseId) => '/t/courses/$courseId/performance';
+  static String studentPerformance(String courseId, String studentId) =>
+      '/t/courses/$courseId/performance/students/$studentId';
 
   /// Where a signed-in user starts.
   static String homeFor(UserRole? role) => role == UserRole.teacher ? teacherCourses : learning;
@@ -200,6 +206,13 @@ List<RouteBase> _studentRoutes(GetIt locator, SessionCubit session) => [
         ),
   ),
   GoRoute(
+    path: '/s/courses/:id/performance',
+    builder:
+        (_, state) => MyPerformanceScreen(
+          createController: () => locator<MyPerformanceCubit>(param1: state.pathParameters['id']),
+        ),
+  ),
+  GoRoute(
     path: '/s/assignments/:id',
     builder:
         (_, state) => AssignmentScreen(
@@ -281,6 +294,27 @@ List<RouteBase> _teacherRoutes(GetIt locator, SessionCubit session) => [
           createController: () => locator<CourseEditorCubit>(param1: state.pathParameters['id']),
           createQuizzesController: () => locator<CourseQuizListCubit>(param1: state.pathParameters['id']),
           createAssignmentsController: () => locator<CourseAssignmentListCubit>(param1: state.pathParameters['id']),
+        ),
+  ),
+  GoRoute(
+    path: '/t/courses/:id/performance',
+    builder:
+        (_, state) => ClassPerformanceScreen(
+          createController: () => locator<ClassPerformanceCubit>(param1: state.pathParameters['id']),
+          onOpenStudent:
+              (context, student) =>
+                  context.push(AppRoutes.studentPerformance(state.pathParameters['id']!, student.studentId)),
+        ),
+  ),
+  GoRoute(
+    path: '/t/courses/:id/performance/students/:studentId',
+    builder:
+        (_, state) => StudentPerformanceScreen(
+          createController:
+              () => locator<StudentPerformanceCubit>(
+                param1: state.pathParameters['id'],
+                param2: state.pathParameters['studentId'],
+              ),
         ),
   ),
   GoRoute(

@@ -1,5 +1,31 @@
 # Progress
 
+## Phase 5b: Performance by topic (2026-12-16)
+
+### Implemented and tested
+* Backend (no schema change): `PerformanceRules` (Domain, pure: grouping topic → unit → lesson → untagged, points-based
+  percent, levels, weakest first) and `PerformanceService`, computed on read from submitted attempts; unanswered
+  questions count as wrong (D32, proposed). Endpoints: `GET /learning/courses/{id}/performance` (student, own results),
+  `GET /teacher/courses/{id}/performance` (class: each topic with students who need work, each student with their
+  weakest topic) and `.../performance/students/{studentId}`; all `private, no-store`, other users' courses 404.
+* App, student: a "Performance by topic" card on the course page opens the overall score and each topic weakest first,
+  with a bar, the percent, the level written out ("Needs work" / "Getting there" / "Strong" / "Too early to tell") and
+  "N of M right". Each row is read as one sentence by screen readers.
+* App, teacher: a "Class performance" card in the course editor opens topics across the class ("2 students · 1 needs
+  work") and students with their weakest topic; tapping a student opens their results.
+* App, question form: a topic picker with "New topic"; editing a question now keeps its topic, unit, lesson and
+  difficulty (it used to send them empty). Message for `assessment.topic_exists`. 32 new EN/AR strings.
+
+### Checks run
+| Check | Result |
+|---|---|
+| `scripts/check-all.ps1` | all passed: backend **164 unit + 108 integration**, mobile analyze clean, **140 tests** (+7 performance tests) |
+| Android emulator (flutter_emulator) against the local API, seeded course with two topics and two students | student: card on the course page, 63 % overall, Energy 25 % "Needs work" first, Forces 100 % "Strong", "Unit: Motion" "Too early to tell" (numbers match the answers given); teacher: class view (Energy 63 %, Forces 67 %, each "1 needs work"), students with weakest topic, a student's page; question form: existing topics listed, "Momentum" created and selected, saved question carries the topic on the server; class view in Arabic mirrors correctly |
+
+### Not verified on a device
+* The student screen in Arabic (the teacher screen was checked), the empty and error states (covered by widget tests).
+* Very large classes (results are computed per request; see L21).
+
 ## Phase 5b.2: Assignments, mobile (2026-12-07)
 
 ### Implemented and tested

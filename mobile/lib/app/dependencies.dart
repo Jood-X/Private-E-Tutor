@@ -28,6 +28,9 @@ import '../features/onboarding/controllers/curriculum_selection_cubit.dart';
 import '../features/onboarding/data/catalog_api_repository.dart';
 import '../features/onboarding/models/catalog_models.dart';
 import '../features/onboarding/models/catalog_repository.dart';
+import '../features/performance/controllers/performance_cubits.dart';
+import '../features/performance/data/performance_api_repositories.dart';
+import '../features/performance/models/performance_models.dart';
 import '../features/quizzes/controllers/attempt_cubit.dart';
 import '../features/quizzes/controllers/teacher_quiz_cubits.dart';
 import '../features/quizzes/data/quiz_api_repositories.dart';
@@ -89,6 +92,8 @@ Future<GetIt> configureDependencies(AppConfig config, {GetIt? locator, TokenStor
     teacherQuizzes: TeacherQuizApiRepository(getIt<ApiClient>()),
     assignments: AssignmentApiRepository(getIt<ApiClient>()),
     teacherAssignments: TeacherAssignmentApiRepository(getIt<ApiClient>()),
+    performance: PerformanceApiRepository(getIt<ApiClient>()),
+    teacherPerformance: TeacherPerformanceApiRepository(getIt<ApiClient>()),
     files: const DeviceFileGateway(),
   );
 
@@ -104,9 +109,21 @@ void registerContentControllers(
   required TeacherQuizRepository teacherQuizzes,
   required AssignmentRepository assignments,
   required TeacherAssignmentRepository teacherAssignments,
+  required PerformanceRepository performance,
+  required TeacherPerformanceRepository teacherPerformance,
   required FileGateway files,
 }) {
   getIt
+    ..registerFactoryParam<MyPerformanceCubit, String, void>(
+      (courseId, _) => MyPerformanceCubit(repository: performance, courseId: courseId),
+    )
+    ..registerFactoryParam<ClassPerformanceCubit, String, void>(
+      (courseId, _) => ClassPerformanceCubit(repository: teacherPerformance, courseId: courseId),
+    )
+    ..registerFactoryParam<StudentPerformanceCubit, String, String>(
+      (courseId, studentId) =>
+          StudentPerformanceCubit(repository: teacherPerformance, courseId: courseId, studentId: studentId),
+    )
     ..registerSingleton<FileGateway>(files)
     ..registerFactoryParam<CourseAssignmentsCubit, String, void>(
       (courseId, _) => CourseAssignmentsCubit(repository: assignments, courseId: courseId),

@@ -13,6 +13,7 @@ import '../../assignments/controllers/assignment_cubits.dart';
 import '../../assignments/views/teacher_assignments_section.dart';
 import '../../content/models/content_models.dart';
 import '../../content/views/content_labels.dart';
+import '../../performance/views/performance_widgets.dart';
 import '../../quizzes/controllers/teacher_quiz_cubits.dart';
 import '../../quizzes/views/teacher_quizzes_section.dart';
 import '../controllers/teacher_courses_cubit.dart';
@@ -81,6 +82,12 @@ class _CourseEditorView extends StatelessWidget {
             if (showQuizzes && course.value != null) ...[
               const SizedBox(height: AppSpacing.xl),
               const TeacherQuizzesSection(),
+              const SizedBox(height: AppSpacing.md),
+              PerformanceEntryCard(
+                title: AppLocalizations.of(context).classPerformanceTitle,
+                hint: AppLocalizations.of(context).classPerformanceEntryHint,
+                onTap: () => context.push(AppRoutes.classPerformance(course.value!.id)),
+              ),
             ],
           ],
         ),

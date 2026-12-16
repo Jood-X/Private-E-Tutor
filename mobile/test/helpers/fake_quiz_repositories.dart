@@ -138,6 +138,8 @@ class FakeTeacherQuizRepository implements TeacherQuizRepository {
   final List<String> searches = [];
   final List<(String, QuestionDraft)> updatedQuestions = [];
   int _nextQuestion = 1;
+  List<Topic> topicList = const [Topic(id: 'topic-forces', name: 'Forces')];
+  final List<String> createdTopics = [];
 
   BankQuestion _fromDraft(String id, QuestionDraft draft) => BankQuestion(
     id: id,
@@ -147,6 +149,11 @@ class FakeTeacherQuizRepository implements TeacherQuizRepository {
     defaultPoints: draft.points,
     isLocked: false,
     options: draft.options,
+    topicId: draft.topicId,
+    topicName: topicList.where((topic) => topic.id == draft.topicId).firstOrNull?.name,
+    unitId: draft.unitId,
+    lessonId: draft.lessonId,
+    difficulty: draft.difficulty,
   );
 
   @override
@@ -241,5 +248,16 @@ class FakeTeacherQuizRepository implements TeacherQuizRepository {
     final question = _fromDraft(original.isLocked ? '$questionId-copy' : questionId, draft);
     bankQuestions = [...bankQuestions.where((item) => item.id != question.id), question];
     return ApiSuccess(question);
+  }
+
+  @override
+  Future<ApiResult<List<Topic>>> topics(String courseId) async => ApiSuccess(topicList);
+
+  @override
+  Future<ApiResult<Topic>> createTopic(String courseId, String name) async {
+    createdTopics.add(name);
+    final topic = Topic(id: 'topic-${createdTopics.length}', name: name);
+    topicList = [...topicList, topic];
+    return ApiSuccess(topic);
   }
 }

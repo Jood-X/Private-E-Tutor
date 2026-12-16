@@ -65,6 +65,7 @@ String? messageForCode(String? code, AppLocalizations l10n) => switch (code) {
   'assessment.has_attempts' => l10n.errorQuizHasAttempts,
   'assessment.invalid_options' => l10n.errorInvalidOptions,
   'assessment.question_unavailable' => l10n.errorQuestionUnavailable,
+  'assessment.topic_exists' => l10n.errorTopicExists,
   'assignment.already_graded' => l10n.errorAlreadyGraded,
   'assignment.empty_submission' => l10n.errorEmptySubmission,
   'assignment.too_many_files' => l10n.errorTooManyFiles,

@@ -1751,5 +1751,184 @@
   "errorInvalidGrade": "The grade must be between 0 and the maximum points.",
   "@errorInvalidGrade": {
     "description": "assignment.invalid_grade"
+  },
+  "performanceTitle": "Performance by topic",
+  "@performanceTitle": {
+    "description": "Screen title and entry card title."
+  },
+  "performanceEntryHint": "See which topics you're strong in and which need more practice.",
+  "@performanceEntryHint": {
+    "description": "Student entry card text."
+  },
+  "classPerformanceTitle": "Class performance",
+  "@classPerformanceTitle": {
+    "description": "Teacher screen title and entry card title."
+  },
+  "classPerformanceEntryHint": "See which topics your students find hardest.",
+  "@classPerformanceEntryHint": {
+    "description": "Teacher entry card text."
+  },
+  "performanceEmpty": "No results yet. Finish a quiz to see how you're doing in each topic.",
+  "@performanceEmpty": {
+    "description": "Student performance with no results."
+  },
+  "classPerformanceEmpty": "No results yet. Topics appear here once students hand in quizzes.",
+  "@classPerformanceEmpty": {
+    "description": "Class performance with no results."
+  },
+  "performanceHowItWorks": "Each topic shows the share of points earned in submitted quizzes and exams, weakest first. Unanswered questions count as wrong. A topic is rated once it has at least 3 questions.",
+  "@performanceHowItWorks": {
+    "description": "Explains how performance is calculated."
+  },
+  "levelNeedsWork": "Needs work",
+  "@levelNeedsWork": {
+    "description": "Performance level below 50%."
+  },
+  "levelDeveloping": "Getting there",
+  "@levelDeveloping": {
+    "description": "Performance level 50-79%."
+  },
+  "levelStrong": "Strong",
+  "@levelStrong": {
+    "description": "Performance level 80% or more."
+  },
+  "levelNotEnoughData": "Too early to tell",
+  "@levelNotEnoughData": {
+    "description": "Fewer than 3 questions in the group."
+  },
+  "groupUnit": "Unit: {name}",
+  "@groupUnit": {
+    "description": "Questions without a topic, grouped by unit.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupLesson": "Lesson: {name}",
+  "@groupLesson": {
+    "description": "Questions without a topic, grouped by lesson.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupUntagged": "Questions without a topic",
+  "@groupUntagged": {
+    "description": "Questions with no topic, unit or lesson."
+  },
+  "performancePercent": "{percent}%",
+  "@performancePercent": {
+    "description": "A percentage.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "performanceCorrect": "{correct} of {total} right",
+  "@performanceCorrect": {
+    "description": "Questions answered correctly in a group.",
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "performanceOverall": "Overall",
+  "@performanceOverall": {
+    "description": "Overall result heading."
+  },
+  "performanceBasedOn": "{count, plural, =1{Based on 1 question} other{Based on {count} questions}}",
+  "@performanceBasedOn": {
+    "description": "How many questions the result is based on.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "classStudentsWithResults": "{withResults} of {total} students have results",
+  "@classStudentsWithResults": {
+    "description": "Class summary.",
+    "placeholders": {
+      "withResults": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "classTopicsHeader": "Topics",
+  "@classTopicsHeader": {
+    "description": "Section header."
+  },
+  "classStudentsHeader": "Students",
+  "@classStudentsHeader": {
+    "description": "Section header."
+  },
+  "classGroupStudents": "{count, plural, =1{1 student} other{{count} students}}",
+  "@classGroupStudents": {
+    "description": "Students with results in a topic.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "classNeedWork": "{count, plural, =1{1 needs work} other{{count} need work}}",
+  "@classNeedWork": {
+    "description": "Students who need work in a topic.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studentWeakest": "Weakest: {name}",
+  "@studentWeakest": {
+    "description": "A student's weakest topic.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "studentNoResults": "No results yet",
+  "@studentNoResults": {
+    "description": "Student without results."
+  },
+  "fieldTopic": "Topic",
+  "@fieldTopic": {
+    "description": "Question form field."
+  },
+  "topicNone": "No topic",
+  "@topicNone": {
+    "description": "No topic chosen."
+  },
+  "topicNew": "New topic",
+  "@topicNew": {
+    "description": "Creates a topic."
+  },
+  "fieldTopicName": "Topic name",
+  "@fieldTopicName": {
+    "description": "Dialog field."
+  },
+  "topicHelp": "Results are grouped by topic, so you and your students can see what needs more practice.",
+  "@topicHelp": {
+    "description": "Question form helper."
+  },
+  "topicsUnavailable": "Topics couldn't be loaded. You can still save the question.",
+  "@topicsUnavailable": {
+    "description": "Topics failed to load."
+  },
+  "errorTopicExists": "This course already has a topic with that name.",
+  "@errorTopicExists": {
+    "description": "assessment.topic_exists"
   }
 }

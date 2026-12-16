@@ -303,6 +303,11 @@ class BankQuestion extends Equatable {
     required this.options,
     required this.isLocked,
     this.explanation,
+    this.topicId,
+    this.topicName,
+    this.unitId,
+    this.lessonId,
+    this.difficulty = 'Medium',
   });
 
   factory BankQuestion.fromJson(Map<String, dynamic> json) => BankQuestion(
@@ -312,6 +317,11 @@ class BankQuestion extends Equatable {
     explanation: json['explanation'] as String?,
     defaultPoints: _number(json['defaultPoints']),
     isLocked: json['isLocked'] as bool,
+    topicId: json['topicId'] as String?,
+    topicName: json['topicName'] as String?,
+    unitId: json['unitId'] as String?,
+    lessonId: json['lessonId'] as String?,
+    difficulty: json['difficulty'] as String? ?? 'Medium',
     options: (json['options'] as List<Object?>)
         .cast<Map<String, dynamic>>()
         .map(BankOption.fromJson)
@@ -325,9 +335,42 @@ class BankQuestion extends Equatable {
   final double defaultPoints;
   final List<BankOption> options;
   final bool isLocked;
+  final String? topicId;
+  final String? topicName;
+
+  /// Kept as they are when the question is edited (the app doesn't edit them yet).
+  final String? unitId;
+  final String? lessonId;
+  final String difficulty;
 
   @override
-  List<Object?> get props => [id, type, stem, explanation, defaultPoints, options, isLocked];
+  List<Object?> get props => [
+    id,
+    type,
+    stem,
+    explanation,
+    defaultPoints,
+    options,
+    isLocked,
+    topicId,
+    topicName,
+    unitId,
+    lessonId,
+    difficulty,
+  ];
+}
+
+/// A teacher-defined tag for questions in one course; results are grouped by it (performance by topic).
+class Topic extends Equatable {
+  const Topic({required this.id, required this.name});
+
+  factory Topic.fromJson(Map<String, dynamic> json) => Topic(id: json['id'] as String, name: json['name'] as String);
+
+  final String id;
+  final String name;
+
+  @override
+  List<Object?> get props => [id, name];
 }
 
 /// What the teacher fills in to create or edit a question.
@@ -338,6 +381,10 @@ class QuestionDraft {
     required this.points,
     required this.options,
     this.explanation,
+    this.topicId,
+    this.unitId,
+    this.lessonId,
+    this.difficulty = 'Medium',
   });
 
   final QuestionType type;
@@ -345,16 +392,20 @@ class QuestionDraft {
   final String? explanation;
   final double points;
   final List<BankOption> options;
+  final String? topicId;
+  final String? unitId;
+  final String? lessonId;
+  final String difficulty;
 
   Map<String, Object?> toJson() => {
     'type': type.apiName,
     'stem': stem.trim(),
     'explanation': (explanation?.trim().isEmpty ?? true) ? null : explanation!.trim(),
     'defaultPoints': points,
-    'difficulty': 'Medium',
-    'topicId': null,
-    'unitId': null,
-    'lessonId': null,
+    'difficulty': difficulty,
+    'topicId': topicId,
+    'unitId': unitId,
+    'lessonId': lessonId,
     'options': [for (final option in options) option.toJson()],
   };
 }
@@ -567,4 +618,9 @@ abstract interface class TeacherQuizRepository {
 
   /// Edits a question; a locked one comes back as a new copy (different ID).
   Future<ApiResult<BankQuestion>> updateQuestion(String questionId, QuestionDraft draft);
+
+  Future<ApiResult<List<Topic>>> topics(String courseId);
+
+  /// Adds a topic; 409 `assessment.topic_exists` when the name is taken.
+  Future<ApiResult<Topic>> createTopic(String courseId, String name);
 }

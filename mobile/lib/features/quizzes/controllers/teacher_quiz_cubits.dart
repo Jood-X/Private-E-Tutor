@@ -80,6 +80,14 @@ class QuizEditorCubit extends Cubit<Loadable<QuizDetail>> {
     }
   }
 
+  /// The course's topics, for the question form.
+  Future<ApiResult<List<Topic>>> topics() async => switch (state.value) {
+    final quiz? => _repository.topics(quiz.courseId),
+    null => const ApiSuccess(<Topic>[]),
+  };
+
+  Future<ApiResult<Topic>> createTopic(String name) => _repository.createTopic(state.value!.courseId, name);
+
   Future<ApiFailure?> removeQuestion(String questionId) async {
     final quiz = state.value;
     if (quiz == null) return null;

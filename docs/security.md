@@ -90,6 +90,14 @@ Living document: each phase updates the "Implemented" and "Open risks" sections.
 | Grades are server-validated (0..max) and graded work is immutable for the student; concurrent edits and grading conflict on `RowVersion` (409) | `GradeAsync`, `AssignmentRules.CanEdit` | `TeacherRules_…`, `FullFlow_…` |
 | Submissions tied to the student's own enrollment (composite FK) | `AssignmentSubmissionConfiguration` | migration, `Access_…` |
 
+## Implemented (Phase 5b, performance by topic)
+
+| Control | Where | Tested by |
+|---|---|---|
+| Students see only their own results, and only in courses they're approved in (404 otherwise) | `PerformanceService.MineAsync` | `Student_SeesTheirResultsByTopic_…`, `Teacher_SeesTheClass…` (stranger gets 404) |
+| Teachers see results for their own courses and currently approved students only (another teacher: 404; unknown student: 404) | `PerformanceService.ClassAsync`, `StudentAsync` | `Teacher_SeesTheClassByTopic_AndEachStudent_OnlyInTheirOwnCourse` |
+| Results are private (`private, no-store`); the answer key is never part of them | `PerformanceController` | `Student_SeesTheirResultsByTopic_…` |
+
 ## Planned (by phase)
 
 | Phase | Control |

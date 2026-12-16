@@ -1,18 +1,24 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/api/api_result.dart';
 import '../../../design_system/components/app_choice_pill.dart';
 import '../../../design_system/components/app_flow_scaffold.dart';
 import '../../../design_system/components/app_text_field.dart';
 import '../../../design_system/tokens/app_colors.dart';
 import '../../../design_system/tokens/app_dimensions.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../content/views/content_labels.dart';
 import '../models/quiz_models.dart';
 
 /// Creates or edits a multiple-choice question. Returns the draft; the caller saves it.
 class QuestionFormScreen extends StatefulWidget {
-  const QuestionFormScreen({this.initial, super.key});
+  const QuestionFormScreen({this.initial, this.loadTopics, this.createTopic, super.key});
 
   final BankQuestion? initial;
+
+  /// The course's topics; without it the topic field is hidden.
+  final Future<ApiResult<List<Topic>>> Function()? loadTopics;
+  final Future<ApiResult<Topic>> Function(String name)? createTopic;
 
   @override
   State<QuestionFormScreen> createState() => _QuestionFormScreenState();
@@ -39,11 +45,52 @@ class _QuestionFormScreenState extends State<QuestionFormScreen> {
   String? _stemError;
   String? _pointsError;
   String? _optionsError;
+  late String? _topicId = widget.initial?.topicId;
+  List<Topic>? _topics;
+  bool _topicsFailed = false;
 
   @override
   void initState() {
     super.initState();
     if (_options.isEmpty) _options.addAll([_OptionField('', true), _OptionField('', false)]);
+    _loadTopics();
+  }
+
+  Future<void> _loadTopics() async {
+    final load = widget.loadTopics;
+    if (load == null) return;
+    final result = await load();
+    if (!mounted) return;
+    setState(() {
+      switch (result) {
+        case ApiSuccess(:final value):
+          _topics = value;
+        case ApiError():
+          _topicsFailed = true;
+      }
+    });
+  }
+
+  Future<void> _newTopic() async {
+    final l10n = AppLocalizations.of(context);
+    final name = await askForText(
+      context,
+      title: l10n.topicNew,
+      label: l10n.fieldTopicName,
+      confirmLabel: l10n.actionAdd,
+    );
+    if (name == null || !mounted) return;
+    final result = await widget.createTopic!(name);
+    if (!mounted) return;
+    switch (result) {
+      case ApiSuccess(:final value):
+        setState(() {
+          _topics = [...?_topics, value];
+          _topicId = value.id;
+        });
+      case ApiError(:final failure):
+        showFailure(context, failure);
+    }
   }
 
   @override
@@ -129,6 +176,10 @@ class _QuestionFormScreenState extends State<QuestionFormScreen> {
         explanation: _explanation.text,
         points: points!,
         options: [for (final option in _options) BankOption(text: option.controller.text, isCorrect: option.isCorrect)],
+        topicId: _topicId,
+        unitId: widget.initial?.unitId,
+        lessonId: widget.initial?.lessonId,
+        difficulty: widget.initial?.difficulty ?? 'Medium',
       ),
     );
   }
@@ -168,6 +219,7 @@ class _QuestionFormScreenState extends State<QuestionFormScreen> {
           error: _pointsError,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
         ),
+        if (widget.loadTopics != null) ...[const SizedBox(height: AppSpacing.lg), _topicField(l10n, textTheme)],
         const SizedBox(height: AppSpacing.lg),
         Text(l10n.fieldOptions, style: textTheme.titleSmall),
         Text(multiple ? l10n.markCorrectMany : l10n.markCorrectOne, style: textTheme.bodySmall),
@@ -227,6 +279,47 @@ class _QuestionFormScreenState extends State<QuestionFormScreen> {
           ),
         const SizedBox(height: AppSpacing.lg),
         AppTextField(label: l10n.fieldExplanation, helper: l10n.fieldExplanationHelp, controller: _explanation),
+      ],
+    );
+  }
+
+  /// Topic picker with "New topic". Until the topics load (or if they fail) the current topic stays selected.
+  Widget _topicField(AppLocalizations l10n, TextTheme textTheme) {
+    final topics = _topics;
+    final known = topics?.any((topic) => topic.id == _topicId) ?? false;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        DropdownButtonFormField<String?>(
+          value: _topicId,
+          isExpanded: true,
+          decoration: InputDecoration(labelText: l10n.fieldTopic, helperText: l10n.topicHelp, helperMaxLines: 3),
+          onChanged: topics == null ? null : (value) => setState(() => _topicId = value),
+          items: [
+            DropdownMenuItem(value: null, child: Text(l10n.topicNone)),
+            for (final topic in topics ?? const <Topic>[])
+              DropdownMenuItem(value: topic.id, child: Text(topic.name, overflow: TextOverflow.ellipsis)),
+            if (_topicId != null && !known)
+              DropdownMenuItem(
+                value: _topicId,
+                child: Text(widget.initial?.topicName ?? '', overflow: TextOverflow.ellipsis),
+              ),
+          ],
+        ),
+        if (_topicsFailed)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.xxs),
+            child: Text(l10n.topicsUnavailable, style: textTheme.bodySmall?.copyWith(color: AppColors.error)),
+          )
+        else if (widget.createTopic != null && topics != null)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              onPressed: _newTopic,
+              icon: const Icon(Icons.add_rounded),
+              label: Text(l10n.topicNew),
+            ),
+          ),
       ],
     );
   }

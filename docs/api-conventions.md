@@ -139,6 +139,9 @@ localized messages**; codes are never renamed once published. They're defined in
 | PUT | `/api/v1/learning/assignments/{id}/submission` | Student (approved) | Save text (draft); 422 `assessment.not_open` / `assignment.already_graded` |
 | POST, DELETE | `/api/v1/learning/assignments/{id}/submission/files` (`/{fileId}` to delete; GET to download) | Student (owner) | Multipart `file`: PDF/PNG/JPEG, 10 MB, 5 files; 400 `assignment.invalid_file` / `assignment.file_too_large`, 422 `assignment.too_many_files` |
 | POST | `/api/v1/learning/assignments/{id}/submission/submit` | Student (owner) | Hand in; 422 `assignment.empty_submission`; marks late work |
+| GET | `/api/v1/learning/courses/{id}/performance` | Student (approved) | My results by topic, weakest first (`no-store`, D32) |
+| GET | `/api/v1/teacher/courses/{id}/performance` | Teacher (owner) | Each topic across approved students, and each student with their weakest topic (`no-store`) |
+| GET | `/api/v1/teacher/courses/{id}/performance/students/{studentId}` | Teacher (owner) | One approved student's results by topic; 404 `enrollment.not_found` otherwise |
 | GET | `/api/v1/resources/{id}/playback` | Owner teacher or approved student | Provider and video ID for the in-app player (`no-store`) |
 
 ### Authentication

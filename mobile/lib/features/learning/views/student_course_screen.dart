@@ -12,6 +12,7 @@ import '../../assignments/controllers/assignment_cubits.dart';
 import '../../assignments/views/course_assignments_section.dart';
 import '../../content/models/content_models.dart';
 import '../../content/views/content_labels.dart';
+import '../../performance/views/performance_widgets.dart';
 import '../../quizzes/controllers/attempt_cubit.dart';
 import '../../quizzes/views/course_quizzes_section.dart';
 import '../controllers/learning_cubits.dart';
@@ -117,6 +118,14 @@ class _Course extends StatelessWidget {
               completed: course.completedLessons,
               total: course.totalLessons,
               label: l10n.lessonsProgress(course.completedLessons, course.totalLessons),
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
+          if (showQuizzes) ...[
+            PerformanceEntryCard(
+              title: l10n.performanceTitle,
+              hint: l10n.performanceEntryHint,
+              onTap: () => context.push(AppRoutes.myPerformance(course.id)),
             ),
             const SizedBox(height: AppSpacing.md),
           ],
