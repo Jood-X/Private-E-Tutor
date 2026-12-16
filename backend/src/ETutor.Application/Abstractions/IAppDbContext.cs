@@ -5,6 +5,7 @@ using ETutor.Domain.Content;
 using ETutor.Domain.Enrollments;
 using ETutor.Domain.Files;
 using ETutor.Domain.Progress;
+using ETutor.Domain.Scheduling;
 using ETutor.Domain.Users;
 using Microsoft.EntityFrameworkCore;
 
@@ -81,6 +82,20 @@ public interface IAppDbContext
     DbSet<AssignmentSubmission> AssignmentSubmissions { get; }
 
     DbSet<SubmissionFile> SubmissionFiles { get; }
+
+    DbSet<TeacherAvailabilityRule> AvailabilityRules { get; }
+
+    DbSet<TeacherUnavailability> TimeOff { get; }
+
+    DbSet<BookingRequest> BookingRequests { get; }
+
+    DbSet<BookingRequestSlot> BookingRequestSlots { get; }
+
+    DbSet<RecurringBooking> RecurringBookings { get; }
+
+    DbSet<LessonSession> LessonSessions { get; }
+
+    DbSet<SlotReservation> SlotReservations { get; }
 
     DbSet<Enrollment> Enrollments { get; }
 

@@ -99,6 +99,28 @@ public static class ErrorCodes
         public const string InvalidGrade = "assignment.invalid_grade";
     }
 
+    public static class Booking
+    {
+        public const string RequestNotFound = "booking.request_not_found";
+        public const string SessionNotFound = "booking.session_not_found";
+        public const string NotFound = "booking.not_found";
+        public const string TeacherNotFound = "booking.teacher_not_found";
+        public const string NotAcceptingStudents = "booking.not_accepting_students";
+        public const string CourseNotAvailable = "booking.course_not_available";
+        public const string OutsideAvailability = "booking.outside_availability";
+        public const string InvalidSlots = "booking.invalid_slots";
+        public const string InvalidPeriod = "booking.invalid_period";
+        public const string InvalidAvailability = "booking.invalid_availability";
+        public const string AlreadyRequested = "booking.already_requested";
+        public const string NotPending = "booking.not_pending";
+        public const string SlotUnavailable = "booking.slot_unavailable";
+        public const string NoSessions = "booking.no_sessions";
+        public const string TooLateToCancel = "booking.too_late_to_cancel";
+        public const string SessionClosed = "booking.session_closed";
+        public const string InvalidTime = "booking.invalid_time";
+        public const string AlreadyEnded = "booking.already_ended";
+    }
+
     public static class Progress
     {
         public const string RequiredResourcesPending = "progress.required_resources_pending";

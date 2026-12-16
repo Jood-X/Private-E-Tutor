@@ -98,12 +98,20 @@ Living document: each phase updates the "Implemented" and "Open risks" sections.
 | Teachers see results for their own courses and currently approved students only (another teacher: 404; unknown student: 404) | `PerformanceService.ClassAsync`, `StudentAsync` | `Teacher_SeesTheClassByTopic_AndEachStudent_OnlyInTheirOwnCourse` |
 | Results are private (`private, no-store`); the answer key is never part of them | `PerformanceController` | `Student_SeesTheirResultsByTopic_…` |
 
+## Implemented (Phase 6, scheduling)
+
+| Control | Where | Tested by |
+|---|---|---|
+| Double booking is prevented by the database: every session holds one row per 15-minute cell for the teacher and the student, keyed (user, cell start); a clash fails the whole transaction (409) | `SlotReservation` key, `BookingService.ApproveAsync`, `SessionService.RescheduleAsync` | `SecondApprovalForTheSameTime_…`, `ParallelApprovals_ForTheSameTime_OnlyOneCommits`, `Sessions_CanBeCancelledAndRescheduled_…` |
+| Only the course's teacher sees and decides its requests and sessions; students see only their own (404 otherwise); a request's course must belong to its teacher (composite foreign key) | `BookingService`, `SessionService`, `SchedulingConfigurations` | `Approval_MaterializesSessions_…`, `Request_IsCheckedAgainstAvailability_…` |
+| Meeting links must be https; the app opens https links only | `ApproveBookingRequestValidator`, `openMeeting` | unit and widget tests |
+| Schedules are private (`private, no-store`) | `SchedulingController` (every action calls `NoStore()`) | not covered by a test yet |
+
 ## Planned (by phase)
 
 | Phase | Control |
 |---|---|
 | 7 | Malware scanning of uploads before production; blob storage with private containers. |
-| 6 | Booking ownership checks; DB-enforced slot reservations against double booking. |
 
 ## Open risks and limitations
 

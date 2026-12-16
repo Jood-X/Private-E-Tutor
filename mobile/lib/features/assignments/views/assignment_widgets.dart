@@ -16,7 +16,8 @@ import '../models/assignment_models.dart';
 /// "12 Dec 2026, 18:00" in the device's time zone and the app's language.
 String formatDateTime(BuildContext context, DateTime utc) {
   final locale = Localizations.localeOf(context).toLanguageTag();
-  return DateFormat.yMMMd(locale).add_Hm().format(utc.toLocal());
+  // Western digits in every language (decision D15).
+  return (DateFormat.yMMMd(locale).add_Hm()..useNativeDigits = false).format(utc.toLocal());
 }
 
 /// "850 KB", "2.4 MB".

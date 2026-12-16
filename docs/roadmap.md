@@ -9,7 +9,7 @@
 | 4 | Video: provider abstraction, YouTube "link an unlisted video" flow, in-app player, playback authorization | **Done** (see `progress.md`) |
 | 5a | Learning progress: resource/lesson/course progress, video coverage bitmap, engagement metrics | **Done** (see `progress.md`) |
 | 5b | Assessments: question bank, quizzes and mock exams, assignments and grading, topic analytics | **Done** (quizzes and exams, assignments, performance by topic; see `progress.md`) |
-| 6 | Scheduling: availability, booking requests with auto-enrollment, recurring bookings, sessions, DB-enforced conflict prevention, time zones | |
+| 6 | Scheduling: availability, booking requests with auto-enrollment, recurring bookings, sessions, DB-enforced conflict prevention, time zones | **Done** (see `progress.md`) |
 | 7 | Release preparation: security review, accessibility audit, performance checks, clean-machine setup test | |
 
 Post-MVP candidates: teacher web dashboard (Flutter web), iOS, dark mode, push notifications, messaging,

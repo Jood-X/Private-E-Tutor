@@ -1,5 +1,33 @@
 # Progress
 
+## Phase 6: Scheduling (2026-12-16)
+
+### Implemented and tested
+* Backend: `Scheduling` domain (availability rules, time off, booking requests and slots, recurring bookings, lesson
+  sessions, slot reservations) with migration `20261216191239_Scheduling`; pure `SchedulingRules` (15-minute grid,
+  occurrences in the teacher's zone with DST handling, availability fit, overlap); `AvailabilityService`,
+  `BookingService`, `SessionService` and `SchedulingController` (D33, proposed). Approval creates the sessions, the
+  reservations and the approved enrollment in one transaction; the reservation key makes double booking impossible,
+  including under parallel approvals.
+* App, student: "Private lessons" card on the course page opens the booking form (length, days, start times, dates,
+  where, message, a summary with "N lessons a week" and "Nothing is reserved until the teacher approves"); a Schedule
+  tab with Upcoming (by day, Join for online lessons, Cancel) and Lesson requests (status, Withdraw).
+* App, teacher: Schedule tab with Lesson requests (clashes flagged; approve sheet with slot choice and meeting link;
+  reject) and Upcoming (Move, Cancel, Join); weekly hours and time off editor. 98 new EN/AR strings; messages for every
+  `booking.*` code.
+* Fix: dates in Arabic used Arabic-Indic digits; they now use Western digits like times (D15), also in assignments.
+
+### Checks run
+| Check | Result |
+|---|---|
+| `scripts/check-all.ps1` | all passed: backend **182 unit + 114 integration** (+18 rules, +6 scheduling), mobile analyze clean, **151 tests** (+11 scheduling) |
+| Android emulator (flutter_emulator, Asia/Amman) against the local API | teacher (Arabic): weekly hours edited and saved; student (English): booking form showed unavailable days dashed and labelled, Sunday 5 PM and Tuesday 6 PM for 8 weeks, "16 lessons in total", request listed as "Waiting for teacher"; a second student's clashing request was flagged in the teacher's list; approving the first created 16 sessions and approved the enrollment; approving the clash was refused with the localized "just booked" message; a session was moved to 5:30 PM (server kept the original time, status Rescheduled) |
+
+### Not verified on a device
+* Student cancelling and withdrawing, ending a series, time off in the app, and the 2-hour length (covered by
+  integration and widget tests).
+* A device in a different time zone from the teacher's, and a real DST change (covered by unit tests).
+
 ## Phase 5b: Performance by topic (2026-12-16)
 
 ### Implemented and tested

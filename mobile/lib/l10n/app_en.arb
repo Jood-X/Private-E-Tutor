@@ -1930,5 +1930,478 @@
   "errorTopicExists": "This course already has a topic with that name.",
   "@errorTopicExists": {
     "description": "assessment.topic_exists"
+  },
+  "navSchedule": "Schedule",
+  "@navSchedule": {
+    "description": "Bottom navigation tab."
+  },
+  "scheduleTitle": "Schedule",
+  "@scheduleTitle": {
+    "description": "Schedule screen title."
+  },
+  "tabUpcoming": "Upcoming",
+  "@tabUpcoming": {
+    "description": "Schedule tab: upcoming lessons."
+  },
+  "tabLessonRequests": "Lesson requests",
+  "@tabLessonRequests": {
+    "description": "Schedule tab: private-lesson requests."
+  },
+  "duration1h": "1 hour",
+  "@duration1h": {
+    "description": "Lesson length."
+  },
+  "duration2h": "2 hours",
+  "@duration2h": {
+    "description": "Lesson length."
+  },
+  "modeOnline": "Online",
+  "@modeOnline": {
+    "description": "Lesson mode."
+  },
+  "modeInPerson": "In person",
+  "@modeInPerson": {
+    "description": "Lesson mode."
+  },
+  "bookingPending": "Waiting for teacher",
+  "@bookingPending": {
+    "description": "Booking request status."
+  },
+  "bookingApproved": "Approved",
+  "@bookingApproved": {
+    "description": "Booking request status."
+  },
+  "bookingRejected": "Declined",
+  "@bookingRejected": {
+    "description": "Booking request status."
+  },
+  "bookingWithdrawn": "Withdrawn",
+  "@bookingWithdrawn": {
+    "description": "Booking request status."
+  },
+  "sessionRescheduled": "Moved",
+  "@sessionRescheduled": {
+    "description": "Session status chip."
+  },
+  "sessionCancelled": "Cancelled",
+  "@sessionCancelled": {
+    "description": "Session status chip."
+  },
+  "sessionCancelledMessage": "Lesson cancelled. The time is free again.",
+  "@sessionCancelledMessage": {
+    "description": "After cancelling a session."
+  },
+  "bookLessonsTitle": "Private lessons",
+  "@bookLessonsTitle": {
+    "description": "Booking screen title."
+  },
+  "bookLessonsEntryTitle": "Private lessons",
+  "@bookLessonsEntryTitle": {
+    "description": "Course page card title."
+  },
+  "bookLessonsEntryBody": "Ask {teacher} for weekly one-to-one lessons at times that suit you.",
+  "@bookLessonsEntryBody": {
+    "description": "Course page card text.",
+    "placeholders": {
+      "teacher": {
+        "type": "String"
+      }
+    }
+  },
+  "bookLessonsEntryAction": "Request lessons",
+  "@bookLessonsEntryAction": {
+    "description": "Course page card button."
+  },
+  "bookingSend": "Send request",
+  "@bookingSend": {
+    "description": "Booking primary action."
+  },
+  "bookingSent": "Request sent. You will see the lessons here once the teacher approves.",
+  "@bookingSent": {
+    "description": "After sending a booking request."
+  },
+  "bookingNotAccepting": "This teacher is not taking new students right now.",
+  "@bookingNotAccepting": {
+    "description": "Booking unavailable."
+  },
+  "bookingNoAvailability": "This teacher hasn't shared their teaching hours yet.",
+  "@bookingNoAvailability": {
+    "description": "No availability."
+  },
+  "bookingTimeZoneNote": "Times are in the teacher's time zone ({zone}).",
+  "@bookingTimeZoneNote": {
+    "description": "Booking time zone note.",
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingLength": "Lesson length",
+  "@bookingLength": {
+    "description": "Booking section."
+  },
+  "bookingDays": "Days",
+  "@bookingDays": {
+    "description": "Booking section."
+  },
+  "bookingDaysHelp": "Choose one or more days each week.",
+  "@bookingDaysHelp": {
+    "description": "Booking section help."
+  },
+  "bookingUnavailable": "Not available",
+  "@bookingUnavailable": {
+    "description": "Day or time the teacher does not teach."
+  },
+  "bookingTaken": "Booked",
+  "@bookingTaken": {
+    "description": "Time already taken by a confirmed lesson."
+  },
+  "bookingTimesFor": "Start time on {day}",
+  "@bookingTimesFor": {
+    "description": "Booking section per day.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingPeriod": "Dates",
+  "@bookingPeriod": {
+    "description": "Booking section."
+  },
+  "bookingStartsOn": "Starts {date}",
+  "@bookingStartsOn": {
+    "description": "Start date button.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingEndsOn": "Last day: {date}",
+  "@bookingEndsOn": {
+    "description": "End date note.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingWeeks": "{count, plural, =1{1 week} other{{count} weeks}}",
+  "@bookingWeeks": {
+    "description": "Booking length in weeks.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bookingFewerWeeks": "Fewer weeks",
+  "@bookingFewerWeeks": {
+    "description": "Stepper button."
+  },
+  "bookingMoreWeeks": "More weeks",
+  "@bookingMoreWeeks": {
+    "description": "Stepper button."
+  },
+  "bookingMode": "Where",
+  "@bookingMode": {
+    "description": "Booking section."
+  },
+  "bookingNote": "Message",
+  "@bookingNote": {
+    "description": "Booking section."
+  },
+  "bookingNoteLabel": "Anything the teacher should know (optional)",
+  "@bookingNoteLabel": {
+    "description": "Booking note field."
+  },
+  "bookingPerWeek": "{count, plural, =0{No lessons chosen yet} =1{1 lesson a week} other{{count} lessons a week}}",
+  "@bookingPerWeek": {
+    "description": "Booking summary.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bookingTotal": "{count, plural, =1{1 lesson in total} other{{count} lessons in total}}",
+  "@bookingTotal": {
+    "description": "Booking summary total.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bookingNothingReserved": "Nothing is reserved until the teacher approves.",
+  "@bookingNothingReserved": {
+    "description": "Booking summary note."
+  },
+  "bookingRange": "{start} – {end}",
+  "@bookingRange": {
+    "description": "Date range.",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingSessionCount": "{count, plural, =1{1 lesson scheduled} other{{count} lessons scheduled}}",
+  "@bookingSessionCount": {
+    "description": "Approved request.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bookingWithdrawConfirm": "Withdraw this lesson request?",
+  "@bookingWithdrawConfirm": {
+    "description": "Confirm withdrawing."
+  },
+  "lessonRequestsEmptyStudent": "You haven't asked for private lessons yet. Open a course to request them.",
+  "@lessonRequestsEmptyStudent": {
+    "description": "Empty state."
+  },
+  "lessonRequestsEmptyTeacher": "No lesson requests yet.",
+  "@lessonRequestsEmptyTeacher": {
+    "description": "Empty state."
+  },
+  "sessionsEmptyStudent": "No lessons in the next four weeks.",
+  "@sessionsEmptyStudent": {
+    "description": "Empty state."
+  },
+  "sessionsEmptyTeacher": "No lessons in the next four weeks.",
+  "@sessionsEmptyTeacher": {
+    "description": "Empty state."
+  },
+  "sessionJoin": "Join",
+  "@sessionJoin": {
+    "description": "Opens the meeting link."
+  },
+  "sessionCancelAction": "Cancel lesson",
+  "@sessionCancelAction": {
+    "description": "Cancel a session."
+  },
+  "sessionCancelTitle": "Cancel this lesson?",
+  "@sessionCancelTitle": {
+    "description": "Cancel dialog title."
+  },
+  "sessionReasonLabel": "Reason (optional)",
+  "@sessionReasonLabel": {
+    "description": "Cancel/reschedule reason."
+  },
+  "sessionCancelPolicy": "You can cancel a lesson up to 24 hours before it starts.",
+  "@sessionCancelPolicy": {
+    "description": "Student cancellation rule."
+  },
+  "sessionRescheduleAction": "Move",
+  "@sessionRescheduleAction": {
+    "description": "Reschedule a session."
+  },
+  "rescheduleTitle": "New time",
+  "@rescheduleTitle": {
+    "description": "Reschedule pickers."
+  },
+  "sessionRescheduledMessage": "Lesson moved to {day} at {time}.",
+  "@sessionRescheduledMessage": {
+    "description": "After rescheduling.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "meetingLinkFailed": "The meeting link couldn't be opened.",
+  "@meetingLinkFailed": {
+    "description": "Open link failed."
+  },
+  "availabilityTitle": "Teaching hours",
+  "@availabilityTitle": {
+    "description": "Availability screen title."
+  },
+  "availabilityHelp": "Students can ask for lessons inside these hours. Changing them never moves lessons you already approved.",
+  "@availabilityHelp": {
+    "description": "Availability help."
+  },
+  "availabilityTimeZone": "Your time zone: {zone}",
+  "@availabilityTimeZone": {
+    "description": "Availability time zone.",
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "availabilityDayOff": "Not teaching",
+  "@availabilityDayOff": {
+    "description": "Day without windows."
+  },
+  "availabilityAdd": "Add hours on {day}",
+  "@availabilityAdd": {
+    "description": "Add window button tooltip.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "availabilityRemove": "Remove these hours",
+  "@availabilityRemove": {
+    "description": "Remove window tooltip."
+  },
+  "availabilityFrom": "From",
+  "@availabilityFrom": {
+    "description": "Time picker title."
+  },
+  "availabilityTo": "Until",
+  "@availabilityTo": {
+    "description": "Time picker title."
+  },
+  "availabilityInvalidWindow": "The hours must end after they start and not overlap other hours that day.",
+  "@availabilityInvalidWindow": {
+    "description": "Invalid window."
+  },
+  "availabilitySave": "Save teaching hours",
+  "@availabilitySave": {
+    "description": "Availability primary action."
+  },
+  "availabilitySaved": "Teaching hours saved.",
+  "@availabilitySaved": {
+    "description": "After saving."
+  },
+  "availabilityDiscard": "Discard your unsaved changes to teaching hours?",
+  "@availabilityDiscard": {
+    "description": "Leave with unsaved changes."
+  },
+  "actionDiscard": "Discard",
+  "@actionDiscard": {
+    "description": "Discard changes."
+  },
+  "timeOffTitle": "Time off",
+  "@timeOffTitle": {
+    "description": "Time off section."
+  },
+  "timeOffHelp": "No lessons are created on these days when you approve a request.",
+  "@timeOffHelp": {
+    "description": "Time off help."
+  },
+  "timeOffAdd": "Add time off",
+  "@timeOffAdd": {
+    "description": "Time off action."
+  },
+  "timeOffReason": "Reason (optional)",
+  "@timeOffReason": {
+    "description": "Time off reason."
+  },
+  "timeOffDeleteConfirm": "Remove this time off?",
+  "@timeOffDeleteConfirm": {
+    "description": "Confirm delete."
+  },
+  "approveTitle": "Approve lessons",
+  "@approveTitle": {
+    "description": "Approve sheet title."
+  },
+  "approveHelp": "Choose the weekly lessons to approve. Each one becomes a lesson every week in the chosen dates, and the student is enrolled in the course.",
+  "@approveHelp": {
+    "description": "Approve sheet help."
+  },
+  "approveSelected": "{count, plural, =0{Choose a lesson} =1{Approve 1 lesson a week} other{Approve {count} lessons a week}}",
+  "@approveSelected": {
+    "description": "Approve button.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bookingApprovedMessage": "Approved. The lessons are on both schedules.",
+  "@bookingApprovedMessage": {
+    "description": "After approving."
+  },
+  "slotConflict": "{slot} · clashes with another lesson",
+  "@slotConflict": {
+    "description": "Pending slot with a clash.",
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "slotConflictShort": "Clashes with another lesson or request",
+  "@slotConflictShort": {
+    "description": "Approve sheet conflict."
+  },
+  "meetingLinkLabel": "Meeting link (optional)",
+  "@meetingLinkLabel": {
+    "description": "Approve field."
+  },
+  "meetingLinkHelp": "An https:// link, e.g. from Google Meet or Zoom.",
+  "@meetingLinkHelp": {
+    "description": "Approve field help."
+  },
+  "meetingLinkInvalid": "Enter a link that starts with https://",
+  "@meetingLinkInvalid": {
+    "description": "Invalid meeting link."
+  },
+  "locationLabel": "Place (optional)",
+  "@locationLabel": {
+    "description": "Approve field for in-person lessons."
+  },
+  "errorBookingSlotUnavailable": "One of these times was just booked. Reload and choose again.",
+  "@errorBookingSlotUnavailable": {
+    "description": "booking.slot_unavailable"
+  },
+  "errorBookingOutsideAvailability": "That time is outside the teacher's hours.",
+  "@errorBookingOutsideAvailability": {
+    "description": "booking.outside_availability"
+  },
+  "errorBookingAlreadyRequested": "You already have a pending request for this course.",
+  "@errorBookingAlreadyRequested": {
+    "description": "booking.already_requested"
+  },
+  "errorBookingNotPending": "This request has already been decided.",
+  "@errorBookingNotPending": {
+    "description": "booking.not_pending"
+  },
+  "errorBookingTooLate": "Lessons can be cancelled up to 24 hours before they start.",
+  "@errorBookingTooLate": {
+    "description": "booking.too_late_to_cancel"
+  },
+  "errorBookingSessionClosed": "This lesson can't be changed any more.",
+  "@errorBookingSessionClosed": {
+    "description": "booking.session_closed"
+  },
+  "errorBookingNotAccepting": "This teacher is not taking new students right now.",
+  "@errorBookingNotAccepting": {
+    "description": "booking.not_accepting_students"
+  },
+  "errorBookingNoSessions": "No lesson falls inside these dates.",
+  "@errorBookingNoSessions": {
+    "description": "booking.no_sessions"
+  },
+  "errorBookingInvalidPeriod": "Choose dates starting today or later, up to 26 weeks long.",
+  "@errorBookingInvalidPeriod": {
+    "description": "booking.invalid_period"
+  },
+  "errorBookingInvalidSlots": "Two of the lessons overlap.",
+  "@errorBookingInvalidSlots": {
+    "description": "booking.invalid_slots"
+  },
+  "errorBookingInvalidAvailability": "Hours must start before they end, on the quarter hour, without overlapping.",
+  "@errorBookingInvalidAvailability": {
+    "description": "booking.invalid_availability"
+  },
+  "errorBookingInvalidTime": "Choose a time in the future.",
+  "@errorBookingInvalidTime": {
+    "description": "booking.invalid_time"
   }
 }

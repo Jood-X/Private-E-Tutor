@@ -39,6 +39,11 @@ import '../features/quizzes/controllers/attempt_cubit.dart';
 import '../features/quizzes/controllers/teacher_quiz_cubits.dart';
 import '../features/quizzes/views/attempt_screen.dart';
 import '../features/quizzes/views/quiz_editor_screen.dart';
+import '../features/scheduling/controllers/scheduling_cubits.dart';
+import '../features/scheduling/views/availability_screen.dart';
+import '../features/scheduling/views/book_lessons_screen.dart';
+import '../features/scheduling/views/student_schedule_screen.dart';
+import '../features/scheduling/views/teacher_schedule_screen.dart';
 import '../features/settings/views/settings_screen.dart';
 import '../features/teaching/controllers/create_course_cubit.dart';
 import '../features/teaching/controllers/enrollment_requests_cubit.dart';
@@ -67,6 +72,7 @@ abstract final class AppRoutes {
   static const learning = '/s/learning';
   static const discover = '/s/discover';
   static const studentProfile = '/s/profile';
+  static const studentSchedule = '/s/schedule';
   static String teacherProfile(String teacherId) => '/s/teachers/$teacherId';
   static String studentCourse(String courseId) => '/s/courses/$courseId';
   static String studentLesson(String lessonId) => '/s/lessons/$lessonId';
@@ -75,12 +81,15 @@ abstract final class AppRoutes {
   static String studentQuiz(String quizId) => '/s/quizzes/$quizId';
   static String studentAssignment(String assignmentId) => '/s/assignments/$assignmentId';
   static String myPerformance(String courseId) => '/s/courses/$courseId/performance';
+  static String bookLessons(String courseId) => '/s/courses/$courseId/book';
 
   // Teacher
   static const teacherCourses = '/t/courses';
   static const newCourse = '/t/courses/new';
   static const requests = '/t/requests';
   static const teacherAccount = '/t/profile';
+  static const teacherSchedule = '/t/schedule';
+  static const availability = '/t/availability';
   static String courseEditor(String courseId) => '/t/courses/$courseId';
   static String lessonEditor(String lessonId) => '/t/lessons/$lessonId';
   static String quizEditor(String quizId) => '/t/quizzes/$quizId';
@@ -162,6 +171,7 @@ List<RouteBase> _studentRoutes(GetIt locator, SessionCubit session) => [
         tabs: [
           ShellTab(label: l10n.navLearning, icon: Icons.school_outlined, selectedIcon: Icons.school_rounded),
           ShellTab(label: l10n.navDiscover, icon: Icons.search_rounded, selectedIcon: Icons.manage_search_rounded),
+          ShellTab(label: l10n.navSchedule, icon: Icons.event_note_outlined, selectedIcon: Icons.event_note_rounded),
           ShellTab(label: l10n.navProfile, icon: Icons.person_outline_rounded, selectedIcon: Icons.person_rounded),
         ],
       );
@@ -182,6 +192,18 @@ List<RouteBase> _studentRoutes(GetIt locator, SessionCubit session) => [
             builder:
                 (_, _) => DiscoverScreen(
                   createController: () => locator<DiscoverCubit>(param1: session.state.user?.student?.gradeLevelId),
+                ),
+          ),
+        ],
+      ),
+      StatefulShellBranch(
+        routes: [
+          GoRoute(
+            path: AppRoutes.studentSchedule,
+            builder:
+                (_, _) => StudentScheduleScreen(
+                  createSessions: locator.call<StudentSessionsCubit>,
+                  createRequests: locator.call<MyBookingRequestsCubit>,
                 ),
           ),
         ],
@@ -210,6 +232,14 @@ List<RouteBase> _studentRoutes(GetIt locator, SessionCubit session) => [
     builder:
         (_, state) => MyPerformanceScreen(
           createController: () => locator<MyPerformanceCubit>(param1: state.pathParameters['id']),
+        ),
+  ),
+  GoRoute(
+    path: '/s/courses/:id/book',
+    builder:
+        (_, state) => BookLessonsScreen(
+          createController: () => locator<BookLessonsCubit>(param1: state.pathParameters['id']),
+          onBooked: (context) => context.go(AppRoutes.studentSchedule),
         ),
   ),
   GoRoute(
@@ -252,6 +282,7 @@ List<RouteBase> _teacherRoutes(GetIt locator, SessionCubit session) => [
         tabs: [
           ShellTab(label: l10n.navCourses, icon: Icons.menu_book_outlined, selectedIcon: Icons.menu_book_rounded),
           ShellTab(label: l10n.navRequests, icon: Icons.inbox_outlined, selectedIcon: Icons.inbox_rounded),
+          ShellTab(label: l10n.navSchedule, icon: Icons.event_note_outlined, selectedIcon: Icons.event_note_rounded),
           ShellTab(label: l10n.navProfile, icon: Icons.person_outline_rounded, selectedIcon: Icons.person_rounded),
         ],
       );
@@ -272,6 +303,19 @@ List<RouteBase> _teacherRoutes(GetIt locator, SessionCubit session) => [
             builder:
                 (_, _) => EnrollmentRequestsScreen(
                   createController: (EnrollmentStatus status) => locator<EnrollmentListCubit>(param1: status),
+                ),
+          ),
+        ],
+      ),
+      StatefulShellBranch(
+        routes: [
+          GoRoute(
+            path: AppRoutes.teacherSchedule,
+            builder:
+                (_, _) => TeacherScheduleScreen(
+                  createSessions: locator.call<TeacherSessionsCubit>,
+                  createInbox: locator.call<BookingInboxCubit>,
+                  onOpenAvailability: (context) => context.push(AppRoutes.availability),
                 ),
           ),
         ],
@@ -316,6 +360,10 @@ List<RouteBase> _teacherRoutes(GetIt locator, SessionCubit session) => [
                 param2: state.pathParameters['studentId'],
               ),
         ),
+  ),
+  GoRoute(
+    path: AppRoutes.availability,
+    builder: (_, _) => AvailabilityScreen(createController: locator.call<AvailabilityEditorCubit>),
   ),
   GoRoute(
     path: '/t/assignments/:id',

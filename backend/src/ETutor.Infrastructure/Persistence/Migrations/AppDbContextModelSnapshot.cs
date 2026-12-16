@@ -3679,6 +3679,329 @@ namespace ETutor.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ETutor.Domain.Scheduling.BookingRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CourseId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("DecidedAtUtc")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<string>("DecisionNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateOnly>("EndDate")
+                        .HasColumnType("date");
+
+                    b.Property<byte>("Mode")
+                        .HasColumnType("tinyint");
+
+                    b.Property<DateTime>("RequestedAtUtc")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint");
+
+                    b.Property<Guid>("StudentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("StudentNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<Guid>("TeacherId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("TimeZoneId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseId", "TeacherId");
+
+                    b.HasIndex("StudentId", "Status");
+
+                    b.HasIndex("TeacherId", "Status", "RequestedAtUtc");
+
+                    b.ToTable("BookingRequests", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_BookingRequests_Mode", "[Mode] IN (1, 2)");
+
+                            t.HasCheckConstraint("CK_BookingRequests_Period", "[EndDate] >= [StartDate]");
+
+                            t.HasCheckConstraint("CK_BookingRequests_Status", "[Status] IN (0, 1, 2, 3)");
+                        });
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Scheduling.BookingRequestSlot", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("BookingRequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte>("DayOfWeek")
+                        .HasColumnType("tinyint");
+
+                    b.Property<short>("DurationMinutes")
+                        .HasColumnType("smallint");
+
+                    b.Property<TimeOnly>("StartLocalTime")
+                        .HasColumnType("time(0)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookingRequestId", "DayOfWeek", "StartLocalTime")
+                        .IsUnique();
+
+                    b.ToTable("BookingRequestSlots", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_BookingRequestSlots_Day", "[DayOfWeek] BETWEEN 0 AND 6");
+
+                            t.HasCheckConstraint("CK_BookingRequestSlots_Duration", "[DurationMinutes] IN (60, 120)");
+                        });
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Scheduling.LessonSession", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ChangeReason")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<Guid?>("ChangedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("EndUtc")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<DateTime>("OriginalStartUtc")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<Guid>("RecurringBookingId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTime>("StartUtc")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint");
+
+                    b.Property<Guid>("StudentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("TeacherId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChangedByUserId");
+
+                    b.HasIndex("RecurringBookingId", "OriginalStartUtc")
+                        .IsUnique();
+
+                    b.HasIndex("StudentId", "StartUtc");
+
+                    b.HasIndex("TeacherId", "StartUtc");
+
+                    b.ToTable("LessonSessions", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_LessonSessions_Status", "[Status] IN (1, 2, 3)");
+
+                            t.HasCheckConstraint("CK_LessonSessions_Times", "[StartUtc] < [EndUtc]");
+                        });
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Scheduling.RecurringBooking", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("BookingRequestSlotId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte>("DayOfWeek")
+                        .HasColumnType("tinyint");
+
+                    b.Property<short>("DurationMinutes")
+                        .HasColumnType("smallint");
+
+                    b.Property<DateOnly>("EndDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Location")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("MeetingUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<byte>("Mode")
+                        .HasColumnType("tinyint");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date");
+
+                    b.Property<TimeOnly>("StartLocalTime")
+                        .HasColumnType("time(0)");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint");
+
+                    b.Property<Guid>("StudentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("TeacherId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("TimeZoneId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookingRequestSlotId")
+                        .IsUnique();
+
+                    b.HasIndex("StudentId");
+
+                    b.HasIndex("TeacherId");
+
+                    b.ToTable("RecurringBookings", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_RecurringBookings_Duration", "[DurationMinutes] IN (60, 120)");
+
+                            t.HasCheckConstraint("CK_RecurringBookings_Mode", "[Mode] IN (1, 2)");
+
+                            t.HasCheckConstraint("CK_RecurringBookings_Period", "[EndDate] >= [StartDate]");
+
+                            t.HasCheckConstraint("CK_RecurringBookings_Status", "[Status] IN (1, 2)");
+                        });
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Scheduling.SlotReservation", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("SlotStartUtc")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<Guid>("LessonSessionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("UserId", "SlotStartUtc");
+
+                    b.HasIndex("LessonSessionId");
+
+                    b.ToTable("SlotReservations", (string)null);
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Scheduling.TeacherAvailabilityRule", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte>("DayOfWeek")
+                        .HasColumnType("tinyint");
+
+                    b.Property<DateOnly>("EffectiveFrom")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly?>("EffectiveTo")
+                        .HasColumnType("date");
+
+                    b.Property<TimeOnly>("EndLocalTime")
+                        .HasColumnType("time(0)");
+
+                    b.Property<TimeOnly>("StartLocalTime")
+                        .HasColumnType("time(0)");
+
+                    b.Property<Guid>("TeacherId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("TimeZoneId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TeacherId", "DayOfWeek");
+
+                    b.ToTable("TeacherAvailabilityRules", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_TeacherAvailabilityRules_Day", "[DayOfWeek] BETWEEN 0 AND 6");
+
+                            t.HasCheckConstraint("CK_TeacherAvailabilityRules_Effective", "[EffectiveTo] IS NULL OR [EffectiveTo] >= [EffectiveFrom]");
+
+                            t.HasCheckConstraint("CK_TeacherAvailabilityRules_Times", "[StartLocalTime] < [EndLocalTime]");
+                        });
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Scheduling.TeacherUnavailability", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("EndUtc")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime>("StartUtc")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<Guid>("TeacherId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TeacherId", "StartUtc");
+
+                    b.ToTable("TeacherUnavailability", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_TeacherUnavailability_Times", "[StartUtc] < [EndUtc]");
+                        });
+                });
+
             modelBuilder.Entity("ETutor.Domain.Users.RefreshToken", b =>
                 {
                     b.Property<Guid>("Id")
@@ -4489,6 +4812,120 @@ namespace ETutor.Infrastructure.Persistence.Migrations
                         .HasAnnotation("ETutor:IntentionalCascade", true);
                 });
 
+            modelBuilder.Entity("ETutor.Domain.Scheduling.BookingRequest", b =>
+                {
+                    b.HasOne("ETutor.Domain.Users.StudentProfile", null)
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ETutor.Domain.Users.TeacherProfile", null)
+                        .WithMany()
+                        .HasForeignKey("TeacherId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ETutor.Domain.Content.Course", null)
+                        .WithMany()
+                        .HasForeignKey("CourseId", "TeacherId")
+                        .HasPrincipalKey("Id", "TeacherId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Scheduling.BookingRequestSlot", b =>
+                {
+                    b.HasOne("ETutor.Domain.Scheduling.BookingRequest", null)
+                        .WithMany("Slots")
+                        .HasForeignKey("BookingRequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasAnnotation("ETutor:IntentionalCascade", true);
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Scheduling.LessonSession", b =>
+                {
+                    b.HasOne("ETutor.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("ChangedByUserId");
+
+                    b.HasOne("ETutor.Domain.Scheduling.RecurringBooking", "RecurringBooking")
+                        .WithMany("Sessions")
+                        .HasForeignKey("RecurringBookingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ETutor.Domain.Users.StudentProfile", null)
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ETutor.Domain.Users.TeacherProfile", null)
+                        .WithMany()
+                        .HasForeignKey("TeacherId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("RecurringBooking");
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Scheduling.RecurringBooking", b =>
+                {
+                    b.HasOne("ETutor.Domain.Scheduling.BookingRequestSlot", null)
+                        .WithOne()
+                        .HasForeignKey("ETutor.Domain.Scheduling.RecurringBooking", "BookingRequestSlotId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ETutor.Domain.Users.StudentProfile", null)
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ETutor.Domain.Users.TeacherProfile", null)
+                        .WithMany()
+                        .HasForeignKey("TeacherId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Scheduling.SlotReservation", b =>
+                {
+                    b.HasOne("ETutor.Domain.Scheduling.LessonSession", null)
+                        .WithMany()
+                        .HasForeignKey("LessonSessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasAnnotation("ETutor:IntentionalCascade", true);
+
+                    b.HasOne("ETutor.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Scheduling.TeacherAvailabilityRule", b =>
+                {
+                    b.HasOne("ETutor.Domain.Users.TeacherProfile", null)
+                        .WithMany()
+                        .HasForeignKey("TeacherId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Scheduling.TeacherUnavailability", b =>
+                {
+                    b.HasOne("ETutor.Domain.Users.TeacherProfile", null)
+                        .WithMany()
+                        .HasForeignKey("TeacherId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("ETutor.Domain.Users.RefreshToken", b =>
                 {
                     b.HasOne("ETutor.Infrastructure.Identity.ApplicationUser", null)
@@ -4696,6 +5133,16 @@ namespace ETutor.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("ETutor.Domain.Content.Unit", b =>
                 {
                     b.Navigation("Lessons");
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Scheduling.BookingRequest", b =>
+                {
+                    b.Navigation("Slots");
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Scheduling.RecurringBooking", b =>
+                {
+                    b.Navigation("Sessions");
                 });
 
             modelBuilder.Entity("ETutor.Domain.Users.StudentProfile", b =>

@@ -6,6 +6,7 @@ using ETutor.Domain.Content;
 using ETutor.Domain.Enrollments;
 using ETutor.Domain.Files;
 using ETutor.Domain.Progress;
+using ETutor.Domain.Scheduling;
 using ETutor.Domain.Users;
 using ETutor.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
@@ -88,6 +89,20 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<AssignmentSubmission> AssignmentSubmissions => Set<AssignmentSubmission>();
 
     public DbSet<SubmissionFile> SubmissionFiles => Set<SubmissionFile>();
+
+    public DbSet<TeacherAvailabilityRule> AvailabilityRules => Set<TeacherAvailabilityRule>();
+
+    public DbSet<TeacherUnavailability> TimeOff => Set<TeacherUnavailability>();
+
+    public DbSet<BookingRequest> BookingRequests => Set<BookingRequest>();
+
+    public DbSet<BookingRequestSlot> BookingRequestSlots => Set<BookingRequestSlot>();
+
+    public DbSet<RecurringBooking> RecurringBookings => Set<RecurringBooking>();
+
+    public DbSet<LessonSession> LessonSessions => Set<LessonSession>();
+
+    public DbSet<SlotReservation> SlotReservations => Set<SlotReservation>();
 
     public DbSet<Enrollment> Enrollments => Set<Enrollment>();
 

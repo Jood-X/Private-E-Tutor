@@ -142,6 +142,17 @@ localized messages**; codes are never renamed once published. They're defined in
 | GET | `/api/v1/learning/courses/{id}/performance` | Student (approved) | My results by topic, weakest first (`no-store`, D32) |
 | GET | `/api/v1/teacher/courses/{id}/performance` | Teacher (owner) | Each topic across approved students, and each student with their weakest topic (`no-store`) |
 | GET | `/api/v1/teacher/courses/{id}/performance/students/{studentId}` | Teacher (owner) | One approved student's results by topic; 404 `enrollment.not_found` otherwise |
+| GET, PUT | `/api/v1/teacher/availability` | Teacher | Weekly hours (`day`, `start`, `end`) and time off; PUT replaces the hours; 400 `booking.invalid_availability` |
+| POST, DELETE | `/api/v1/teacher/time-off` (`/{id}` to delete) | Teacher | Time off (`startUtc`, `endUtc`, optional reason) |
+| GET | `/api/v1/teachers/{teacherId}/availability` | Student | Verified teacher's hours, time zone, accepting flag and weekly booked times |
+| POST, GET | `/api/v1/learning/bookings` | Student | Ask for weekly lessons (D33); 422 `booking.outside_availability` / `booking.not_accepting_students`, 409 `booking.already_requested` |
+| POST | `/api/v1/learning/bookings/{id}/withdraw` | Student (owner) | Withdraw a pending request; 422 `booking.not_pending` |
+| GET | `/api/v1/teacher/bookings?status=` | Teacher | Incoming requests, each slot flagged `hasConflict` |
+| POST | `/api/v1/teacher/bookings/{id}/approve` (`/reject`) | Teacher (owner) | Approve chosen `slotIds` with optional https `meetingUrl`, `location`, `note`; creates sessions and approves the enrollment; 409 `booking.slot_unavailable` |
+| GET | `/api/v1/learning/sessions`, `/api/v1/teacher/sessions` (`?from=&to=`) | Student / Teacher | Sessions in a range (default next 28 days, max 62), times in UTC |
+| POST | `/api/v1/learning/sessions/{id}/cancel`, `/api/v1/teacher/sessions/{id}/cancel` | Participant | Cancel; students need 24 h notice (422 `booking.too_late_to_cancel`) |
+| POST | `/api/v1/teacher/sessions/{id}/reschedule` | Teacher (owner) | Move to `startUtc` on the 15-minute grid; 409 `booking.slot_unavailable` |
+| POST | `/api/v1/learning/recurring-bookings/{id}/end`, `/api/v1/teacher/recurring-bookings/{id}/end` | Participant | End a series; future sessions are cancelled |
 | GET | `/api/v1/resources/{id}/playback` | Owner teacher or approved student | Provider and video ID for the in-app player (`no-store`) |
 
 ### Authentication

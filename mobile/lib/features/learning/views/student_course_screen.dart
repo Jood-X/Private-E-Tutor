@@ -142,6 +142,9 @@ class _Course extends StatelessWidget {
             ),
           ],
         ],
+        // Private lessons don't need an enrollment first (decision D14).
+        const SizedBox(height: AppSpacing.md),
+        _PrivateLessonsCard(course: course),
         if (status == EnrollmentStatus.pending || status == EnrollmentStatus.approved) ...[
           const SizedBox(height: AppSpacing.lg),
           Align(
@@ -201,6 +204,44 @@ class _UnitSection extends StatelessWidget {
                 ),
               ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PrivateLessonsCard extends StatelessWidget {
+  const _PrivateLessonsCard({required this.course});
+
+  final StudentCourse course;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const ExcludeSemantics(child: Icon(Icons.event_available_outlined, color: AppColors.primary)),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Semantics(header: true, child: Text(l10n.bookLessonsEntryTitle, style: textTheme.titleMedium)),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xxs),
+          Text(l10n.bookLessonsEntryBody(course.teacherName), style: textTheme.bodyMedium),
+          const SizedBox(height: AppSpacing.sm),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: FilledButton.tonal(
+              onPressed: () => context.push(AppRoutes.bookLessons(course.id)),
+              child: Text(l10n.bookLessonsEntryAction),
+            ),
+          ),
         ],
       ),
     );

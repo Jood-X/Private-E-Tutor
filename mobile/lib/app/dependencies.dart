@@ -35,6 +35,9 @@ import '../features/quizzes/controllers/attempt_cubit.dart';
 import '../features/quizzes/controllers/teacher_quiz_cubits.dart';
 import '../features/quizzes/data/quiz_api_repositories.dart';
 import '../features/quizzes/models/quiz_models.dart';
+import '../features/scheduling/controllers/scheduling_cubits.dart';
+import '../features/scheduling/data/scheduling_api_repositories.dart';
+import '../features/scheduling/models/scheduling_models.dart';
 import '../features/settings/controllers/language_cubit.dart';
 import '../features/settings/data/language_preferences.dart';
 import '../features/teaching/controllers/create_course_cubit.dart';
@@ -94,6 +97,8 @@ Future<GetIt> configureDependencies(AppConfig config, {GetIt? locator, TokenStor
     teacherAssignments: TeacherAssignmentApiRepository(getIt<ApiClient>()),
     performance: PerformanceApiRepository(getIt<ApiClient>()),
     teacherPerformance: TeacherPerformanceApiRepository(getIt<ApiClient>()),
+    scheduling: StudentSchedulingApiRepository(getIt<ApiClient>()),
+    teacherScheduling: TeacherSchedulingApiRepository(getIt<ApiClient>()),
     files: const DeviceFileGateway(),
   );
 
@@ -111,9 +116,19 @@ void registerContentControllers(
   required TeacherAssignmentRepository teacherAssignments,
   required PerformanceRepository performance,
   required TeacherPerformanceRepository teacherPerformance,
+  required StudentSchedulingRepository scheduling,
+  required TeacherSchedulingRepository teacherScheduling,
   required FileGateway files,
 }) {
   getIt
+    ..registerFactory(() => StudentSessionsCubit(scheduling))
+    ..registerFactory(() => MyBookingRequestsCubit(scheduling))
+    ..registerFactoryParam<BookLessonsCubit, String, void>(
+      (courseId, _) => BookLessonsCubit(learning: learning, scheduling: scheduling, courseId: courseId),
+    )
+    ..registerFactory(() => TeacherSessionsCubit(teacherScheduling))
+    ..registerFactory(() => BookingInboxCubit(teacherScheduling))
+    ..registerFactory(() => AvailabilityEditorCubit(teacherScheduling))
     ..registerFactoryParam<MyPerformanceCubit, String, void>(
       (courseId, _) => MyPerformanceCubit(repository: performance, courseId: courseId),
     )

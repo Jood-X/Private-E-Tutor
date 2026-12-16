@@ -22,6 +22,7 @@ import 'fake_catalog_repository.dart';
 import 'fake_content_repositories.dart';
 import 'fake_performance_repositories.dart';
 import 'fake_quiz_repositories.dart';
+import 'fake_scheduling_repositories.dart';
 
 /// The real app (router, redirects, theme, localization) wired to in-memory fakes.
 class TestApp {
@@ -64,6 +65,8 @@ class TestApp {
     FakeTeacherAssignmentRepository? teacherAssignments,
     FakePerformanceRepository? performance,
     FakeTeacherPerformanceRepository? teacherPerformance,
+    FakeStudentSchedulingRepository? scheduling,
+    FakeTeacherSchedulingRepository? teacherScheduling,
     FakeFileGateway? files,
     bool restoreSession = true,
   }) async {
@@ -106,6 +109,8 @@ class TestApp {
       teacherAssignments: teacherAssignmentRepository,
       performance: performanceRepository,
       teacherPerformance: teacherPerformanceRepository,
+      scheduling: scheduling ?? FakeStudentSchedulingRepository(),
+      teacherScheduling: teacherScheduling ?? FakeTeacherSchedulingRepository(),
       files: fileGateway,
     );
 
