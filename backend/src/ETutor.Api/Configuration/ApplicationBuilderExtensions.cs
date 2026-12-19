@@ -10,6 +10,12 @@ internal static class ApplicationBuilderExtensions
 {
     public static WebApplication UseApiPipeline(this WebApplication app)
     {
+        // First, so logging, HTTPS redirection and rate limiting see the real client (L7).
+        if (app.Configuration.GetValue<bool>($"{ForwardedHeadersSettings.SectionName}:{nameof(ForwardedHeadersSettings.Enabled)}"))
+        {
+            app.UseForwardedHeaders();
+        }
+
         app.UseExceptionHandler();
         app.UseStatusCodePages(WriteEmptyErrorResponseAsync);
         app.UseSerilogRequestLogging(options =>

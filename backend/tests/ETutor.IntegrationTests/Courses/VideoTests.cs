@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using ETutor.Application.Abstractions;
 using ETutor.Application.Courses;
 using ETutor.Application.Enrollments;
 using ETutor.Application.Videos;
@@ -154,5 +155,35 @@ public sealed class VideoTests(ApiFactory factory)
         var response = await course.TeacherClient.GetAsync(PlaybackUrl(lesson.Resources.Single().Id));
 
         await CourseScenario.AssertErrorAsync(response, HttpStatusCode.NotFound, "course.resource_not_found");
+    }
+
+    [Fact]
+    public async Task TheDailyRecheck_MarksAVideoUnavailable_AndAvailableAgain()
+    {
+        var (course, video, assetId) = await CourseWithVideoAsync();
+
+        async Task<(VideoRecheckResult Result, VideoStatus Status)> RecheckAsync()
+        {
+            using var scope = factory.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            await db.VideoAssets.Where(asset => asset.ProviderAssetId == assetId)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(asset => asset.LastSyncedAtUtc, DateTime.UtcNow.AddDays(-2)));
+            var result = await scope.ServiceProvider.GetRequiredService<VideoRecheckService>().RunAsync(CancellationToken.None);
+            var status = await db.VideoAssets.AsNoTracking().Where(asset => asset.ProviderAssetId == assetId)
+                .Select(asset => asset.Status).SingleAsync();
+            return (result, status);
+        }
+
+        factory.Videos.Overrides[assetId] = VideoLookupStatus.NotFound; // deleted or made private on YouTube
+        var lost = await RecheckAsync();
+        Assert.Equal(VideoStatus.Unavailable, lost.Status);
+        Assert.True(lost.Result.BecameUnavailable >= 1);
+        var playback = await course.TeacherClient.GetAsync(PlaybackUrl(video.Id));
+        Assert.NotEqual(HttpStatusCode.OK, playback.StatusCode);
+
+        factory.Videos.Overrides.TryRemove(assetId, out _); // public again
+        var back = await RecheckAsync();
+        Assert.Equal(VideoStatus.Ready, back.Status);
+        Assert.Equal(HttpStatusCode.OK, (await course.TeacherClient.GetAsync(PlaybackUrl(video.Id))).StatusCode);
     }
 }

@@ -274,4 +274,84 @@ public sealed class AssessmentTests(ApiFactory factory)
         var kept = await teacher.ReadOkAsync<QuestionDto>(await teacher.GetAsync($"/api/v1/teacher/questions/{question.Id}"));
         Assert.Equal((QuestionStatus.Active, (Guid?)null, (Guid?)course.UnitId), (kept.Status, kept.LessonId, kept.UnitId));
     }
+
+    [Fact]
+    public async Task AQuizAttachedToALesson_MustBePassedBeforeTheLessonCompletes()
+    {
+        var course = await factory.PublishedCourseAsync();
+        var teacher = course.TeacherClient;
+        var question = await CreateQuestionAsync(teacher, course.CourseId, Single("Unit of force?"));
+        var settings = new AssessmentRequest(
+            AssessmentKind.Quiz, "Lesson check", "", course.UnitId, course.LessonId, null, null, null, null,
+            ShuffleQuestions: false, ShuffleOptions: false, ReviewPolicy.AfterSubmit, AttemptScoring.Highest, PassingPercent: 50m);
+        var assessment = await teacher.ReadOkAsync<TeacherAssessmentDto>(
+            await teacher.PostAsJsonAsync($"/api/v1/teacher/courses/{course.CourseId}/assessments", settings));
+        await teacher.ReadOkAsync<TeacherAssessmentDto>(await teacher.PutAsJsonAsync(
+            $"/api/v1/teacher/assessments/{assessment.Id}/questions",
+            new AssessmentQuestionsRequest([new AssessmentQuestionRequest(question.Id, null)])));
+        await teacher.ReadOkAsync<TeacherAssessmentDto>(await teacher.PutAsJsonAsync(
+            $"/api/v1/teacher/assessments/{assessment.Id}/status", new ChangeStatusRequest(ContentStatus.Published)));
+        var lesson = await teacher.ReadOkAsync<LessonDetailDto>(await teacher.PostAsJsonAsync(
+            $"/api/v1/teacher/lessons/{course.LessonId}/resources/link", new LinkResourceRequest("Reading", "https://example.com/reading", true)));
+
+        var student = factory.Authorized((await factory.CreateClient().RegisterStudentAsync()).AccessToken);
+        var enrollment = await student.ReadOkAsync<MyEnrollmentDto>(
+            await student.PostAsJsonAsync($"/api/v1/courses/{course.CourseId}/enrollments", new EnrollmentRequest(null)));
+        await teacher.ReadOkAsync<TeacherEnrollmentDto>(
+            await teacher.PostAsJsonAsync($"/api/v1/teacher/enrollments/{enrollment.Id}/approve", new DecisionRequest(null)));
+
+        var opened = await student.ReadOkAsync<ETutor.Application.Progress.LessonProgressDto>(
+            await student.PostAsync($"/api/v1/learning/lessons/{course.LessonId}/open", null));
+        var listed = Assert.Single(opened.Quizzes);
+        Assert.Equal((assessment.Id, false), (listed.AssessmentId, listed.Done));
+
+        // The lesson has requirements, so it can't simply be marked done.
+        var markDone = await student.PostAsync($"/api/v1/learning/lessons/{course.LessonId}/complete", null);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, markDone.StatusCode);
+
+        var afterReading = await student.ReadOkAsync<ETutor.Application.Progress.LessonProgressDto>(
+            await student.PostAsync($"/api/v1/learning/resources/{lesson.Resources.Single().Id}/complete", null));
+        Assert.NotEqual(ETutor.Domain.Progress.LessonProgressStatus.Completed, afterReading.Status);
+
+        async Task SubmitAsync(Guid[] options)
+        {
+            var attempt = await student.ReadOkAsync<AttemptDto>(
+                await student.PostAsync($"/api/v1/learning/assessments/{assessment.Id}/attempts", null));
+            await student.ReadOkAsync<AttemptDto>(await AnswerAsync(student, attempt.Id, question.Id, options));
+            await student.ReadOkAsync<AttemptDto>(await student.PostAsync($"/api/v1/learning/attempts/{attempt.Id}/submit", null));
+        }
+
+        await SubmitAsync(Wrong(question)); // 0 % is below the 50 % pass mark
+        var failed = await student.ReadOkAsync<ETutor.Application.Progress.LessonProgressDto>(
+            await student.PostAsync($"/api/v1/learning/lessons/{course.LessonId}/open", null));
+        Assert.NotEqual(ETutor.Domain.Progress.LessonProgressStatus.Completed, failed.Status);
+
+        await SubmitAsync(Correct(question));
+        var passed = await student.ReadOkAsync<ETutor.Application.Progress.LessonProgressDto>(
+            await student.PostAsync($"/api/v1/learning/lessons/{course.LessonId}/open", null));
+        Assert.Equal(ETutor.Domain.Progress.LessonProgressStatus.Completed, passed.Status);
+        Assert.True(Assert.Single(passed.Quizzes).Done);
+    }
+
+    [Fact]
+    public async Task Topics_CanBeRenamed_ButNotToANameTheCourseAlreadyUses()
+    {
+        var course = await factory.PublishedCourseAsync();
+        var teacher = course.TeacherClient;
+        var forces = await teacher.ReadOkAsync<TopicDto>(
+            await teacher.PostAsJsonAsync($"/api/v1/teacher/courses/{course.CourseId}/topics", new TopicRequest("Forces")));
+        await teacher.ReadOkAsync<TopicDto>(
+            await teacher.PostAsJsonAsync($"/api/v1/teacher/courses/{course.CourseId}/topics", new TopicRequest("Energy")));
+
+        var renamed = await teacher.ReadOkAsync<TopicDto>(
+            await teacher.PutAsJsonAsync($"/api/v1/teacher/topics/{forces.Id}", new TopicRequest("Newton's laws")));
+        Assert.Equal("Newton's laws", renamed.Name);
+
+        await CourseScenario.AssertErrorAsync(
+            await teacher.PutAsJsonAsync($"/api/v1/teacher/topics/{forces.Id}", new TopicRequest("Energy")),
+            HttpStatusCode.Conflict, "assessment.topic_exists");
+        var stranger = await factory.PublishedCourseAsync();
+        Assert.Equal(HttpStatusCode.NotFound,
+            (await stranger.TeacherClient.PutAsJsonAsync($"/api/v1/teacher/topics/{forces.Id}", new TopicRequest("Mine"))).StatusCode);
+    }
 }

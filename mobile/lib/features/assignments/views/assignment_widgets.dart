@@ -35,14 +35,22 @@ Future<void> openSubmissionFile(
   required FileGateway files,
   required SubmissionFile file,
   required Future<ApiResult<Uint8List>> Function(String fileId) download,
+}) => openDownloadedFile(context, files: files, fileName: file.fileName, download: () => download(file.id));
+
+/// Downloads any file (submission, lesson PDF) and opens it with the device's viewer, reporting failures.
+Future<void> openDownloadedFile(
+  BuildContext context, {
+  required FileGateway files,
+  required String fileName,
+  required Future<ApiResult<Uint8List>> Function() download,
 }) async {
   final l10n = AppLocalizations.of(context);
-  showMessage(context, l10n.fileOpening(file.fileName));
-  switch (await download(file.id)) {
+  showMessage(context, l10n.fileOpening(fileName));
+  switch (await download()) {
     case ApiError(:final failure):
       if (context.mounted) showFailure(context, failure);
     case ApiSuccess(:final value):
-      final opened = await files.open(file.fileName, value);
+      final opened = await files.open(fileName, value);
       if (!opened && context.mounted) showMessage(context, l10n.fileOpenFailed);
   }
 }

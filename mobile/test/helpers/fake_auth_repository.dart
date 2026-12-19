@@ -87,4 +87,25 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   Future<void> signOut(String refreshToken) async => signedOutTokens.add(refreshToken);
+
+  ApiResult<void> forgotResult = const ApiSuccess(null);
+  ApiResult<void> resetResult = const ApiSuccess(null);
+  final List<String> forgotEmails = [];
+  ({String email, String code, String newPassword})? lastReset;
+
+  @override
+  Future<ApiResult<void>> forgotPassword(String email) async {
+    forgotEmails.add(email);
+    return forgotResult;
+  }
+
+  @override
+  Future<ApiResult<void>> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    lastReset = (email: email, code: code, newPassword: newPassword);
+    return resetResult;
+  }
 }

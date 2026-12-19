@@ -31,4 +31,24 @@ internal static partial class UserLog
     [LoggerMessage(EventId = 2005, EventName = "auth.logout", Level = LogLevel.Information,
         Message = "Token family {FamilyId} signed out")]
     public static partial void LoggedOut(ILogger logger, Guid familyId);
+
+    [LoggerMessage(EventId = 2006, EventName = "auth.code.sent", Level = LogLevel.Information,
+        Message = "Sent a {Purpose} code to user {UserId}")]
+    public static partial void CodeSent(ILogger logger, Guid userId, ETutor.Domain.Users.AccountCodePurpose purpose);
+
+    [LoggerMessage(EventId = 2007, EventName = "auth.code.rejected", Level = LogLevel.Warning,
+        Message = "Rejected a {Purpose} code for user {UserId} ({Reason})")]
+    public static partial void CodeRejected(ILogger logger, Guid? userId, ETutor.Domain.Users.AccountCodePurpose purpose, string reason);
+
+    [LoggerMessage(EventId = 2008, EventName = "auth.email.verified", Level = LogLevel.Information,
+        Message = "User {UserId} verified their email")]
+    public static partial void EmailVerified(ILogger logger, Guid userId);
+
+    [LoggerMessage(EventId = 2009, EventName = "auth.password.reset", Level = LogLevel.Information,
+        Message = "User {UserId} reset their password; {Revoked} sessions signed out")]
+    public static partial void PasswordReset(ILogger logger, Guid userId, int revoked);
+
+    [LoggerMessage(EventId = 2010, EventName = "auth.email.failed", Level = LogLevel.Error,
+        Message = "Could not send a {Purpose} email to user {UserId}")]
+    public static partial void EmailFailed(ILogger logger, Exception exception, Guid userId, ETutor.Domain.Users.AccountCodePurpose purpose);
 }

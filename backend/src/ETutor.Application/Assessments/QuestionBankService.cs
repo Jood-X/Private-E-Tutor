@@ -65,6 +65,39 @@ public sealed class QuestionBankService(
         return new TopicDto(topic.Id, topic.Name, 0);
     }
 
+    /// <summary>Renames a topic; 409 <c>assessment.topic_exists</c> when the course already uses the name.</summary>
+    public async Task<Result<TopicDto>> RenameTopicAsync(Guid topicId, TopicRequest request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        if (await topicValidator.ValidateToErrorsAsync(request, cancellationToken) is { } invalid)
+        {
+            return Result<TopicDto>.Failure(invalid);
+        }
+
+        var teacherId = currentUser.RequireUserId();
+        var topic = await db.Topics.FirstOrDefaultAsync(
+            item => item.Id == topicId && db.Courses.Any(course => course.Id == item.CourseId && course.TeacherId == teacherId),
+            cancellationToken);
+        if (topic is null)
+        {
+            return Error.NotFound(ErrorCodes.Assessment.TopicNotFound, "Topic not found.");
+        }
+
+        topic.Name = request.Name.Trim();
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException exception) when (databaseErrors.IsUniqueViolation(exception))
+        {
+            return Error.Conflict(ErrorCodes.Assessment.TopicExists, "This course already has a topic with that name.");
+        }
+
+        var count = await db.Questions.CountAsync(
+            question => question.TopicId == topic.Id && question.Status == QuestionStatus.Active, cancellationToken);
+        return new TopicDto(topic.Id, topic.Name, count);
+    }
+
     /// <summary>Deletes a topic; its questions stay in the bank without a topic.</summary>
     public async Task<Result<bool>> DeleteTopicAsync(Guid topicId, CancellationToken cancellationToken)
     {

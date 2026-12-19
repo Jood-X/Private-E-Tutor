@@ -107,25 +107,47 @@ Living document: each phase updates the "Implemented" and "Open risks" sections.
 | Meeting links must be https; the app opens https links only | `ApproveBookingRequestValidator`, `openMeeting` | unit and widget tests |
 | Schedules are private (`private, no-store`) | `SchedulingController` (every action calls `NoStore()`) | not covered by a test yet |
 
+## Implemented (Phase 7a.1, accounts and files)
+
+| Control | Where | Tested by |
+|---|---|---|
+| Email verification and password reset with one-time codes: 6 digits, 15 minutes, single-use, 5 attempts, 1 per minute, hashed; same answer for unknown emails | `AccountCodeService` | `AccountCodeTests` (5 tests) |
+| A password reset revokes every refresh token of the account and clears lockout | `AccountCodeService.ResetPasswordAsync` | `ResetPassword_ChangesThePassword_SignsOutEverywhere_…` |
+| Codes and email bodies are never logged; only user IDs and outcomes (events 2006–2010) | `UserLog` | review |
+| Uploads are malware-scanned before storage; infected files refused; scanner errors refuse the upload (fail closed) | `FileSafetyCheck`, `ClamAvFileScanner` | `FileScannerTests` (9, incl. the clamd protocol against a stand-in server), `InfectedDocuments_AreRefused_…`, `InfectedSubmissionFiles_AreRefused` |
+| Production refuses to start with the development email sender or test scanner | `Program.cs` | review |
+| Unused uploaded files are removed daily (one-day grace) | `FileCleanupService`, `FileCleanupWorker` | `Cleanup_RemovesUnusedOldFiles_…` |
+| Teacher verification only by operators on the server, after email confirmation, logged (event 2011) | `TeacherVerificationService`, `teachers` command | `Operators_VerifyTeachers_OnlyAfterTheyConfirmTheirEmail` |
+| Forwarded client IPs trusted only from listed proxies | `AddForwardedHeadersSupport` | `ForwardedHeadersTests` |
+
+## Implemented (Phase 7a.4, personal data)
+
+| Control | Where | Tested by |
+|---|---|---|
+| Data export of everything stored about the user (`no-store`) | `AccountDataService.ExportAsync` | `Export_ContainsTheProfileAndLearningRecords` |
+| Account deletion needs the password again; sign-in data, names and free text are erased, sessions revoked, records anonymised | `AccountDataService.DeleteAsync`, `IdentityService.EraseAsync` | `Delete_NeedsThePassword_ThenErasesTheAccount_…` |
+| Guardian consent for under-18 students: unguessable link (stored hashed, 14 days), plain HTML page with a strict CSP, POST to agree; joining courses and booking blocked until then | `GuardianConsentService`, `ConsentController` | `GuardianConsentTests` (3) |
+
 ## Planned (by phase)
 
 | Phase | Control |
 |---|---|
-| 7 | Malware scanning of uploads before production; blob storage with private containers. |
+| Deployment | Cloud storage adapter with private containers for the chosen hosting (D35); ClamAV and SMTP configured. |
 
 ## Open risks and limitations
 
-* **No email verification or password reset yet (D21):** anyone can register with an email they don't own, and
-  a user who forgets their password cannot recover the account. Needs an email provider.
+* **Unconfirmed emails can still use the app (D35):** a student can register with an address they don't own until
+  they are asked to confirm it; teachers can't be verified without confirming. Production also needs the owner's
+  email provider (`Email:Mode=Smtp`).
 * **Lockout reveals that an account exists:** a locked-out response (`auth.locked_out`) is only returned for real
   accounts. Accepted trade-off for a clearer user message; revisit if enumeration becomes a concern.
 * **Lockout can be used to annoy a known user** (5 wrong passwords lock them out for 15 minutes). The per-IP
   auth rate limit slows this down; per-account throttling or CAPTCHA can be added later.
 * **Single-use refresh tokens and parallel clients:** two app instances sharing one stored token would sign each
   other out. The app serializes refreshes; other clients must do the same.
-* **Rate limiting behind a proxy:** client IP partitioning needs forwarded-headers configuration when deployed
-  behind a reverse proxy or load balancer. Otherwise all clients share one bucket.
+* **Rate limiting behind a proxy:** set `ForwardedHeaders:KnownProxies` when deploying behind a reverse proxy or
+  load balancer (Phase 7a.1); otherwise all clients share one bucket.
 * **YouTube content protection (Phase 4):** unlisted YouTube IDs can be extracted and shared. YouTube offers no
   signed URLs or DRM for ordinary channels. See `docs/decisions.md` D3.
-* **Minors' data:** students are typically under 18. Parental-consent and data-protection requirements per
-  country need legal review before launch (decision D10).
+* **Minors' data:** guardian consent, export and deletion are in place (D38), but consent wording, retention
+  periods and per-country requirements still need legal review before launch (decision D10).

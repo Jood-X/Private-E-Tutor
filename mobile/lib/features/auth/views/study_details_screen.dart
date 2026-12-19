@@ -40,7 +40,6 @@ class _StudyDetailsView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final state = context.watch<StudyDetailsCubit>().state;
-    final cubit = context.read<StudyDetailsCubit>();
     final stepLabel = l10n.onboardingStep(2, CurriculumSelectionScreen.totalSteps);
 
     return AppFlowScaffold(
@@ -52,6 +51,31 @@ class _StudyDetailsView extends StatelessWidget {
         onPressed: state.canContinue ? () => _continue(context, state) : null,
         child: Text(l10n.commonContinue),
       ),
+      children: const [StudyChoices()],
+    );
+  }
+
+  void _continue(BuildContext context, StudyDetailsState state) {
+    context.read<StudentSignupCubit>().chooseStudy(
+      gradeLevelId: state.gradeLevelId!,
+      streamId: state.streamId,
+      subjectIds: state.subjectIds.toList()..sort(),
+    );
+    context.push(AppRoutes.studentAccount);
+  }
+}
+
+/// Grade, stream and subject choices driven by the nearest [StudyDetailsCubit] (sign-up and profile editing).
+class StudyChoices extends StatelessWidget {
+  const StudyChoices({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final state = context.watch<StudyDetailsCubit>().state;
+    final cubit = context.read<StudyDetailsCubit>();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (state.optionsStatus == LoadStatus.failed)
           AppErrorState(
@@ -83,15 +107,6 @@ class _StudyDetailsView extends StatelessWidget {
         ],
       ],
     );
-  }
-
-  void _continue(BuildContext context, StudyDetailsState state) {
-    context.read<StudentSignupCubit>().chooseStudy(
-      gradeLevelId: state.gradeLevelId!,
-      streamId: state.streamId,
-      subjectIds: state.subjectIds.toList()..sort(),
-    );
-    context.push(AppRoutes.studentAccount);
   }
 }
 

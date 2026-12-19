@@ -14,7 +14,9 @@ public sealed record RegisterStudentRequest(
     int CurriculumId,
     int GradeLevelId,
     int? StreamId,
-    IReadOnlyList<int> SubjectIds);
+    IReadOnlyList<int> SubjectIds,
+    bool IsMinor = false,
+    string? GuardianEmail = null);
 
 public sealed record RegisterTeacherRequest(
     string Email,
@@ -34,6 +36,14 @@ public sealed record UpdateProfileRequest(string DisplayName, string PreferredLa
 public sealed record UpdateStudentStudyRequest(int CurriculumId, int GradeLevelId, int? StreamId, IReadOnlyList<int> SubjectIds);
 
 public sealed record UpdateTeacherProfileRequest(string Headline, string Bio, bool IsAcceptingStudents);
+
+public sealed record ForgotPasswordRequest(string Email);
+
+public sealed record ResetPasswordRequest(string Email, string Code, string NewPassword);
+
+public sealed record VerifyEmailRequest(string Code);
+
+public sealed record GuardianConsentRequest(string GuardianEmail);
 
 // ---- Responses ----
 
@@ -55,7 +65,10 @@ public sealed record MeDto(
     string TimeZoneId,
     string CountryCode,
     StudentStudyDto? Student,
-    TeacherInfoDto? Teacher);
+    TeacherInfoDto? Teacher,
+    bool EmailVerified,
+    GuardianConsentStatus GuardianConsent = GuardianConsentStatus.NotRequired,
+    string? GuardianEmail = null);
 
 public sealed record StudentStudyDto(int CurriculumId, int GradeLevelId, int? StreamId, IReadOnlyList<int> SubjectIds);
 

@@ -98,7 +98,8 @@ public sealed class CatalogEndpointsTests(ApiFactory factory)
         var envelope = await (await factory.CreateClient().GetAsync($"{Base}/curricula/{TawjihiId}/streams"))
             .ReadEnvelopeAsync<List<CurriculumStreamDto>>();
 
-        Assert.Equal(["scientific", "literary"], envelope.Data!.Select(stream => stream.Code));
+        // The four 2026/2027 fields first, then the previous system's streams (D38).
+        Assert.Equal(["health", "stem", "humanities", "business", "scientific", "literary"], envelope.Data!.Select(stream => stream.Code));
     }
 
     [Fact]

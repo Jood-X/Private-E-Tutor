@@ -9,6 +9,8 @@ import '../../../design_system/components/app_status_chip.dart';
 import '../../../design_system/tokens/app_dimensions.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../content/views/content_labels.dart';
+import '../../teaching/controllers/teacher_courses_cubit.dart';
+import '../../teaching/models/teaching_models.dart';
 import '../controllers/teacher_quiz_cubits.dart';
 import '../models/quiz_models.dart';
 import 'quiz_settings_screen.dart';
@@ -40,6 +42,17 @@ class TeacherQuizzesSection extends StatelessWidget {
             ),
           ],
         ),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            onPressed: () {
+              final courseId = context.read<CourseEditorCubit>().state.value?.id;
+              if (courseId != null) context.push(AppRoutes.courseTopics(courseId));
+            },
+            icon: const Icon(Icons.sell_outlined),
+            label: Text(l10n.topicsManage),
+          ),
+        ),
         const SizedBox(height: AppSpacing.xs),
         LoadableView(
           loadable: quizzes,
@@ -60,9 +73,11 @@ class TeacherQuizzesSection extends StatelessWidget {
 
   Future<void> _create(BuildContext context) async {
     final cubit = context.read<CourseQuizListCubit>();
+    final course = context.read<CourseEditorCubit>().state.value;
+    final lessons = course == null ? const <LessonOption>[] : lessonOptions(course);
     final settings = await Navigator.of(
       context,
-    ).push<QuizSettings>(MaterialPageRoute(builder: (_) => const QuizSettingsScreen()));
+    ).push<QuizSettings>(MaterialPageRoute(builder: (_) => QuizSettingsScreen(lessons: lessons)));
     if (settings == null || !context.mounted) return;
     switch (await cubit.create(settings)) {
       case ApiSuccess(:final value):

@@ -86,4 +86,18 @@ public sealed class DocumentTests(ApiFactory factory)
         Assert.Empty(afterDelete.Resources);
         Assert.Equal(HttpStatusCode.NotFound, (await course.TeacherClient.GetAsync($"/api/v1/resources/{resourceId}/file")).StatusCode);
     }
+
+    [Fact]
+    public async Task InfectedDocuments_AreRefused_AndNothingIsStored()
+    {
+        var course = await factory.PublishedCourseAsync();
+        var infected = Encoding.ASCII.GetBytes(@"%PDF-1.4 X5O!P%@AP[4\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*");
+        using var content = Upload(infected, "notes.pdf");
+
+        var response = await course.TeacherClient.PostAsync($"/api/v1/teacher/lessons/{course.LessonId}/resources/document", content);
+
+        await CourseScenario.AssertErrorAsync(response, HttpStatusCode.BadRequest, "file.infected");
+        var lesson = await course.TeacherClient.ReadOkAsync<LessonDetailDto>(await course.TeacherClient.GetAsync($"/api/v1/teacher/lessons/{course.LessonId}"));
+        Assert.DoesNotContain(lesson.Resources, resource => resource.Type == ResourceType.Document);
+    }
 }

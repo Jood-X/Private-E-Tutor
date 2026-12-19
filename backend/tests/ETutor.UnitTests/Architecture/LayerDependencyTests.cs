@@ -55,6 +55,8 @@ public sealed class LayerDependencyTests
     {
         var result = Types.InAssembly(ApiAssembly)
             .That().ResideInNamespace($"{Api}.Controllers").And().AreClasses()
+            // The guardian consent page is HTML for a browser, not part of the JSON API (decision D38).
+            .And().DoNotHaveName(nameof(ETutor.Api.Controllers.ConsentController))
             .Should().Inherit(typeof(ETutor.Api.Common.ApiControllerBase))
             .GetResult();
 

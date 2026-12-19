@@ -17,6 +17,7 @@ public sealed class EnrollmentService(
     IRequestLanguage language,
     IClock clock,
     IDatabaseErrors databaseErrors,
+    Users.GuardianConsentService consents,
     ILogger<EnrollmentService> logger)
 {
     public const int MaxMessageLength = 500;
@@ -28,6 +29,11 @@ public sealed class EnrollmentService(
         if (message?.Length > MaxMessageLength)
         {
             return Error.Validation(ErrorCodes.Common.ValidationFailed, "The message can be up to 500 characters.", "message");
+        }
+
+        if (await consents.EnsureAllowedAsync(currentUser.RequireUserId(), cancellationToken) is { } consentNeeded)
+        {
+            return consentNeeded;
         }
 
         // Only published courses of verified teachers can be requested.

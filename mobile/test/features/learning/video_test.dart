@@ -9,6 +9,7 @@ import 'package:etutor_app/features/teaching/views/lesson_editor_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/fake_assignment_repositories.dart';
 import '../../helpers/fake_content_repositories.dart';
 import '../../helpers/pump_screen.dart';
 
@@ -118,7 +119,10 @@ void main() {
       final teaching = FakeTeachingRepository();
       await pumpScreen(
         tester,
-        LessonEditorScreen(createController: () => LessonEditorCubit(repository: teaching, lessonId: 'l-1')),
+        LessonEditorScreen(
+          createController: () => LessonEditorCubit(repository: teaching, lessonId: 'l-1'),
+          files: FakeFileGateway(),
+        ),
       );
       await tester.scrollUntilVisible(find.text('Add video'), 200, scrollable: find.byType(Scrollable).first);
       await tester.tap(find.text('Add video'));

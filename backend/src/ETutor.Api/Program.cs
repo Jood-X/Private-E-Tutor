@@ -23,11 +23,29 @@ try
         .AddInfrastructure(builder.Configuration)
         .AddApiServices(builder.Configuration);
 
+    // Development writes emails to a folder; production must really send them (D21).
+    if (builder.Environment.IsProduction() && builder.Configuration["Email:Mode"] != "Smtp")
+    {
+        throw new InvalidOperationException("Email:Mode must be Smtp in production (see docs/setup.md).");
+    }
+
+    // Uploads must be scanned by a real scanner in production (L12).
+    if (builder.Environment.IsProduction() && builder.Configuration["FileScanning:Mode"] != "ClamAv")
+    {
+        throw new InvalidOperationException("FileScanning:Mode must be ClamAv in production (see docs/setup.md).");
+    }
+
     var app = builder.Build();
 
     if (args.Contains(DevSeedCommand.Name, StringComparer.Ordinal))
     {
         await DevSeedCommand.RunAsync(app);
+        return;
+    }
+
+    if (args.Length > 0 && args[0] == TeachersCommand.Name)
+    {
+        Environment.ExitCode = await TeachersCommand.RunAsync(app, args[1..]);
         return;
     }
 

@@ -260,4 +260,20 @@ class FakeTeacherQuizRepository implements TeacherQuizRepository {
     topicList = [...topicList, topic];
     return ApiSuccess(topic);
   }
+
+  @override
+  Future<ApiResult<Topic>> renameTopic(String topicId, String name) async {
+    final topic = Topic(id: topicId, name: name);
+    topicList = [for (final item in topicList) item.id == topicId ? topic : item];
+    return ApiSuccess(topic);
+  }
+
+  final List<String> deletedTopics = [];
+
+  @override
+  Future<ApiResult<void>> deleteTopic(String topicId) async {
+    deletedTopics.add(topicId);
+    topicList = [...topicList.where((item) => item.id != topicId)];
+    return const ApiSuccess(null);
+  }
 }

@@ -126,4 +126,25 @@ public sealed class TeacherContentTests(ApiFactory factory)
         Assert.Equal((1, 1, ContentStatus.Published), (course.UnitCount, course.LessonCount, course.Status));
         Assert.Equal("Physics", course.SubjectName);
     }
+
+    [Fact]
+    public async Task Resources_CanBeReordered_OnlyByTheCoursesTeacher()
+    {
+        var owner = await factory.PublishedCourseAsync();
+        LessonDetailDto lesson = null!;
+        foreach (var title in new[] { "First", "Second", "Third" })
+        {
+            lesson = await owner.TeacherClient.ReadOkAsync<LessonDetailDto>(await owner.TeacherClient.PostAsJsonAsync(
+                $"/api/v1/teacher/lessons/{owner.LessonId}/resources/link", new LinkResourceRequest(title, "https://example.com/" + title, false)));
+        }
+
+        var third = lesson.Resources.Single(resource => resource.Title == "Third").Id;
+        var moved = await owner.TeacherClient.ReadOkAsync<LessonDetailDto>(
+            await owner.TeacherClient.PutAsJsonAsync($"/api/v1/teacher/resources/{third}/position", new MoveRequest(0)));
+        Assert.Equal(["Third", "First", "Second"], moved.Resources.Select(resource => resource.Title));
+
+        var intruder = await factory.PublishedCourseAsync();
+        var refused = await intruder.TeacherClient.PutAsJsonAsync($"/api/v1/teacher/resources/{third}/position", new MoveRequest(2));
+        Assert.Equal(HttpStatusCode.NotFound, refused.StatusCode);
+    }
 }

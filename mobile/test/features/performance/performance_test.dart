@@ -207,6 +207,11 @@ void main() {
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
 
+      await tester.scrollUntilVisible(
+        find.text('No topic').hitTestable(),
+        100,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('No topic'), findsOneWidget);
       await tester.tap(find.text('No topic'));
       await tester.pumpAndSettle();

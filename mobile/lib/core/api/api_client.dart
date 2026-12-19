@@ -44,10 +44,11 @@ class ApiClient {
     required String fileName,
     required JsonDecoder<T> decode,
     void Function(double progress)? onProgress,
+    Map<String, String> fields = const {},
   }) => _send(
     () => _dio.post<Object?>(
       path,
-      data: FormData.fromMap({'file': MultipartFile.fromBytes(bytes, filename: fileName)}),
+      data: FormData.fromMap({...fields, 'file': MultipartFile.fromBytes(bytes, filename: fileName)}),
       onSendProgress:
           onProgress == null || bytes.isEmpty ? null : (sent, total) => onProgress(total <= 0 ? 0 : sent / total),
     ),

@@ -20,10 +20,47 @@ internal static class ServiceCollectionExtensions
     public const string CorsPolicyName = "AllowedClients";
     public const string AuthRateLimitPolicy = "auth";
 
+    /// <summary>Configures which proxies may set the client IP and scheme (see <see cref="ForwardedHeadersSettings"/>).</summary>
+    private static void AddForwardedHeadersSupport(this IServiceCollection services, IConfiguration configuration)
+    {
+        var settings = configuration.GetSection(ForwardedHeadersSettings.SectionName).Get<ForwardedHeadersSettings>() ?? new();
+        if (!settings.Enabled)
+        {
+            return;
+        }
+
+        if (settings.KnownProxies.Count == 0 && settings.KnownNetworks.Count == 0)
+        {
+            throw new InvalidOperationException(
+                "ForwardedHeaders:Enabled is true but no KnownProxies or KnownNetworks are set (see docs/setup.md).");
+        }
+
+        services.Configure<Microsoft.AspNetCore.Builder.ForwardedHeadersOptions>(options =>
+        {
+            options.ForwardedHeaders = Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedFor
+                                       | Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedProto;
+            options.ForwardLimit = 1;
+            options.KnownProxies.Clear();
+            options.KnownIPNetworks.Clear();
+            foreach (var proxy in settings.KnownProxies)
+            {
+                options.KnownProxies.Add(System.Net.IPAddress.Parse(proxy));
+            }
+
+            foreach (var network in settings.KnownNetworks)
+            {
+                options.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(network));
+            }
+        });
+    }
+
     public static IServiceCollection AddApiServices(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddOptions<BrandingOptions>().Bind(configuration.GetSection(BrandingOptions.SectionName))
             .ValidateDataAnnotations().ValidateOnStart();
+        services.AddOptions<ETutor.Application.Users.AccountEmailOptions>().Bind(configuration.GetSection(BrandingOptions.SectionName));
+        services.AddOptions<ETutor.Application.Users.PublicUrlOptions>().Bind(configuration.GetSection(ETutor.Application.Users.PublicUrlOptions.SectionName));
+        services.AddForwardedHeadersSupport(configuration);
         services.AddOptions<RateLimitingOptions>().Bind(configuration.GetSection(RateLimitingOptions.SectionName))
             .ValidateDataAnnotations().ValidateOnStart();
 

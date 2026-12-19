@@ -17,6 +17,9 @@ public sealed class StudentProfile
     /// <summary>Null when the curriculum has no streams or none was chosen.</summary>
     public int? StreamId { get; set; }
 
+    /// <summary>The student said they are under 18: a guardian must agree before they join courses (D38).</summary>
+    public bool IsMinor { get; set; }
+
     public UserProfile? User { get; set; }
 
     public Curriculum? Curriculum { get; set; }

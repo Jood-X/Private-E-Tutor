@@ -88,6 +88,29 @@ class QuizEditorCubit extends Cubit<Loadable<QuizDetail>> {
 
   Future<ApiResult<Topic>> createTopic(String name) => _repository.createTopic(state.value!.courseId, name);
 
+  /// Overrides a question's points in this quiz (null: back to the question's own points).
+  Future<ApiFailure?> setPoints(String questionId, double? points) async {
+    final quiz = state.value;
+    if (quiz == null) return null;
+    return _setQuestions([
+      for (final item in _current(quiz))
+        item.questionId == questionId ? (questionId: questionId, points: points) : item,
+    ]);
+  }
+
+  /// Moves a question one place up ([delta] = -1) or down (+1).
+  Future<ApiFailure?> shiftQuestion(String questionId, int delta) async {
+    final quiz = state.value;
+    if (quiz == null) return null;
+    final items = _current(quiz);
+    final index = items.indexWhere((item) => item.questionId == questionId);
+    final target = index + delta;
+    if (index < 0 || target < 0 || target >= items.length) return null;
+    final moved = items.removeAt(index);
+    items.insert(target, moved);
+    return _setQuestions(items);
+  }
+
   Future<ApiFailure?> removeQuestion(String questionId) async {
     final quiz = state.value;
     if (quiz == null) return null;
@@ -146,4 +169,29 @@ class BankPickerCubit extends Cubit<Loadable<List<BankQuestion>>> {
 class QuizResultsCubit extends LoadableCubit<List<QuizResult>> {
   QuizResultsCubit({required TeacherQuizRepository repository, required String quizId})
     : super(() => repository.results(quizId));
+}
+
+/// The course's question topics, with rename and delete (known limitation L21).
+class TopicsCubit extends LoadableCubit<List<Topic>> {
+  TopicsCubit({required TeacherQuizRepository repository, required String courseId})
+    : _repository = repository,
+      _courseId = courseId,
+      super(() => repository.topics(courseId));
+
+  final TeacherQuizRepository _repository;
+  final String _courseId;
+
+  Future<ApiFailure?> create(String name) => _after(_repository.createTopic(_courseId, name));
+
+  Future<ApiFailure?> rename(String topicId, String name) => _after(_repository.renameTopic(topicId, name));
+
+  Future<ApiFailure?> delete(String topicId) => _after(_repository.deleteTopic(topicId));
+
+  Future<ApiFailure?> _after<T>(Future<ApiResult<T>> request) async {
+    final result = await request;
+    if (isClosed) return null;
+    if (result case ApiError(:final failure)) return failure;
+    await load();
+    return null;
+  }
 }

@@ -8,6 +8,10 @@ import '../core/api/dio_factory.dart';
 import '../core/auth/auth_interceptor.dart';
 import '../core/auth/token_store.dart';
 import '../core/config/app_config.dart';
+import '../features/account/controllers/account_cubits.dart';
+import '../features/account/controllers/language_sync.dart';
+import '../features/account/data/account_api_repository.dart';
+import '../features/account/models/account_repository.dart';
 import '../features/assignments/controllers/assignment_cubits.dart';
 import '../features/assignments/data/assignment_api_repositories.dart';
 import '../features/assignments/data/file_gateway.dart';
@@ -18,6 +22,7 @@ import '../features/auth/controllers/student_signup_cubit.dart';
 import '../features/auth/controllers/study_details_cubit.dart';
 import '../features/auth/controllers/teacher_signup_cubit.dart';
 import '../features/auth/data/auth_api_repository.dart';
+import '../features/auth/models/app_user.dart';
 import '../features/auth/models/auth_repository.dart';
 import '../features/content/models/content_models.dart';
 import '../features/learning/controllers/discover_cubit.dart';
@@ -37,6 +42,7 @@ import '../features/quizzes/data/quiz_api_repositories.dart';
 import '../features/quizzes/models/quiz_models.dart';
 import '../features/scheduling/controllers/scheduling_cubits.dart';
 import '../features/scheduling/data/scheduling_api_repositories.dart';
+import '../features/scheduling/data/seen_decisions_store.dart';
 import '../features/scheduling/models/scheduling_models.dart';
 import '../features/settings/controllers/language_cubit.dart';
 import '../features/settings/data/language_preferences.dart';
@@ -73,12 +79,14 @@ Future<GetIt> configureDependencies(AppConfig config, {GetIt? locator, TokenStor
   getIt
     ..registerSingleton(config)
     ..registerSingleton(LanguagePreferences(preferences))
+    ..registerSingleton<SeenDecisionsStore>(PreferencesSeenDecisionsStore(preferences))
     ..registerSingleton(LanguageCubit(getIt<LanguagePreferences>()))
     ..registerSingleton<TokenStore>(store)
     ..registerSingleton<AuthRepository>(authRepository)
     ..registerSingleton(SessionCubit(repository: authRepository, tokenStore: store))
     ..registerSingleton(ApiClient(mainDio))
     ..registerLazySingleton<CatalogRepository>(() => CatalogApiRepository(getIt<ApiClient>()))
+    ..registerLazySingleton<AccountRepository>(() => AccountApiRepository(getIt<ApiClient>()))
     // Screen controllers are created per screen and closed by their BlocProvider.
     ..registerFactory(() => CurriculumSelectionCubit(getIt<CatalogRepository>()))
     ..registerFactory(() => SignInCubit(repository: getIt(), session: getIt()))
@@ -87,6 +95,8 @@ Future<GetIt> configureDependencies(AppConfig config, {GetIt? locator, TokenStor
     ..registerFactoryParam<StudyDetailsCubit, Curriculum, void>(
       (curriculum, _) => StudyDetailsCubit(repository: getIt(), curriculum: curriculum),
     );
+  registerAccountControllers(getIt);
+  LanguageSync(languages: getIt(), session: getIt(), account: getIt()).start();
   registerContentControllers(
     getIt,
     teaching: TeachingApiRepository(getIt<ApiClient>()),
@@ -105,6 +115,25 @@ Future<GetIt> configureDependencies(AppConfig config, {GetIt? locator, TokenStor
   return getIt;
 }
 
+/// Account screens: password reset, email verification and profile edits. Shared with the test harness.
+void registerAccountControllers(GetIt getIt) {
+  getIt
+    ..registerFactoryParam<ForgotPasswordCubit, String, void>(
+      (email, _) => ForgotPasswordCubit(repository: getIt(), initialEmail: email),
+    )
+    ..registerFactory(() => VerifyEmailCubit(repository: getIt(), session: getIt()))
+    ..registerFactory(() => ProfileSaveCubit(repository: getIt(), session: getIt()))
+    ..registerFactory(() => AccountDataCubit(repository: getIt(), session: getIt()))
+    ..registerFactory(() => CountryOptionsCubit(getIt()))
+    ..registerFactoryParam<StudyCurriculumCubit, AppUser, void>(
+      (user, _) => StudyCurriculumCubit(
+        catalog: getIt(),
+        countryCode: user.countryCode,
+        curriculumId: user.student?.curriculumId ?? 0,
+      ),
+    );
+}
+
 /// Teacher and student screen controllers. Shared with the widget-test harness, which passes fakes.
 void registerContentControllers(
   GetIt getIt, {
@@ -121,10 +150,13 @@ void registerContentControllers(
   required FileGateway files,
 }) {
   getIt
+    ..registerSingleton<StudentSchedulingRepository>(scheduling)
+    ..registerSingleton<TeacherSchedulingRepository>(teacherScheduling)
     ..registerFactory(() => StudentSessionsCubit(scheduling))
     ..registerFactory(() => MyBookingRequestsCubit(scheduling))
-    ..registerFactoryParam<BookLessonsCubit, String, void>(
-      (courseId, _) => BookLessonsCubit(learning: learning, scheduling: scheduling, courseId: courseId),
+    ..registerFactoryParam<BookLessonsCubit, String, BookingRequest?>(
+      (courseId, previous) =>
+          BookLessonsCubit(learning: learning, scheduling: scheduling, courseId: courseId, previous: previous),
     )
     ..registerFactory(() => TeacherSessionsCubit(teacherScheduling))
     ..registerFactory(() => BookingInboxCubit(teacherScheduling))
@@ -171,6 +203,9 @@ void registerContentControllers(
     )
     ..registerFactoryParam<BankPickerCubit, String, void>(
       (courseId, _) => BankPickerCubit(repository: teacherQuizzes, courseId: courseId),
+    )
+    ..registerFactoryParam<TopicsCubit, String, void>(
+      (courseId, _) => TopicsCubit(repository: teacherQuizzes, courseId: courseId),
     )
     ..registerFactoryParam<QuizResultsCubit, String, void>(
       (quizId, _) => QuizResultsCubit(repository: teacherQuizzes, quizId: quizId),

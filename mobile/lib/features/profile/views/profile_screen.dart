@@ -43,6 +43,11 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             Align(alignment: AlignmentDirectional.centerStart, child: _RoleChip(role: user.role)),
             const SizedBox(height: AppSpacing.lg),
+            if (user.guardianConsent == GuardianConsent.pending) ...[
+              _GuardianBanner(email: user.guardianEmail),
+              const SizedBox(height: AppSpacing.lg),
+            ],
+            if (!user.emailVerified) ...[_EmailBanner(email: user.email), const SizedBox(height: AppSpacing.lg)],
             if (user.teacher case final teacher?) ...[
               _VerificationBanner(teacher: teacher),
               const SizedBox(height: AppSpacing.lg),
@@ -50,6 +55,13 @@ class ProfileScreen extends StatelessWidget {
             Text(l10n.profileTitle, style: textTheme.titleLarge),
             const SizedBox(height: AppSpacing.sm),
             _ProfileCard(user: user),
+            const SizedBox(height: AppSpacing.md),
+            _EditRow(icon: Icons.person_outline, label: l10n.accountEditProfile, route: AppRoutes.editProfile),
+            if (user.role == UserRole.teacher)
+              _EditRow(icon: Icons.badge_outlined, label: l10n.accountEditTeaching, route: AppRoutes.editTeaching)
+            else
+              _EditRow(icon: Icons.school_outlined, label: l10n.accountEditStudy, route: AppRoutes.editStudy),
+            _EditRow(icon: Icons.shield_outlined, label: l10n.accountDataTitle, route: AppRoutes.accountData),
             const SizedBox(height: AppSpacing.xl),
             OutlinedButton.icon(
               onPressed: context.read<SessionCubit>().signOut,
@@ -65,6 +77,111 @@ class ProfileScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Under 18 and the guardian hasn't agreed yet: joining courses and booking lessons wait for it.
+class _GuardianBanner extends StatelessWidget {
+  const _GuardianBanner({required this.email});
+
+  final String? email;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: const BoxDecoration(color: AppColors.accentSoft, borderRadius: BorderRadius.all(AppRadii.card)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(Icons.family_restroom_outlined, color: AppColors.onAccentSoft, size: AppSizes.iconMd),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  email == null ? l10n.guardianBannerNoEmail : l10n.guardianBanner(email!),
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: AppColors.onAccentSoft),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: FilledButton.tonal(
+              style: FilledButton.styleFrom(minimumSize: const Size(88, AppSizes.minTouchTarget)),
+              onPressed: () => context.push(AppRoutes.accountData),
+              child: Text(l10n.guardianManage),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Shown until the email is confirmed; the code was emailed at sign-up.
+class _EmailBanner extends StatelessWidget {
+  const _EmailBanner({required this.email});
+
+  final String email;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: const BoxDecoration(color: AppColors.accentSoft, borderRadius: BorderRadius.all(AppRadii.card)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(Icons.mark_email_unread_outlined, color: AppColors.onAccentSoft, size: AppSizes.iconMd),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  l10n.accountVerifyBanner(email),
+                  style: textTheme.bodyLarge?.copyWith(color: AppColors.onAccentSoft),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: FilledButton.tonal(
+              style: FilledButton.styleFrom(minimumSize: const Size(88, AppSizes.minTouchTarget)),
+              onPressed: () => context.push(AppRoutes.verifyEmail),
+              child: Text(l10n.accountEnterCode),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EditRow extends StatelessWidget {
+  const _EditRow({required this.icon, required this.label, required this.route});
+
+  final IconData icon;
+  final String label;
+  final String route;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    contentPadding: EdgeInsets.zero,
+    minTileHeight: AppSizes.minTouchTarget,
+    leading: Icon(icon, color: AppColors.primary),
+    title: Text(label),
+    trailing: const Icon(Icons.chevron_right_rounded),
+    onTap: () => context.push(route),
+  );
 }
 
 class _RoleChip extends StatelessWidget {

@@ -253,4 +253,15 @@ public sealed class AssignmentTests(ApiFactory factory)
             $"/api/v1/teacher/courses/{scenario.Course.CourseId}/assignments", Settings()));
         Assert.Equal(HttpStatusCode.NotFound, (await scenario.Student.GetAsync($"/api/v1/learning/assignments/{hidden.Id}")).StatusCode);
     }
+
+    [Fact]
+    public async Task InfectedSubmissionFiles_AreRefused()
+    {
+        var scenario = await PublishedAssignmentAsync();
+        var infected = Encoding.ASCII.GetBytes(@"%PDF-1.4 X5O!P%@AP[4\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*");
+
+        var response = await AddFileAsync(scenario, infected, "homework.pdf", "application/pdf");
+
+        await CourseScenario.AssertErrorAsync(response, HttpStatusCode.BadRequest, "file.infected");
+    }
 }

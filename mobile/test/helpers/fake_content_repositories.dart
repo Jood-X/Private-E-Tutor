@@ -1,5 +1,8 @@
+import 'dart:typed_data';
+
 import 'package:etutor_app/core/api/api_result.dart';
 import 'package:etutor_app/core/api/paged.dart';
+import 'package:etutor_app/features/assignments/models/assignment_models.dart' show PickedFile;
 import 'package:etutor_app/features/content/models/content_models.dart';
 import 'package:etutor_app/features/learning/models/learning_models.dart';
 import 'package:etutor_app/features/teaching/models/teaching_models.dart';
@@ -87,6 +90,65 @@ class FakeTeachingRepository implements TeachingRepository {
 
   @override
   Future<ApiResult<LessonDetail>> deleteResource(String resourceId) async => const ApiSuccess(sampleLesson);
+
+  final List<CourseDetailsEdit> courseEdits = [];
+  final List<(String, String, String)> unitEdits = [];
+  final List<(String, int)> moves = [];
+  final List<(String, bool, String)> documents = [];
+  final List<String> downloads = [];
+
+  @override
+  Future<ApiResult<TeacherCourse>> updateCourse(String courseId, CourseDetailsEdit edit) async {
+    courseEdits.add(edit);
+    return courseResult;
+  }
+
+  @override
+  Future<ApiResult<TeacherCourse>> updateUnit(
+    String unitId, {
+    required String title,
+    required String description,
+  }) async {
+    unitEdits.add((unitId, title, description));
+    return courseResult;
+  }
+
+  @override
+  Future<ApiResult<TeacherCourse>> moveUnit(String unitId, int position) async {
+    moves.add((unitId, position));
+    return courseResult;
+  }
+
+  @override
+  Future<ApiResult<TeacherCourse>> moveLesson(String lessonId, int position) async {
+    moves.add((lessonId, position));
+    return courseResult;
+  }
+
+  @override
+  Future<ApiResult<LessonDetail>> addDocument(
+    String lessonId, {
+    required String title,
+    required bool isRequired,
+    required PickedFile file,
+    void Function(double progress)? onProgress,
+  }) async {
+    documents.add((title, isRequired, file.name));
+    onProgress?.call(1);
+    return const ApiSuccess(sampleLesson);
+  }
+
+  @override
+  Future<ApiResult<LessonDetail>> moveResource(String resourceId, int position) async {
+    moves.add((resourceId, position));
+    return const ApiSuccess(sampleLesson);
+  }
+
+  @override
+  Future<ApiResult<Uint8List>> downloadDocument(String resourceId) async {
+    downloads.add(resourceId);
+    return ApiSuccess(Uint8List.fromList([0x25, 0x50, 0x44, 0x46]));
+  }
 
   @override
   Future<ApiResult<Paged<TeacherEnrollment>>> listEnrollments({required EnrollmentStatus status, int page = 1}) async {
@@ -194,6 +256,14 @@ class FakeLearningRepository implements LearningRepository {
 
   @override
   Future<ApiResult<VideoPlayback>> getPlayback(String resourceId) async => playbackResult;
+
+  final List<String> downloads = [];
+
+  @override
+  Future<ApiResult<Uint8List>> downloadDocument(String resourceId) async {
+    downloads.add(resourceId);
+    return ApiSuccess(Uint8List.fromList([0x25, 0x50, 0x44, 0x46]));
+  }
 
   /// Progress returned by every progress call; tests change it to simulate the server.
   LessonProgress progress = const LessonProgress(

@@ -36,6 +36,11 @@ String? messageForCode(String? code, AppLocalizations l10n) => switch (code) {
   'auth.email_taken' => l10n.errorEmailTaken,
   'auth.weak_password' => l10n.errorWeakPassword,
   'auth.invalid_refresh_token' => l10n.errorSessionExpired,
+  'auth.invalid_code' => l10n.errorInvalidCode,
+  'auth.try_again_later' => l10n.errorTryAgainLater,
+  'file.infected' => l10n.errorFileInfected,
+  'profile.guardian_consent_required' => l10n.errorGuardianConsent,
+  'file.scan_unavailable' => l10n.errorScanUnavailable,
   'profile.curriculum_not_available' ||
   'profile.grade_not_in_curriculum' ||
   'profile.stream_not_in_curriculum' ||

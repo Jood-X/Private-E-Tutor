@@ -27,6 +27,8 @@ class StudentRegistration {
     required this.gradeLevelId,
     required this.subjectIds,
     this.streamId,
+    this.isMinor = false,
+    this.guardianEmail,
   });
 
   final String email;
@@ -39,6 +41,10 @@ class StudentRegistration {
   final int gradeLevelId;
   final int? streamId;
   final List<int> subjectIds;
+
+  /// Under 18: a parent or guardian at [guardianEmail] is asked to agree (decision D38).
+  final bool isMinor;
+  final String? guardianEmail;
 }
 
 class TeacherRegistration {
@@ -73,4 +79,10 @@ abstract interface class AuthRepository {
 
   /// Best effort: the local session is cleared even if this fails.
   Future<void> signOut(String refreshToken);
+
+  /// Emails a reset code if the account exists. The server answers the same either way.
+  Future<ApiResult<void>> forgotPassword(String email);
+
+  /// Sets a new password with the emailed code. Every session of the account is signed out.
+  Future<ApiResult<void>> resetPassword({required String email, required String code, required String newPassword});
 }

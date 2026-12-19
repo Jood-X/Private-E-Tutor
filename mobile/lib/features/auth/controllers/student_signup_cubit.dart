@@ -65,12 +65,15 @@ class StudentSignupCubit extends Cubit<StudentSignupState> {
     required String email,
     required String password,
     required String languageCode,
+    bool isMinor = false,
+    String guardianEmail = '',
   }) async {
     if (state.form.isSubmitting || !state.hasStudyPlan) return;
     final problems = collectProblems({
       'displayName': CredentialRules.displayName(displayName),
       'email': CredentialRules.email(email),
       'password': CredentialRules.newPassword(password),
+      if (isMinor) 'guardianEmail': CredentialRules.email(guardianEmail),
     });
     if (problems.isNotEmpty) {
       emit(_withForm(state.form.invalid(problems)));
@@ -90,6 +93,8 @@ class StudentSignupCubit extends Cubit<StudentSignupState> {
         gradeLevelId: state.gradeLevelId!,
         streamId: state.streamId,
         subjectIds: state.subjectIds,
+        isMinor: isMinor,
+        guardianEmail: isMinor ? guardianEmail : null,
       ),
     );
     if (isClosed) return;

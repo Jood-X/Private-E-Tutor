@@ -46,6 +46,7 @@ class _QuestionFormScreenState extends State<QuestionFormScreen> {
   String? _pointsError;
   String? _optionsError;
   late String? _topicId = widget.initial?.topicId;
+  late String _difficulty = widget.initial?.difficulty ?? 'Medium';
   List<Topic>? _topics;
   bool _topicsFailed = false;
 
@@ -179,7 +180,7 @@ class _QuestionFormScreenState extends State<QuestionFormScreen> {
         topicId: _topicId,
         unitId: widget.initial?.unitId,
         lessonId: widget.initial?.lessonId,
-        difficulty: widget.initial?.difficulty ?? 'Medium',
+        difficulty: _difficulty,
       ),
     );
   }
@@ -208,6 +209,25 @@ class _QuestionFormScreenState extends State<QuestionFormScreen> {
               (QuestionType.trueFalse, l10n.typeTrueFalse),
             ])
               AppChoicePill(label: label, selected: _type == type, onPressed: () => _setType(type)),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        Text(l10n.questionDifficulty, style: textTheme.titleSmall),
+        const SizedBox(height: AppSpacing.xs),
+        Wrap(
+          spacing: AppSpacing.xs,
+          runSpacing: AppSpacing.xs,
+          children: [
+            for (final (value, label) in [
+              ('Easy', l10n.difficultyEasy),
+              ('Medium', l10n.difficultyMedium),
+              ('Hard', l10n.difficultyHard),
+            ])
+              AppChoicePill(
+                label: label,
+                selected: _difficulty == value,
+                onPressed: () => setState(() => _difficulty = value),
+              ),
           ],
         ),
         const SizedBox(height: AppSpacing.lg),

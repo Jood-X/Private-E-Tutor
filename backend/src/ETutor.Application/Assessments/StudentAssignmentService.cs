@@ -24,6 +24,7 @@ public sealed class StudentAssignmentService(
     ICurrentUser currentUser,
     IClock clock,
     IFileStorage storage,
+    Files.FileSafetyCheck safety,
     IDatabaseErrors databaseErrors,
     ActivityRecorder activity,
     IValidator<SubmissionTextRequest> textValidator)
@@ -150,6 +151,11 @@ public sealed class StudentAssignmentService(
         if (AssignmentRules.DetectFileType(bytes) is not { } type)
         {
             return Error.Validation(ErrorCodes.Assignment.InvalidFile, "Only PDF, PNG and JPEG files are supported.", "file");
+        }
+
+        if (await safety.CheckAsync(bytes, submission.StudentId, FilePurpose.SubmissionFile, cancellationToken) is { } unsafeFile)
+        {
+            return unsafeFile;
         }
 
         var key = await storage.SaveAsync(new MemoryStream(bytes, writable: false), type.Extension, cancellationToken);

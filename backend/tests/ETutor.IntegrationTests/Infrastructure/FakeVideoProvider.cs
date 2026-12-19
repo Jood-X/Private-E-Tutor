@@ -20,6 +20,11 @@ public sealed class FakeVideoProvider : IVideoProvider
     public Task<VideoLookup> LookupAsync(string assetId, CancellationToken cancellationToken)
     {
         lookups.AddOrUpdate(assetId, 1, (_, count) => count + 1);
+        if (Overrides.TryGetValue(assetId, out var forced))
+        {
+            return Task.FromResult(new VideoLookup(forced));
+        }
+
         VideoLookup result = assetId switch
         {
             _ when assetId.StartsWith("missing", StringComparison.Ordinal) => new(VideoLookupStatus.NotFound),
@@ -33,6 +38,9 @@ public sealed class FakeVideoProvider : IVideoProvider
     }
 
     public int LookupCount(string assetId) => lookups.GetValueOrDefault(assetId);
+
+    /// <summary>Makes later lookups of an ID answer with this status (e.g. the video was deleted on YouTube).</summary>
+    public ConcurrentDictionary<string, VideoLookupStatus> Overrides { get; } = new();
 
     /// <summary>A fresh, valid 11-character ID with the given behaviour prefix.</summary>
     public static string NewId(string prefix = "v") => (prefix + Guid.NewGuid().ToString("N"))[..11];

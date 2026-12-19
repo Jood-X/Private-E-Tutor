@@ -307,12 +307,15 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Add answer'), findsNothing);
       await tester.enterText(find.byType(TextField).first, 'The Earth is round.');
+      await tester.tap(find.text('Hard'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
 
       expect(saved?.type, QuestionType.trueFalse);
       expect(saved?.options.map((option) => (option.text, option.isCorrect)), [('True', true), ('False', false)]);
       expect(saved?.points, 1);
+      expect(saved?.difficulty, 'Hard');
     });
 
     testWidgets('a quiz without questions can\'t be published; questions come from the bank', (tester) async {

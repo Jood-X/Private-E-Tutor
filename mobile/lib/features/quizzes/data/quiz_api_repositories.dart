@@ -113,4 +113,18 @@ class TeacherQuizApiRepository implements TeacherQuizRepository {
     {'name': name.trim()},
     (data) => Topic.fromJson(data! as Map<String, dynamic>),
   );
+
+  @override
+  Future<ApiResult<Topic>> renameTopic(String topicId, String name) => _client.put('$_base/topics/$topicId', {
+    'name': name.trim(),
+  }, (data) => Topic.fromJson(data! as Map<String, dynamic>));
+
+  @override
+  Future<ApiResult<void>> deleteTopic(String topicId) async => switch (await _client.delete(
+    '$_base/topics/$topicId',
+    (_) => true,
+  )) {
+    ApiSuccess() => const ApiSuccess(null),
+    ApiError(:final failure) => ApiError(failure),
+  };
 }

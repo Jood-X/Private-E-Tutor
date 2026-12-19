@@ -17,6 +17,8 @@ public sealed class RegistrationService(
     StudyPlanRules studyPlan,
     TokenIssuer tokenIssuer,
     ProfileQueries profiles,
+    AccountCodeService codes,
+    GuardianConsentService consents,
     IValidator<RegisterStudentRequest> studentValidator,
     IValidator<RegisterTeacherRequest> teacherValidator,
     ILogger<RegistrationService> logger)
@@ -42,7 +44,7 @@ public sealed class RegistrationService(
             return Result<AuthResponse>.Failure(planErrors);
         }
 
-        return await db.ExecuteInTransactionAsync(async ct =>
+        var result = await db.ExecuteInTransactionAsync(async ct =>
         {
             var account = await identity.CreateAccountAsync(request.Email, request.Password, RoleNames.Student, ct);
             if (!account.IsSuccess)
@@ -58,6 +60,7 @@ public sealed class RegistrationService(
                 CurriculumId = request.CurriculumId,
                 GradeLevelId = request.GradeLevelId,
                 StreamId = request.StreamId,
+                IsMinor = request.IsMinor,
             };
             foreach (var subjectId in request.SubjectIds)
             {
@@ -69,6 +72,13 @@ public sealed class RegistrationService(
             UserLog.Registered(logger, userId, RoleNames.Student);
             return await SignInAsync(account.Value, ct);
         }, cancellationToken);
+        if (result.IsSuccess && request.IsMinor && !string.IsNullOrWhiteSpace(request.GuardianEmail))
+        {
+            await consents.SendFirstAsync(result.Value.User.Id, request.GuardianEmail.Trim(), cancellationToken);
+            result = result.Value with { User = result.Value.User with { GuardianEmail = request.GuardianEmail.Trim() } };
+        }
+
+        return await AfterRegistrationAsync(result, cancellationToken);
     }
 
     public async Task<Result<AuthResponse>> RegisterTeacherAsync(RegisterTeacherRequest request, CancellationToken cancellationToken)
@@ -85,7 +95,7 @@ public sealed class RegistrationService(
             return Result<AuthResponse>.Failure(country.Errors);
         }
 
-        return await db.ExecuteInTransactionAsync(async ct =>
+        var result = await db.ExecuteInTransactionAsync(async ct =>
         {
             var account = await identity.CreateAccountAsync(request.Email, request.Password, RoleNames.Teacher, ct);
             if (!account.IsSuccess)
@@ -102,6 +112,19 @@ public sealed class RegistrationService(
             UserLog.Registered(logger, userId, RoleNames.Teacher);
             return await SignInAsync(account.Value, ct);
         }, cancellationToken);
+        return await AfterRegistrationAsync(result, cancellationToken);
+    }
+
+    /// <summary>Emails the first verification code once the account is committed (D21).</summary>
+    private async Task<Result<AuthResponse>> AfterRegistrationAsync(Result<AuthResponse> result, CancellationToken cancellationToken)
+    {
+        if (result.IsSuccess)
+        {
+            var user = result.Value.User;
+            await codes.SendWelcomeVerificationAsync(new IdentityAccount(user.Id, user.Email, [user.Role]), cancellationToken);
+        }
+
+        return result;
     }
 
     private async Task<Result<AuthResponse>> SignInAsync(IdentityAccount account, CancellationToken cancellationToken)

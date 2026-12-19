@@ -30,6 +30,12 @@ public sealed class TeacherAssessmentsController(QuestionBankService bank, Teach
     public async Task<ActionResult<ApiResponse<TopicDto>>> CreateTopic(Guid courseId, TopicRequest request, CancellationToken cancellationToken) =>
         FromResult(await bank.CreateTopicAsync(courseId, request, cancellationToken), StatusCodes.Status201Created);
 
+    [HttpPut("topics/{topicId:guid}")]
+    [ProducesResponseType<ApiResponse<TopicDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<ApiResponse<TopicDto>>> RenameTopic(Guid topicId, TopicRequest request, CancellationToken cancellationToken) =>
+        FromResult(await bank.RenameTopicAsync(topicId, request, cancellationToken));
+
     /// <summary>Deletes a topic; its questions stay without a topic.</summary>
     [HttpDelete("topics/{topicId:guid}")]
     [ProducesResponseType<ApiResponse<bool>>(StatusCodes.Status200OK)]

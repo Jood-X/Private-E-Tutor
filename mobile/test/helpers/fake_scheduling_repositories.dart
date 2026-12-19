@@ -27,14 +27,22 @@ final sampleSession = LessonSession(
   meetingUrl: 'https://meet.example.com/abc',
 );
 
-BookingRequest sampleRequest({BookingStatus status = BookingStatus.pending, bool conflict = false}) => BookingRequest(
-  id: 'br-1',
+BookingRequest sampleRequest({
+  BookingStatus status = BookingStatus.pending,
+  bool conflict = false,
+  String id = 'br-1',
+  DateTime? decidedAt,
+  DateTime? endDate,
+}) => BookingRequest(
+  courseId: 'c-1',
+  decidedAt: decidedAt,
+  id: id,
   teacherName: 'Khaled',
   studentName: 'Lina',
   courseTitle: 'Physics 12',
   status: status,
   startDate: DateTime(2030, 1, 5),
-  endDate: DateTime(2030, 2, 1),
+  endDate: endDate ?? DateTime(2030, 2, 1),
   timeZoneId: 'Asia/Amman',
   mode: LessonMode.online,
   requestedAt: DateTime.utc(2029, 12, 20),
@@ -63,6 +71,14 @@ class FakeStudentSchedulingRepository implements StudentSchedulingRepository {
     requested.add(booking);
     return requestResult ?? ApiSuccess(sampleRequest());
   }
+
+  /// The first lesson the server would report for each weekly day (0 = Sunday); none by default.
+  Map<int, DateTime> firstStarts = {};
+
+  @override
+  Future<ApiResult<List<SlotPreview>>> preview(NewBooking booking) async => ApiSuccess([
+    for (final slot in booking.slots) SlotPreview(day: slot.day, start: slot.start, firstStart: firstStarts[slot.day]),
+  ]);
 
   @override
   Future<ApiResult<List<BookingRequest>>> myRequests() async => requestsResult;
@@ -109,8 +125,28 @@ class FakeTeacherSchedulingRepository implements TeacherSchedulingRepository {
   }
 
   @override
-  Future<ApiResult<TimeOff>> addTimeOff(DateTime start, DateTime end, {String? reason}) async =>
-      ApiSuccess(TimeOff(id: 'off-1', start: start, end: end, reason: reason));
+  Future<ApiResult<TimeOff>> addTimeOff(
+    DateTime start,
+    DateTime end, {
+    String? reason,
+    bool cancelCoveredLessons = false,
+  }) async {
+    timeOffCancelFlags.add(cancelCoveredLessons);
+    return ApiSuccess(
+      TimeOff(
+        id: 'off-1',
+        start: start,
+        end: end,
+        reason: reason,
+        cancelledLessons: cancelCoveredLessons ? lessonsInsideTimeOff : 0,
+      ),
+    );
+  }
+
+  final List<bool> timeOffCancelFlags = [];
+
+  /// Lessons the server reports as cancelled when asked to.
+  int lessonsInsideTimeOff = 0;
 
   @override
   Future<ApiResult<bool>> deleteTimeOff(String timeOffId) async => const ApiSuccess(true);

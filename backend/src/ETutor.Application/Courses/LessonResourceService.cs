@@ -18,6 +18,7 @@ public sealed class LessonResourceService(
     IAppDbContext db,
     ICurrentUser currentUser,
     IFileStorage storage,
+    Files.FileSafetyCheck safety,
     IClock clock,
     CourseContentService content,
     IValidator<LinkResourceRequest> linkValidator)
@@ -78,6 +79,11 @@ public sealed class LessonResourceService(
         if (bytes.Length > MaxDocumentBytes || !bytes.AsSpan().StartsWith(PdfSignature))
         {
             return Error.Validation(ErrorCodes.Course.InvalidDocument, "Only PDF documents are supported.", "file");
+        }
+
+        if (await safety.CheckAsync(bytes, currentUser.RequireUserId(), FilePurpose.LessonDocument, cancellationToken) is { } unsafeFile)
+        {
+            return unsafeFile;
         }
 
         var key = await storage.SaveAsync(new MemoryStream(bytes, writable: false), ".pdf", cancellationToken);
@@ -145,6 +151,34 @@ public sealed class LessonResourceService(
         }
 
         return await content.GetLessonAsync(resource.LessonId, cancellationToken);
+    }
+
+    /// <summary>Moves a resource to <paramref name="position"/> (0-based, clamped) within its lesson.</summary>
+    public async Task<Result<LessonDetailDto>> MoveAsync(Guid resourceId, int position, CancellationToken cancellationToken)
+    {
+        var teacherId = currentUser.RequireUserId();
+        var lessonId = await db.LessonResources
+            .Where(item => item.Id == resourceId
+                           && db.Courses.Any(course => course.Id == item.Lesson!.CourseId && course.TeacherId == teacherId))
+            .Select(item => (Guid?)item.LessonId)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (lessonId is not { } lesson)
+        {
+            return Error.NotFound(ErrorCodes.Course.ResourceNotFound, "Resource not found.");
+        }
+
+        var siblings = await db.LessonResources.Where(item => item.LessonId == lesson).OrderBy(item => item.SortOrder)
+            .ToListAsync(cancellationToken);
+        var moving = siblings.First(item => item.Id == resourceId);
+        siblings.Remove(moving);
+        siblings.Insert(Math.Clamp(position, 0, siblings.Count), moving);
+        for (var index = 0; index < siblings.Count; index++)
+        {
+            siblings[index].SortOrder = (index + 1) * ContentRules.SortOrderStep;
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+        return await content.GetLessonAsync(lesson, cancellationToken);
     }
 
     private Task<bool> OwnsLessonAsync(Guid lessonId, CancellationToken cancellationToken)

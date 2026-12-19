@@ -27,6 +27,15 @@ void main() {
     }
   });
 
+  test('Arabic messages use Western digits (decision D15)', () {
+    final eastern = RegExp('[\u0660-\u0669]');
+    final offending = [
+      for (final key in _messageKeys(arabic))
+        if (eastern.hasMatch(arabic[key] as String)) key,
+    ];
+    expect(offending, isEmpty);
+  });
+
   test('translations keep the same placeholders', () {
     for (final key in _messageKeys(english)) {
       expect(

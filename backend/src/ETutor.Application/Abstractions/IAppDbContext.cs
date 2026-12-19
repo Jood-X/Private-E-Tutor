@@ -43,6 +43,10 @@ public interface IAppDbContext
 
     DbSet<RefreshToken> RefreshTokens { get; }
 
+    DbSet<AccountCode> AccountCodes { get; }
+
+    DbSet<GuardianConsent> GuardianConsents { get; }
+
     DbSet<Course> Courses { get; }
 
     DbSet<Unit> Units { get; }

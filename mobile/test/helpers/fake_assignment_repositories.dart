@@ -215,13 +215,25 @@ class FakeTeacherAssignmentRepository implements TeacherAssignmentRepository {
 class FakeFileGateway implements FileGateway {
   PickedFile? nextPick;
   final List<String> opened = [];
+  List<String>? lastExtensions;
 
   @override
-  Future<PickedFile?> pick() async => nextPick;
+  Future<PickedFile?> pick({List<String> extensions = AssignmentLimits.allowedExtensions}) async {
+    lastExtensions = extensions;
+    return nextPick;
+  }
 
   @override
   Future<bool> open(String fileName, Uint8List bytes) async {
     opened.add(fileName);
+    return true;
+  }
+
+  final List<(String, Uint8List)> saved = [];
+
+  @override
+  Future<bool> save(String fileName, Uint8List bytes) async {
+    saved.add((fileName, bytes));
     return true;
   }
 }

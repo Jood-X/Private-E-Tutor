@@ -84,6 +84,13 @@ public sealed class TeacherLessonsController(
         return FromResult(await resources.AddDocumentAsync(lessonId, upload, cancellationToken), StatusCodes.Status201Created);
     }
 
+    /// <summary>Moves a resource within its lesson; <c>position</c> is 0-based and clamped.</summary>
+    [HttpPut("resources/{resourceId:guid}/position")]
+    [ProducesResponseType<ApiResponse<LessonDetailDto>>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<ApiResponse<LessonDetailDto>>> MoveResource(
+        Guid resourceId, MoveRequest request, CancellationToken cancellationToken) =>
+        FromResult(await resources.MoveAsync(resourceId, request.Position, cancellationToken));
+
     [HttpDelete("resources/{resourceId:guid}")]
     [ProducesResponseType<ApiResponse<LessonDetailDto>>(StatusCodes.Status200OK)]
     public async Task<ActionResult<ApiResponse<LessonDetailDto>>> DeleteResource(Guid resourceId, CancellationToken cancellationToken) =>

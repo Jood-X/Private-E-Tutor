@@ -1,8 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/api/api_failure.dart';
 import '../../../core/api/api_result.dart';
 import '../../../core/state/loadable.dart';
+import '../../assignments/models/assignment_models.dart' show PickedFile;
 import '../../content/models/content_models.dart';
 import '../models/teaching_models.dart';
 
@@ -53,6 +56,27 @@ class CourseEditorCubit extends Cubit<Loadable<TeacherCourse>> {
 
   Future<ApiFailure?> deleteLesson(String lessonId) => _apply(_repository.deleteLesson(lessonId));
 
+  Future<ApiFailure?> updateDetails(CourseDetailsEdit edit) => _apply(_repository.updateCourse(_courseId, edit));
+
+  Future<ApiFailure?> updateUnit(String unitId, {required String title, required String description}) =>
+      _apply(_repository.updateUnit(unitId, title: title, description: description));
+
+  /// Moves a unit one place up ([delta] = -1) or down (+1).
+  Future<ApiFailure?> shiftUnit(String unitId, int delta) {
+    final units = state.value?.units ?? const <TeacherUnit>[];
+    final index = units.indexWhere((unit) => unit.id == unitId);
+    return _apply(_repository.moveUnit(unitId, index + delta));
+  }
+
+  /// Moves a lesson one place up or down within its unit.
+  Future<ApiFailure?> shiftLesson(String lessonId, int delta) {
+    for (final unit in state.value?.units ?? const <TeacherUnit>[]) {
+      final index = unit.lessons.indexWhere((lesson) => lesson.id == lessonId);
+      if (index >= 0) return _apply(_repository.moveLesson(lessonId, index + delta));
+    }
+    return Future.value();
+  }
+
   Future<ApiFailure?> _apply(Future<ApiResult<TeacherCourse>> request) async {
     final result = await request;
     if (isClosed) return null;
@@ -91,6 +115,24 @@ class LessonEditorCubit extends Cubit<Loadable<LessonDetail>> {
       _apply(_repository.addVideo(_lessonId, url: url, title: title));
 
   Future<ApiFailure?> deleteResource(String resourceId) => _apply(_repository.deleteResource(resourceId));
+
+  Future<ApiFailure?> addDocument({
+    required String title,
+    required bool isRequired,
+    required PickedFile file,
+    void Function(double progress)? onProgress,
+  }) => _apply(
+    _repository.addDocument(_lessonId, title: title, isRequired: isRequired, file: file, onProgress: onProgress),
+  );
+
+  /// Moves a resource one place up ([delta] = -1) or down (+1).
+  Future<ApiFailure?> shiftResource(String resourceId, int delta) {
+    final resources = state.value?.resources ?? const <LessonResource>[];
+    final index = resources.indexWhere((resource) => resource.id == resourceId);
+    return _apply(_repository.moveResource(resourceId, index + delta));
+  }
+
+  Future<ApiResult<Uint8List>> download(String resourceId) => _repository.downloadDocument(resourceId);
 
   Future<ApiFailure?> _apply(Future<ApiResult<LessonDetail>> request) async {
     final result = await request;

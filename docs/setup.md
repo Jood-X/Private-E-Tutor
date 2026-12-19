@@ -71,10 +71,49 @@ variables using `__` as the separator.
 | `Cors:AllowedOrigins` | `Cors__AllowedOrigins__0` … | none (Development: `http://localhost:8686`) | Browser origins allowed to call the API. Native apps are unaffected. |
 | `RateLimiting:PermitLimit` / `WindowSeconds` | `RateLimiting__PermitLimit` … | 120 per 60 s per client IP | Abuse protection |
 | `Serilog:*` | `Serilog__MinimumLevel__Default` … | JSON console (prod), readable console + daily file (dev) | Logging |
+| `Email:Mode` | `Email__Mode` | `Pickup` (writes each email as an `.eml` file to `Email:PickupDirectory`, default `App_Data/emails`) | `Smtp` sends through any provider (SendGrid, Mailgun, Amazon SES, Microsoft 365…). **Production refuses to start unless it is `Smtp`.** |
+| `Email:FromAddress` / `FromName` | `Email__FromAddress` … | `no-reply@etutor.local` / `E-Tutor` | Sender of verification and reset codes |
+| `Email:Smtp:Host` / `Port` / `EnableSsl` / `UserName` | `Email__Smtp__Host` … | empty / 587 / true / empty | Provider's SMTP server |
+| `Email:Smtp:Password` | `Email__Smtp__Password` | **secret**: user-secrets or environment only | SMTP password or API key |
+| `FileScanning:Mode` | `FileScanning__Mode` | `TestSignatures` (only recognises the EICAR test file) | `ClamAv` scans every upload with a ClamAV daemon before it is stored. **Production refuses to start unless it is `ClamAv`.** |
+| `FileScanning:Host` / `Port` / `TimeoutSeconds` | `FileScanning__Host` … | `localhost` / 3310 / 30 | clamd address. If it can't be reached, uploads are refused with "try again later" (fail closed). |
+| `App:PublicBaseUrl` | `App__PublicBaseUrl` | `http://localhost:5258` | Public address of the API, used in emailed links (guardian consent). Set it to the HTTPS address in production. |
+| `VideoRecheck:Enabled` / `FirstRunDelay` / `Interval` | `VideoRecheck__Enabled` … | true / 10 min / 24 h | Daily re-check of linked videos with YouTube |
+| `FileCleanup:Enabled` / `FirstRunDelay` / `Interval` | `FileCleanup__Enabled` … | true / 5 min / 24 h | Daily removal of uploaded files nothing uses any more (after one day) |
+| `ForwardedHeaders:Enabled` / `KnownProxies` / `KnownNetworks` | `ForwardedHeaders__Enabled`, `ForwardedHeaders__KnownProxies__0` … | off | Behind a reverse proxy or load balancer: trust `X-Forwarded-For`/`-Proto` from these addresses only, so rate limits see the real client. Startup fails if enabled without any proxy listed. |
 
 Secrets (connection strings with passwords, future JWT keys, YouTube API key) must **never** be committed.
 Use `dotnet user-secrets` locally (`dotnet user-secrets set "ConnectionStrings:Database" "..." --project src/ETutor.Api`)
 or environment variables on servers. `.gitignore` blocks `appsettings.Production.json`, `.env` and key files.
+
+### Emails in development
+
+Sign-up and "Forgot password" send 6-digit codes. In Development they are written to
+`backend/src/ETutor.Api/App_Data/emails/` as `.eml` files: open the newest one (any mail app, or a text editor) to
+read the code. Nothing is sent over the network.
+
+### Scanning uploads with ClamAV (optional locally, required in production)
+
+```powershell
+docker run -d --name clamav -p 3310:3310 clamav/clamav:stable
+dotnet user-secrets set "FileScanning:Mode" "ClamAv" --project src/ETutor.Api
+```
+
+ClamAV needs a few minutes after starting to load its signatures. Test with the harmless EICAR test file: uploading
+it must fail with "This file looks unsafe".
+
+### Teacher verification
+
+New teachers stay hidden from students until an operator verifies them (decision D5). On the server:
+
+```powershell
+cd backend
+dotnet run --project src/ETutor.Api -- teachers list            # pending teachers (also: verified, rejected, all)
+dotnet run --project src/ETutor.Api -- teachers verify teacher@example.com
+dotnet run --project src/ETutor.Api -- teachers reject teacher@example.com
+```
+
+A teacher must confirm their email before they can be verified. Every change is logged (event 2011).
 
 ### Branding
 
@@ -108,6 +147,8 @@ Plain HTTP is allowed **only in Android debug builds** (`android/app/src/debug/A
 | App shows loading placeholders for several seconds on first launch | The first API call wakes up LocalDB (~4 s). Later calls are fast. |
 | Android logcat: `FlutterSecureStorage: EncryptedSharedPreferences initialization failed … Falling back to custom ciphers` | Harmless startup check of the secure-storage library (known-limitations L11). |
 | API fails at startup: `Jwt:SigningKey must be at least 32 bytes` | Run `./scripts/setup.ps1` (creates a local key in user-secrets) or set `Jwt__SigningKey`. |
+| API fails at startup: `Email:Mode must be Smtp in production` or `FileScanning:Mode must be ClamAv in production` | Configure the email provider and the ClamAV scanner (see Configuration). Development and test settings are refused in production on purpose. |
+| Upload fails with "Files can't be checked right now" | `FileScanning:Mode` is `ClamAv` but clamd isn't reachable or is still loading signatures. Check `docker logs clamav`. |
 | App shows "We can't reach the server" | The API isn't running, or (physical device) `API_BASE_URL` doesn't point at your PC's LAN IP. |
 
 ## Quality gate

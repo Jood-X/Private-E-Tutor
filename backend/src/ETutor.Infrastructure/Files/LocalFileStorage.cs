@@ -58,6 +58,19 @@ internal sealed class LocalFileStorage : IFileStorage
         return Task.CompletedTask;
     }
 
+    public async IAsyncEnumerable<StoredObject> ListAsync(
+        [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        foreach (var path in Directory.EnumerateFiles(_root, "*", SearchOption.AllDirectories))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var key = Path.GetRelativePath(_root, path).Replace(Path.DirectorySeparatorChar, '/');
+            yield return new StoredObject(key, File.GetLastWriteTimeUtc(path));
+        }
+
+        await Task.CompletedTask;
+    }
+
     /// <summary>Maps a key to a path and refuses anything that would escape the storage root.</summary>
     private string Resolve(string key)
     {

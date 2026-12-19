@@ -41,6 +41,9 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     /// <summary>Answers video lookups for every test in the collection (see <see cref="FakeVideoProvider"/>).</summary>
     public FakeVideoProvider Videos { get; } = new();
 
+    /// <summary>Every email the API sends during the test run.</summary>
+    public CapturingEmailSender Emails { get; } = new();
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment(TestEnvironment);
@@ -52,6 +55,8 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Jwt:SigningKey", TestSigningKey);
         builder.UseSetting("FileStorage:RootPath", Path.Combine(Path.GetTempPath(), "etutor-integration-tests", "files"));
         builder.UseSetting("Serilog:MinimumLevel:Default", "Warning");
+        builder.UseSetting("FileCleanup:Enabled", "false"); // tests run the cleanup directly
+        builder.UseSetting("VideoRecheck:Enabled", "false"); // and the video re-check
         builder.ConfigureTestServices(services =>
         {
             services.AddControllers().AddApplicationPart(typeof(TestOnlyController).Assembly);
@@ -59,6 +64,9 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             // Never call YouTube from tests.
             services.RemoveAll<IVideoProvider>();
             services.AddSingleton<IVideoProvider>(Videos);
+
+            services.RemoveAll<IEmailSender>();
+            services.AddSingleton<IEmailSender>(Emails);
         });
     }
 }

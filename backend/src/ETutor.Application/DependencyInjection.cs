@@ -21,13 +21,21 @@ public static class DependencyInjection
         services.AddScoped<TokenIssuer>();
         services.AddScoped<RegistrationService>();
         services.AddScoped<SessionService>();
+        services.AddScoped<AccountCodeService>();
+        services.AddScoped<TeacherVerificationService>();
+        services.AddScoped<AccountDataService>();
+        services.AddScoped<GuardianConsentService>();
+        services.AddScoped<Files.FileSafetyCheck>();
+        services.AddScoped<Files.FileCleanupService>();
         services.AddScoped<ProfileService>();
 
         services.AddScoped<TeacherCourseService>();
         services.AddScoped<CourseContentService>();
         services.AddScoped<LessonQueries>();
         services.AddScoped<Videos.VideoResourceService>();
+        services.AddScoped<Videos.VideoRecheckService>();
         services.AddScoped<Progress.ActivityRecorder>();
+        services.AddScoped<Progress.LessonCompletion>();
         services.AddScoped<Progress.ProgressService>();
         services.AddScoped<Assessments.QuestionBankService>();
         services.AddScoped<Assessments.TeacherAssessmentService>();

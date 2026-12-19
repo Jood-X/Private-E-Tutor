@@ -53,6 +53,19 @@ class TeacherInfo extends Equatable {
   List<Object?> get props => [headline, bio, verification, isAcceptingStudents];
 }
 
+/// Whether a parent or guardian has agreed that a student under 18 uses the app (decision D38).
+enum GuardianConsent {
+  notRequired,
+  pending,
+  given;
+
+  static GuardianConsent fromName(String? name) => switch (name) {
+    'Pending' => pending,
+    'Given' => given,
+    _ => notRequired,
+  };
+}
+
 /// The signed-in user's own profile, as returned by the API (`MeDto`).
 class AppUser extends Equatable {
   const AppUser({
@@ -65,6 +78,9 @@ class AppUser extends Equatable {
     required this.countryCode,
     this.student,
     this.teacher,
+    this.emailVerified = true,
+    this.guardianConsent = GuardianConsent.notRequired,
+    this.guardianEmail,
   });
 
   final String id;
@@ -77,6 +93,28 @@ class AppUser extends Equatable {
   final StudentStudy? student;
   final TeacherInfo? teacher;
 
+  /// False until the user enters the code emailed at sign-up (decision D21).
+  final bool emailVerified;
+
+  /// Under-18 students can't join courses or book lessons while this is [GuardianConsent.pending].
+  final GuardianConsent guardianConsent;
+  final String? guardianEmail;
+
+  AppUser copyWith({String? preferredLanguage}) => AppUser(
+    id: id,
+    email: email,
+    role: role,
+    displayName: displayName,
+    preferredLanguage: preferredLanguage ?? this.preferredLanguage,
+    timeZoneId: timeZoneId,
+    countryCode: countryCode,
+    student: student,
+    teacher: teacher,
+    emailVerified: emailVerified,
+    guardianConsent: guardianConsent,
+    guardianEmail: guardianEmail,
+  );
+
   @override
   List<Object?> get props => [
     id,
@@ -88,5 +126,8 @@ class AppUser extends Equatable {
     countryCode,
     student,
     teacher,
+    emailVerified,
+    guardianConsent,
+    guardianEmail,
   ];
 }

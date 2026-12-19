@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:equatable/equatable.dart';
 
 import '../../../core/api/api_result.dart';
@@ -236,6 +238,9 @@ abstract interface class LearningRepository {
   Future<ApiResult<LessonDetail>> getLesson(String lessonId);
 
   Future<ApiResult<VideoPlayback>> getPlayback(String resourceId);
+
+  /// The bytes of a document resource in a course the student is approved in.
+  Future<ApiResult<Uint8List>> downloadDocument(String resourceId);
 
   /// Starts the lesson (never completes it) and returns its progress.
   Future<ApiResult<LessonProgress>> openLesson(String lessonId);

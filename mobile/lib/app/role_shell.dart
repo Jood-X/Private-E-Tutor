@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+
+import '../features/scheduling/controllers/scheduling_cubits.dart';
+import '../l10n/generated/app_localizations.dart';
 
 /// One bottom-navigation tab.
 class ShellTab {
@@ -10,24 +14,91 @@ class ShellTab {
   final IconData selectedIcon;
 }
 
-/// The signed-in frame for a role: one tab per branch, each keeping its own navigation stack.
-class RoleShell extends StatelessWidget {
-  const RoleShell({required this.shell, required this.tabs, super.key});
+/// The signed-in frame for a role: one tab per branch, each keeping its own navigation stack. The Schedule tab
+/// ([badgeTab]) carries a count of things waiting for the user.
+class RoleShell extends StatefulWidget {
+  const RoleShell({
+    required this.shell,
+    required this.tabs,
+    this.createBadge,
+    this.badgeTab,
+    this.onResumed,
+    super.key,
+  });
 
   final StatefulNavigationShell shell;
   final List<ShellTab> tabs;
+  final ScheduleBadgeCubit Function()? createBadge;
+  final int? badgeTab;
+
+  /// Called when the app returns to the foreground (e.g. to re-read the profile).
+  final VoidCallback? onResumed;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: shell,
-    bottomNavigationBar: NavigationBar(
-      selectedIndex: shell.currentIndex,
-      // Tapping the current tab again returns to its first screen.
-      onDestinationSelected: (index) => shell.goBranch(index, initialLocation: index == shell.currentIndex),
+  State<RoleShell> createState() => _RoleShellState();
+}
+
+class _RoleShellState extends State<RoleShell> with WidgetsBindingObserver {
+  ScheduleBadgeCubit? _badge;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _badge = widget.createBadge?.call();
+    widget.shell.currentIndex == widget.badgeTab ? _badge?.opened() : _badge?.refresh();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _badge?.refresh();
+      widget.onResumed?.call();
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _badge?.close();
+    super.dispose();
+  }
+
+  void _select(int index) {
+    final shell = widget.shell;
+    // Tapping the current tab again returns to its first screen.
+    shell.goBranch(index, initialLocation: index == shell.currentIndex);
+    index == widget.badgeTab ? _badge?.opened() : _badge?.refresh();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final badge = _badge;
+    Widget bar(int count) => NavigationBar(
+      selectedIndex: widget.shell.currentIndex,
+      onDestinationSelected: _select,
       destinations: [
-        for (final tab in tabs)
-          NavigationDestination(icon: Icon(tab.icon), selectedIcon: Icon(tab.selectedIcon), label: tab.label),
+        for (final (index, tab) in widget.tabs.indexed)
+          NavigationDestination(
+            icon: _withBadge(Icon(tab.icon), index == widget.badgeTab ? count : 0, l10n),
+            selectedIcon: _withBadge(Icon(tab.selectedIcon), index == widget.badgeTab ? count : 0, l10n),
+            label: tab.label,
+          ),
       ],
-    ),
-  );
+    );
+    return Scaffold(
+      body: widget.shell,
+      bottomNavigationBar:
+          badge == null ? bar(0) : BlocBuilder<ScheduleBadgeCubit, int>(bloc: badge, builder: (_, count) => bar(count)),
+    );
+  }
+
+  static Widget _withBadge(Widget icon, int count, AppLocalizations l10n) =>
+      count == 0
+          ? icon
+          : Semantics(
+            label: l10n.scheduleBadge(count),
+            child: Badge(label: Text(count > 9 ? '9+' : '$count'), child: icon),
+          );
 }

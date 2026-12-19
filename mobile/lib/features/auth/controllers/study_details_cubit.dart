@@ -128,6 +128,22 @@ class StudyDetailsCubit extends Cubit<StudyDetailsState> {
     }
   }
 
+  /// Loads the options and selects the student's current grade, stream and subjects (profile editing).
+  Future<void> preselect({required int gradeLevelId, required int? streamId, required List<int> subjectIds}) async {
+    await load();
+    if (isClosed || state.optionsStatus != LoadStatus.loaded) return;
+    if (!state.grades.any((grade) => grade.id == gradeLevelId)) return;
+    await selectGrade(gradeLevelId);
+    if (isClosed) return;
+    final available = {for (final subject in state.subjects) subject.id};
+    emit(
+      state.copyWith(
+        streamId: () => state.streams.any((stream) => stream.id == streamId) ? streamId : null,
+        subjectIds: {...subjectIds.where(available.contains)},
+      ),
+    );
+  }
+
   void selectStream(int streamId) => emit(state.copyWith(streamId: () => streamId));
 
   void toggleSubject(int subjectId) {

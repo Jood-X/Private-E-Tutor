@@ -206,18 +206,25 @@ class _TimeOffSection extends StatelessWidget {
       helpText: l10n.timeOffAdd,
     );
     if (range == null || !context.mounted) return;
-    final reason = await askForText(
-      context,
-      title: l10n.timeOffAdd,
-      label: l10n.timeOffReason,
-      confirmLabel: l10n.actionSave,
-      allowEmpty: true,
+    final details = await showDialog<({String reason, bool cancelLessons})>(
+      context: context,
+      builder: (_) => const _TimeOffDialog(),
     );
-    if (reason == null) return;
+    if (details == null || !context.mounted) return;
     // Whole days in the device's time zone, end exclusive.
     final end = DateTime(range.end.year, range.end.month, range.end.day + 1);
-    final failure = await cubit.addTimeOff(range.start, end, reason: reason);
-    if (failure != null && context.mounted) showFailure(context, failure);
+    final (failure, cancelled) = await cubit.addTimeOff(
+      range.start,
+      end,
+      reason: details.reason,
+      cancelCoveredLessons: details.cancelLessons,
+    );
+    if (!context.mounted) return;
+    if (failure != null) {
+      showFailure(context, failure);
+    } else if (cancelled > 0) {
+      showMessage(context, l10n.timeOffCancelledLessons(cancelled));
+    }
   }
 
   @override
@@ -272,6 +279,57 @@ class _TimeOffSection extends StatelessWidget {
           icon: const Icon(Icons.beach_access_outlined),
           label: Text(l10n.timeOffAdd),
           onPressed: () => _add(context),
+        ),
+      ],
+    );
+  }
+}
+
+/// Reason (optional) and whether to cancel the lessons that fall inside the time off (on by default: the teacher
+/// won't be there, and students are better told now than at the door).
+class _TimeOffDialog extends StatefulWidget {
+  const _TimeOffDialog();
+
+  @override
+  State<_TimeOffDialog> createState() => _TimeOffDialogState();
+}
+
+class _TimeOffDialogState extends State<_TimeOffDialog> {
+  final _reason = TextEditingController();
+  bool _cancelLessons = true;
+
+  @override
+  void dispose() {
+    _reason.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l10n.timeOffAdd),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(controller: _reason, maxLength: 200, decoration: InputDecoration(labelText: l10n.timeOffReason)),
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              value: _cancelLessons,
+              onChanged: (value) => setState(() => _cancelLessons = value ?? false),
+              title: Text(l10n.timeOffCancelLessons),
+              subtitle: Text(l10n.timeOffCancelLessonsHint),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.actionCancel)),
+        FilledButton(
+          style: dialogActionStyle,
+          onPressed: () => Navigator.pop(context, (reason: _reason.text.trim(), cancelLessons: _cancelLessons)),
+          child: Text(l10n.actionSave),
         ),
       ],
     );

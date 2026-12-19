@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../app/routes.dart';
 import '../../../design_system/components/app_state_views.dart';
 import '../../../design_system/components/app_status_chip.dart';
 import '../../../design_system/tokens/app_colors.dart';
@@ -223,9 +225,27 @@ class _MyRequestCard extends StatelessWidget {
                 ),
               ),
             ],
+            if (_canRequestAgain(request))
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton.icon(
+                  icon: const Icon(Icons.replay_rounded),
+                  onPressed: () => context.push(AppRoutes.bookLessons(request.courseId), extra: request),
+                  label: Text(l10n.bookingRequestAgain),
+                ),
+              ),
           ],
         ),
       ),
     );
   }
+
+  /// A declined or withdrawn request, or an approved series that has ended, can start a new one with the same times.
+  static bool _canRequestAgain(BookingRequest request) =>
+      request.courseId.isNotEmpty &&
+      switch (request.status) {
+        BookingStatus.rejected || BookingStatus.withdrawn => true,
+        BookingStatus.approved => request.endDate.isBefore(DateUtils.dateOnly(DateTime.now())),
+        BookingStatus.pending => false,
+      };
 }

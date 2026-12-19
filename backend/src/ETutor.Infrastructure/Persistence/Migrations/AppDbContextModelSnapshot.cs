@@ -1008,19 +1008,51 @@ namespace ETutor.Infrastructure.Persistence.Migrations
                     b.HasData(
                         new
                         {
+                            Id = 3,
+                            Code = "health",
+                            CurriculumId = 1,
+                            Name = "{\"en\":\"Health\",\"ar\":\"الحقل الصحي\"}",
+                            SortOrder = 1
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Code = "stem",
+                            CurriculumId = 1,
+                            Name = "{\"en\":\"Science, Technology and Engineering\",\"ar\":\"حقل العلوم والتكنولوجيا والهندسة\"}",
+                            SortOrder = 2
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Code = "humanities",
+                            CurriculumId = 1,
+                            Name = "{\"en\":\"Languages, Humanities and Social Sciences\",\"ar\":\"حقل اللغات والعلوم الإنسانية والاجتماعية\"}",
+                            SortOrder = 3
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Code = "business",
+                            CurriculumId = 1,
+                            Name = "{\"en\":\"Business\",\"ar\":\"حقل الأعمال\"}",
+                            SortOrder = 4
+                        },
+                        new
+                        {
                             Id = 1,
                             Code = "scientific",
                             CurriculumId = 1,
-                            Name = "{\"en\":\"Scientific\",\"ar\":\"العلمي\"}",
-                            SortOrder = 1
+                            Name = "{\"en\":\"Scientific (previous system)\",\"ar\":\"العلمي (النظام السابق)\"}",
+                            SortOrder = 5
                         },
                         new
                         {
                             Id = 2,
                             Code = "literary",
                             CurriculumId = 1,
-                            Name = "{\"en\":\"Literary\",\"ar\":\"الأدبي\"}",
-                            SortOrder = 2
+                            Name = "{\"en\":\"Literary (previous system)\",\"ar\":\"الأدبي (النظام السابق)\"}",
+                            SortOrder = 6
                         });
                 });
 
@@ -4002,6 +4034,83 @@ namespace ETutor.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ETutor.Domain.Users.AccountCode", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("CodeHash")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("binary(32)")
+                        .IsFixedLength();
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<int>("FailedAttempts")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Purpose")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UsedAtUtc")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "Purpose");
+
+                    b.ToTable("AccountCodes", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_AccountCodes_Purpose", "[Purpose] IN (1, 2)");
+                        });
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Users.GuardianConsent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("ConsentedAtUtc")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<string>("GuardianEmail")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<DateTime>("RequestedAtUtc")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<Guid>("StudentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("binary(32)")
+                        .IsFixedLength();
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StudentId");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.ToTable("GuardianConsents", (string)null);
+                });
+
             modelBuilder.Entity("ETutor.Domain.Users.RefreshToken", b =>
                 {
                     b.Property<Guid>("Id")
@@ -4053,6 +4162,9 @@ namespace ETutor.Infrastructure.Persistence.Migrations
 
                     b.Property<int>("GradeLevelId")
                         .HasColumnType("int");
+
+                    b.Property<bool>("IsMinor")
+                        .HasColumnType("bit");
 
                     b.Property<int?>("StreamId")
                         .HasColumnType("int");
@@ -4924,6 +5036,26 @@ namespace ETutor.Infrastructure.Persistence.Migrations
                         .HasForeignKey("TeacherId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Users.AccountCode", b =>
+                {
+                    b.HasOne("ETutor.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasAnnotation("ETutor:IntentionalCascade", true);
+                });
+
+            modelBuilder.Entity("ETutor.Domain.Users.GuardianConsent", b =>
+                {
+                    b.HasOne("ETutor.Domain.Users.StudentProfile", null)
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasAnnotation("ETutor:IntentionalCascade", true);
                 });
 
             modelBuilder.Entity("ETutor.Domain.Users.RefreshToken", b =>

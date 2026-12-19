@@ -97,6 +97,43 @@ internal sealed class RefreshTokenConfiguration : IEntityTypeConfiguration<Refre
     }
 }
 
+internal sealed class GuardianConsentConfiguration : IEntityTypeConfiguration<GuardianConsent>
+{
+    public void Configure(EntityTypeBuilder<GuardianConsent> builder)
+    {
+        builder.ToTable("GuardianConsents");
+        builder.HasKey(consent => consent.Id);
+        builder.Property(consent => consent.Id).ValueGeneratedNever();
+        builder.Property(consent => consent.GuardianEmail).HasMaxLength(GuardianConsent.GuardianEmailMax);
+        builder.Property(consent => consent.TokenHash).HasMaxLength(GuardianConsent.HashLength).IsFixedLength();
+        builder.HasIndex(consent => consent.TokenHash).IsUnique();
+        builder.HasIndex(consent => consent.StudentId);
+        builder.Property(consent => consent.RequestedAtUtc).HasColumnType("datetime2(0)");
+        builder.Property(consent => consent.ExpiresAtUtc).HasColumnType("datetime2(0)");
+        builder.Property(consent => consent.ConsentedAtUtc).HasColumnType("datetime2(0)");
+        builder.HasOne<StudentProfile>().WithMany().HasForeignKey(consent => consent.StudentId)
+            .OnDelete(DeleteBehavior.Cascade).HasAnnotation(AppDbContext.CascadeAnnotation, true);
+    }
+}
+
+internal sealed class AccountCodeConfiguration : IEntityTypeConfiguration<AccountCode>
+{
+    public void Configure(EntityTypeBuilder<AccountCode> builder)
+    {
+        builder.ToTable("AccountCodes", table =>
+            table.HasCheckConstraint("CK_AccountCodes_Purpose", "[Purpose] IN (1, 2)"));
+        builder.HasKey(code => code.Id);
+        builder.Property(code => code.Id).ValueGeneratedNever();
+        builder.Property(code => code.CodeHash).HasMaxLength(AccountCode.HashLength).IsFixedLength();
+        builder.HasIndex(code => new { code.UserId, code.Purpose });
+        builder.Property(code => code.CreatedAtUtc).HasColumnType("datetime2(0)");
+        builder.Property(code => code.ExpiresAtUtc).HasColumnType("datetime2(0)");
+        builder.Property(code => code.UsedAtUtc).HasColumnType("datetime2(0)");
+        builder.HasOne<ApplicationUser>().WithMany().HasForeignKey(code => code.UserId)
+            .OnDelete(DeleteBehavior.Cascade).HasAnnotation(AppDbContext.CascadeAnnotation, true);
+    }
+}
+
 /// <summary>Seeds the roles with fixed IDs and stamps so migrations stay stable.</summary>
 internal sealed class RoleConfiguration : IEntityTypeConfiguration<IdentityRole<Guid>>
 {

@@ -14,7 +14,7 @@ namespace ETutor.Api.Controllers;
 [AllowAnonymous]
 [EnableRateLimiting(ServiceCollectionExtensions.AuthRateLimitPolicy)]
 [Route(ApiRoutes.V1 + "/auth")]
-public sealed class AuthController(RegistrationService registration, SessionService sessions) : ApiControllerBase
+public sealed class AuthController(RegistrationService registration, SessionService sessions, AccountCodeService codes) : ApiControllerBase
 {
     [HttpPost("register/student")]
     [ProducesResponseType<ApiResponse<AuthResponse>>(StatusCodes.Status201Created)]
@@ -43,6 +43,26 @@ public sealed class AuthController(RegistrationService registration, SessionServ
     [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<ApiResponse<AuthResponse>>> Refresh(RefreshRequest request, CancellationToken cancellationToken) =>
         FromResult(await sessions.RefreshAsync(request, cancellationToken));
+
+    /// <summary>Emails a reset code if the account exists. Always 202, so the response doesn't reveal accounts.</summary>
+    [HttpPost("password/forgot")]
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
+    [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ForgotPassword(ForgotPasswordRequest request, CancellationToken cancellationToken)
+    {
+        var result = await codes.ForgotPasswordAsync(request, cancellationToken);
+        return result.IsSuccess ? Accepted() : FromResult(result).Result!;
+    }
+
+    /// <summary>Sets a new password with an emailed code and signs out every session. 400 <c>auth.invalid_code</c>.</summary>
+    [HttpPost("password/reset")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ResetPassword(ResetPasswordRequest request, CancellationToken cancellationToken)
+    {
+        var result = await codes.ResetPasswordAsync(request, cancellationToken);
+        return result.IsSuccess ? NoContent() : FromResult(result).Result!;
+    }
 
     /// <summary>Signs out the session that owns the refresh token. Always 204, even for unknown tokens.</summary>
     [HttpPost("logout")]

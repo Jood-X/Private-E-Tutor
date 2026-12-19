@@ -1,4 +1,5 @@
 using ETutor.Application.Abstractions;
+using ETutor.Infrastructure.Email;
 using ETutor.Infrastructure.Files;
 using ETutor.Infrastructure.Identity;
 using ETutor.Infrastructure.Persistence;
@@ -37,9 +38,44 @@ public static class DependencyInjection
         services.AddScoped<IDatabaseErrors, SqlServerDatabaseErrors>();
         services.Configure<FileStorageOptions>(configuration.GetSection(FileStorageOptions.SectionName));
         services.AddSingleton<IFileStorage, LocalFileStorage>();
+        services.AddOptions<FileScanningOptions>()
+            .Bind(configuration.GetSection(FileScanningOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+        var scanMode = configuration.GetSection(FileScanningOptions.SectionName)[nameof(FileScanningOptions.Mode)]
+                       ?? FileScanningOptions.TestSignaturesMode;
+        if (scanMode == FileScanningOptions.ClamAvMode)
+        {
+            services.AddSingleton<IFileScanner, ClamAvFileScanner>();
+        }
+        else
+        {
+            services.AddSingleton<IFileScanner, TestSignatureFileScanner>();
+        }
+
+        services.Configure<FileCleanupOptions>(configuration.GetSection(FileCleanupOptions.SectionName));
+        services.AddHostedService<FileCleanupWorker>();
+        services.Configure<VideoRecheckOptions>(configuration.GetSection(VideoRecheckOptions.SectionName));
+        services.AddHostedService<VideoRecheckWorker>();
 
         services.Configure<YouTubeOptions>(configuration.GetSection(YouTubeOptions.SectionName));
         services.AddHttpClient<IVideoProvider, YouTubeVideoProvider>();
+
+        services.AddOptions<EmailOptions>()
+            .Bind(configuration.GetSection(EmailOptions.SectionName))
+            .ValidateDataAnnotations()
+            .Validate(email => email.Mode != EmailOptions.SmtpMode || !string.IsNullOrWhiteSpace(email.Smtp.Host),
+                "Email:Smtp:Host is required when Email:Mode is Smtp.")
+            .ValidateOnStart();
+        var emailMode = configuration.GetSection(EmailOptions.SectionName)[nameof(EmailOptions.Mode)] ?? EmailOptions.PickupMode;
+        if (emailMode == EmailOptions.SmtpMode)
+        {
+            services.AddSingleton<IEmailSender, SmtpEmailSender>();
+        }
+        else
+        {
+            services.AddSingleton<IEmailSender, PickupFolderEmailSender>();
+        }
 
         services.AddIdentityInfrastructure(configuration);
         services.AddScoped<DevDataSeeder>();

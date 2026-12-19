@@ -5,7 +5,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/api/api_result.dart';
+import '../features/account/controllers/account_cubits.dart';
+import '../features/account/models/account_repository.dart';
+import '../features/account/views/account_data_screen.dart';
+import '../features/account/views/edit_profile_screens.dart';
+import '../features/account/views/forgot_password_screen.dart';
+import '../features/account/views/verify_email_screen.dart';
 import '../features/assignments/controllers/assignment_cubits.dart';
+import '../features/assignments/data/file_gateway.dart';
 import '../features/assignments/views/assignment_editor_screen.dart';
 import '../features/assignments/views/assignment_screen.dart';
 import '../features/auth/controllers/session_cubit.dart';
@@ -37,9 +45,14 @@ import '../features/performance/views/performance_screens.dart';
 import '../features/profile/views/profile_screen.dart';
 import '../features/quizzes/controllers/attempt_cubit.dart';
 import '../features/quizzes/controllers/teacher_quiz_cubits.dart';
+import '../features/quizzes/models/quiz_models.dart';
 import '../features/quizzes/views/attempt_screen.dart';
 import '../features/quizzes/views/quiz_editor_screen.dart';
+import '../features/quizzes/views/topics_screen.dart';
 import '../features/scheduling/controllers/scheduling_cubits.dart';
+import '../features/scheduling/data/seen_decisions_store.dart';
+import '../features/scheduling/models/scheduling_models.dart'
+    show BookingRequest, StudentSchedulingRepository, TeacherSchedulingRepository;
 import '../features/scheduling/views/availability_screen.dart';
 import '../features/scheduling/views/book_lessons_screen.dart';
 import '../features/scheduling/views/student_schedule_screen.dart';
@@ -48,6 +61,7 @@ import '../features/settings/views/settings_screen.dart';
 import '../features/teaching/controllers/create_course_cubit.dart';
 import '../features/teaching/controllers/enrollment_requests_cubit.dart';
 import '../features/teaching/controllers/teacher_courses_cubit.dart';
+import '../features/teaching/models/teaching_models.dart';
 import '../features/teaching/views/course_editor_screen.dart';
 import '../features/teaching/views/create_course_screen.dart';
 import '../features/teaching/views/enrollment_requests_screen.dart';
@@ -67,6 +81,14 @@ abstract final class AppRoutes {
   static const studentAccount = '/signup/student/account';
   static const teacherSignup = '/signup/teacher';
   static const settings = '/settings';
+  static const forgotPassword = '/forgot-password';
+
+  // Either role
+  static const verifyEmail = '/account/verify-email';
+  static const editProfile = '/account/profile';
+  static const editTeaching = '/account/teaching';
+  static const editStudy = '/account/study';
+  static const accountData = '/account/data';
 
   // Student
   static const learning = '/s/learning';
@@ -95,6 +117,7 @@ abstract final class AppRoutes {
   static String quizEditor(String quizId) => '/t/quizzes/$quizId';
   static String assignmentEditor(String assignmentId) => '/t/assignments/$assignmentId';
   static String classPerformance(String courseId) => '/t/courses/$courseId/performance';
+  static String courseTopics(String courseId) => '/t/courses/$courseId/topics';
   static String studentPerformance(String courseId, String studentId) =>
       '/t/courses/$courseId/performance/students/$studentId';
 
@@ -102,7 +125,7 @@ abstract final class AppRoutes {
   static String homeFor(UserRole? role) => role == UserRole.teacher ? teacherCourses : learning;
 
   static bool isSignedOutOnly(String location) =>
-      location == welcome || location == signIn || location.startsWith('/signup');
+      location == welcome || location == signIn || location == forgotPassword || location.startsWith('/signup');
 }
 
 /// Decides where a user may be, based only on the session state and role (pure, unit-tested).
@@ -127,7 +150,9 @@ GoRouter buildRouter(GetIt locator) {
   final session = locator<SessionCubit>();
   return GoRouter(
     initialLocation: AppRoutes.splash,
-    refreshListenable: _StreamListenable(session.stream),
+    // Redirects depend only on status and role. Profile edits must not re-run them: that would restore a
+    // screen the user just closed.
+    refreshListenable: _StreamListenable(session.stream.map((state) => (state.status, state.user?.role)).distinct()),
     redirect: (_, state) => redirectFor(session.state.status, state.matchedLocation, role: session.state.user?.role),
     routes: [
       GoRoute(path: AppRoutes.splash, builder: (_, _) => const SplashScreen()),
@@ -156,6 +181,44 @@ GoRouter buildRouter(GetIt locator) {
         ],
       ),
       GoRoute(path: AppRoutes.settings, builder: (_, _) => const SettingsScreen()),
+      GoRoute(
+        path: AppRoutes.forgotPassword,
+        builder:
+            (_, state) => ForgotPasswordScreen(
+              createController: () => locator<ForgotPasswordCubit>(param1: state.uri.queryParameters['email'] ?? ''),
+            ),
+      ),
+      GoRoute(
+        path: AppRoutes.verifyEmail,
+        builder: (_, _) => VerifyEmailScreen(createController: locator.call<VerifyEmailCubit>),
+      ),
+      GoRoute(
+        path: AppRoutes.editProfile,
+        builder:
+            (_, _) => EditProfileScreen(
+              createSave: locator.call<ProfileSaveCubit>,
+              createCountries: locator.call<CountryOptionsCubit>,
+            ),
+      ),
+      GoRoute(
+        path: AppRoutes.editTeaching,
+        builder: (_, _) => EditTeachingScreen(createSave: locator.call<ProfileSaveCubit>),
+      ),
+      GoRoute(
+        path: AppRoutes.accountData,
+        builder:
+            (_, _) =>
+                AccountDataScreen(createController: locator.call<AccountDataCubit>, files: locator<FileGateway>()),
+      ),
+      GoRoute(
+        path: AppRoutes.editStudy,
+        builder:
+            (_, _) => EditStudyScreen(
+              createSave: locator.call<ProfileSaveCubit>,
+              createCurriculum: (user) => locator<StudyCurriculumCubit>(param1: user),
+              createChoices: (curriculum) => locator<StudyDetailsCubit>(param1: curriculum),
+            ),
+      ),
       ..._studentRoutes(locator, session),
       ..._teacherRoutes(locator, session),
     ],
@@ -168,6 +231,14 @@ List<RouteBase> _studentRoutes(GetIt locator, SessionCubit session) => [
       final l10n = AppLocalizations.of(context);
       return RoleShell(
         shell: shell,
+        badgeTab: 2,
+        onResumed: () => _reloadProfile(locator, session),
+        createBadge:
+            () => ScheduleBadgeCubit.student(
+              repository: locator<StudentSchedulingRepository>(),
+              seen: locator<SeenDecisionsStore>(),
+              userId: session.state.user?.id ?? '',
+            ),
         tabs: [
           ShellTab(label: l10n.navLearning, icon: Icons.school_outlined, selectedIcon: Icons.school_rounded),
           ShellTab(label: l10n.navDiscover, icon: Icons.search_rounded, selectedIcon: Icons.manage_search_rounded),
@@ -238,7 +309,10 @@ List<RouteBase> _studentRoutes(GetIt locator, SessionCubit session) => [
     path: '/s/courses/:id/book',
     builder:
         (_, state) => BookLessonsScreen(
-          createController: () => locator<BookLessonsCubit>(param1: state.pathParameters['id']),
+          // "Request again" passes the earlier request to fill the form.
+          createController:
+              () =>
+                  locator<BookLessonsCubit>(param1: state.pathParameters['id'], param2: state.extra as BookingRequest?),
           onBooked: (context) => context.go(AppRoutes.studentSchedule),
         ),
   ),
@@ -269,6 +343,7 @@ List<RouteBase> _studentRoutes(GetIt locator, SessionCubit session) => [
         (_, state) => StudentLessonScreen(
           createController: () => locator<StudentLessonCubit>(param1: state.pathParameters['id']),
           createProgressController: () => locator<LessonProgressCubit>(param1: state.pathParameters['id']),
+          files: locator<FileGateway>(),
         ),
   ),
 ];
@@ -279,6 +354,9 @@ List<RouteBase> _teacherRoutes(GetIt locator, SessionCubit session) => [
       final l10n = AppLocalizations.of(context);
       return RoleShell(
         shell: shell,
+        badgeTab: 2,
+        onResumed: () => _reloadProfile(locator, session),
+        createBadge: () => ScheduleBadgeCubit.teacher(locator<TeacherSchedulingRepository>()),
         tabs: [
           ShellTab(label: l10n.navCourses, icon: Icons.menu_book_outlined, selectedIcon: Icons.menu_book_rounded),
           ShellTab(label: l10n.navRequests, icon: Icons.inbox_outlined, selectedIcon: Icons.inbox_rounded),
@@ -381,15 +459,34 @@ List<RouteBase> _teacherRoutes(GetIt locator, SessionCubit session) => [
           createController: () => locator<QuizEditorCubit>(param1: state.pathParameters['id']),
           createBankController: (courseId) => locator<BankPickerCubit>(param1: courseId),
           createResultsController: () => locator<QuizResultsCubit>(param1: state.pathParameters['id']),
+          loadLessons:
+              (courseId) async => switch (await locator<TeachingRepository>().getCourse(courseId)) {
+                ApiSuccess(:final value) => lessonOptions(value),
+                ApiError() => const <LessonOption>[],
+              },
         ),
+  ),
+  GoRoute(
+    path: '/t/courses/:id/topics',
+    builder:
+        (_, state) => TopicsScreen(createController: () => locator<TopicsCubit>(param1: state.pathParameters['id'])),
   ),
   GoRoute(
     path: '/t/lessons/:id',
     builder:
-        (_, state) =>
-            LessonEditorScreen(createController: () => locator<LessonEditorCubit>(param1: state.pathParameters['id'])),
+        (_, state) => LessonEditorScreen(
+          createController: () => locator<LessonEditorCubit>(param1: state.pathParameters['id']),
+          files: locator<FileGateway>(),
+        ),
   ),
 ];
+
+/// Picks up profile changes made elsewhere while the app was away (guardian consent, teacher verification).
+Future<void> _reloadProfile(GetIt locator, SessionCubit session) async {
+  if (session.state.status != SessionStatus.signedIn) return;
+  final result = await locator<AccountRepository>().me();
+  if (result case ApiSuccess(:final value)) session.updateUser(value);
+}
 
 /// Lets the router re-run its redirect whenever the session changes.
 class _StreamListenable extends ChangeNotifier {

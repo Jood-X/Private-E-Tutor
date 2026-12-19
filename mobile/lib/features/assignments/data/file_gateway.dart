@@ -9,23 +9,22 @@ import '../models/assignment_models.dart';
 
 /// Picking a file on the device and opening a downloaded one. An interface so widget tests can fake it.
 abstract interface class FileGateway {
-  /// A PDF, PNG or JPEG chosen by the user, or null when they cancel.
-  Future<PickedFile?> pick();
+  /// A file with one of [extensions] (default: PDF, PNG or JPEG) chosen by the user, or null when they cancel.
+  Future<PickedFile?> pick({List<String> extensions = AssignmentLimits.allowedExtensions});
 
   /// Saves the bytes to the app's temporary folder and opens them with the device's viewer. False if none could.
   Future<bool> open(String fileName, Uint8List bytes);
+
+  /// Lets the user choose where to save the file (system "save as" dialog). False when they cancel.
+  Future<bool> save(String fileName, Uint8List bytes);
 }
 
 class DeviceFileGateway implements FileGateway {
   const DeviceFileGateway();
 
   @override
-  Future<PickedFile?> pick() async {
-    final result = await FilePicker.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: AssignmentLimits.allowedExtensions,
-      withData: true,
-    );
+  Future<PickedFile?> pick({List<String> extensions = AssignmentLimits.allowedExtensions}) async {
+    final result = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: extensions, withData: true);
     final file = result?.files.singleOrNull;
     final bytes = file?.bytes;
     if (file == null || bytes == null) return null;
@@ -42,4 +41,8 @@ class DeviceFileGateway implements FileGateway {
     final result = await OpenFilex.open(file.path);
     return result.type == ResultType.done;
   }
+
+  @override
+  Future<bool> save(String fileName, Uint8List bytes) async =>
+      await FilePicker.saveFile(fileName: fileName, bytes: bytes) != null;
 }

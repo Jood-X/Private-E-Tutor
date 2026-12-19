@@ -23,6 +23,7 @@ public sealed class AttemptService(
     IClock clock,
     IDatabaseErrors databaseErrors,
     ActivityRecorder activity,
+    Progress.LessonCompletion completion,
     IValidator<AnswerRequest> answerValidator)
 {
     public async Task<Result<IReadOnlyList<StudentAssessmentDto>>> ListForCourseAsync(Guid courseId, CancellationToken cancellationToken)
@@ -187,6 +188,7 @@ public sealed class AttemptService(
                 await ScoreAsync(tracked, status, ct);
                 await activity.RecordAsync(tracked.EnrollmentId, ct, attemptsSubmitted: 1);
                 await db.SaveChangesAsync(ct);
+                await CompleteLessonIfDoneAsync(tracked, ct);
                 return true;
             }, cancellationToken);
         }
@@ -276,7 +278,19 @@ public sealed class AttemptService(
 
         await ScoreAsync(attempt, AttemptStatus.AutoSubmitted, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
+        await CompleteLessonIfDoneAsync(attempt, cancellationToken);
         return true;
+    }
+
+    /// <summary>A quiz attached to a lesson counts toward that lesson's completion (D36).</summary>
+    private async Task CompleteLessonIfDoneAsync(Attempt attempt, CancellationToken cancellationToken)
+    {
+        var lessonId = await db.Assessments.Where(item => item.Id == attempt.AssessmentId)
+            .Select(item => item.LessonId).FirstOrDefaultAsync(cancellationToken);
+        if (lessonId is { } lesson && await completion.RecheckAsync(attempt.EnrollmentId, lesson, cancellationToken))
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
     }
 
     /// <summary>Server-side scoring: each question all-or-nothing; unanswered questions score zero.</summary>

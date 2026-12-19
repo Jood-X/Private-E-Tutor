@@ -31,7 +31,7 @@ internal sealed class IdentityService(UserManager<ApplicationUser> users) : IIde
             throw new InvalidOperationException($"Could not assign role '{role}': {string.Join(", ", roleAdded.Errors.Select(e => e.Code))}");
         }
 
-        return new IdentityAccount(user.Id, user.Email!, [role]);
+        return new IdentityAccount(user.Id, user.Email!, [role], user.EmailConfirmed);
     }
 
     public async Task<Result<IdentityAccount>> CheckCredentialsAsync(string email, string password, CancellationToken cancellationToken)
@@ -69,8 +69,76 @@ internal sealed class IdentityService(UserManager<ApplicationUser> users) : IIde
         return await ToAccountAsync(user);
     }
 
+    public async Task<IdentityAccount?> FindByEmailAsync(string email, CancellationToken cancellationToken)
+    {
+        var user = await users.FindByEmailAsync(email.Trim());
+        return user is null ? null : await ToAccountAsync(user);
+    }
+
+    public async Task ConfirmEmailAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var user = await users.FindByIdAsync(userId.ToString()) ?? throw new InvalidOperationException("Unknown user.");
+        if (user.EmailConfirmed)
+        {
+            return;
+        }
+
+        user.EmailConfirmed = true;
+        var updated = await users.UpdateAsync(user);
+        if (!updated.Succeeded)
+        {
+            throw new InvalidOperationException($"Could not confirm email: {string.Join(", ", updated.Errors.Select(e => e.Code))}");
+        }
+    }
+
+    public async Task<Result<bool>> ResetPasswordAsync(Guid userId, string newPassword, CancellationToken cancellationToken)
+    {
+        var user = await users.FindByIdAsync(userId.ToString()) ?? throw new InvalidOperationException("Unknown user.");
+        foreach (var validator in users.PasswordValidators)
+        {
+            var valid = await validator.ValidateAsync(users, user, newPassword);
+            if (!valid.Succeeded)
+            {
+                return Result<bool>.Failure(MapErrors(valid.Errors));
+            }
+        }
+
+        // The emailed code was already checked, so no Identity reset token is needed. One update writes the
+        // new hash, a new security stamp and the cleared lockout together.
+        user.PasswordHash = users.PasswordHasher.HashPassword(user, newPassword);
+        user.LockoutEnd = null;
+        user.AccessFailedCount = 0;
+        var updated = await users.UpdateSecurityStampAsync(user);
+        if (!updated.Succeeded)
+        {
+            throw new InvalidOperationException($"Could not reset password: {string.Join(", ", updated.Errors.Select(e => e.Code))}");
+        }
+
+        return true;
+    }
+
+    public async Task EraseAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var user = await users.FindByIdAsync(userId.ToString()) ?? throw new InvalidOperationException("Unknown user.");
+        var placeholder = $"deleted-{userId:N}@deleted.invalid";
+        user.UserName = placeholder;
+        user.NormalizedUserName = placeholder.ToUpperInvariant();
+        user.Email = placeholder;
+        user.NormalizedEmail = placeholder.ToUpperInvariant();
+        user.EmailConfirmed = false;
+        user.PasswordHash = null;
+        user.PhoneNumber = null;
+        user.LockoutEnabled = true;
+        user.LockoutEnd = DateTimeOffset.MaxValue;
+        var updated = await users.UpdateSecurityStampAsync(user);
+        if (!updated.Succeeded)
+        {
+            throw new InvalidOperationException($"Could not erase the account: {string.Join(", ", updated.Errors.Select(e => e.Code))}");
+        }
+    }
+
     private async Task<IdentityAccount> ToAccountAsync(ApplicationUser user) =>
-        new(user.Id, user.Email!, [.. await users.GetRolesAsync(user)]);
+        new(user.Id, user.Email!, [.. await users.GetRolesAsync(user)], user.EmailConfirmed);
 
     private static List<Error> MapErrors(IEnumerable<IdentityError> errors)
     {

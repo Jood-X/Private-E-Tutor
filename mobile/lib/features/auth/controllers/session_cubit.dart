@@ -89,6 +89,12 @@ class SessionCubit extends Cubit<SessionState> {
     }
   }
 
+  /// The account no longer exists on the server (it was just deleted): forget it here without calling the API.
+  Future<void> signOutLocally() async {
+    await _tokenStore.clear();
+    if (!isClosed) emit(const SessionState.signedOut());
+  }
+
   /// The server rejected the session (e.g. the refresh token was revoked). Tokens are already cleared.
   void sessionExpired() {
     if (!isClosed) {

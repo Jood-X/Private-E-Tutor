@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ETutor.Application.Users;
 
 /// <summary>Builds <see cref="MeDto"/> from the identity account plus one projected profile query.</summary>
-public sealed class ProfileQueries(IAppDbContext db)
+public sealed class ProfileQueries(IAppDbContext db, GuardianConsentService consents)
 {
     public async Task<Result<MeDto>> GetMeAsync(IdentityAccount account, CancellationToken cancellationToken)
     {
@@ -45,6 +45,9 @@ public sealed class ProfileQueries(IAppDbContext db)
             return Error.NotFound(ErrorCodes.Profile.NotFound, "Profile not found.");
         }
 
+        var consent = profile.Student is null
+            ? (GuardianConsentStatus.NotRequired, null)
+            : await consents.StatusAsync(account.UserId, cancellationToken);
         return new MeDto(
             account.UserId,
             account.Email,
@@ -57,7 +60,10 @@ public sealed class ProfileQueries(IAppDbContext db)
                 ? null
                 : new StudentStudyDto(profile.Student.CurriculumId, profile.Student.GradeLevelId,
                     profile.Student.StreamId, profile.Student.SubjectIds),
-            profile.Teacher);
+            profile.Teacher,
+            account.EmailConfirmed,
+            consent.Item1,
+            consent.Item2);
     }
 
     private static string PrimaryRole(IReadOnlyList<string> roles) =>

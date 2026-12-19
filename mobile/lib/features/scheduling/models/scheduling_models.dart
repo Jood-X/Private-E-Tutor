@@ -59,13 +59,14 @@ class WeeklyWindow extends Equatable {
 }
 
 class TimeOff extends Equatable {
-  const TimeOff({required this.id, required this.start, required this.end, this.reason});
+  const TimeOff({required this.id, required this.start, required this.end, this.reason, this.cancelledLessons = 0});
 
   factory TimeOff.fromJson(Map<String, dynamic> json) => TimeOff(
     id: json['id'] as String,
     start: _parseUtc(json['startUtc']),
     end: _parseUtc(json['endUtc']),
     reason: json['reason'] as String?,
+    cancelledLessons: json['cancelledLessons'] as int? ?? 0,
   );
 
   final String id;
@@ -73,8 +74,29 @@ class TimeOff extends Equatable {
   final DateTime end;
   final String? reason;
 
+  /// Lessons cancelled because they fell inside this time off (only when the teacher asked for it).
+  final int cancelledLessons;
+
   @override
   List<Object?> get props => [id, start, end, reason];
+}
+
+/// The first lesson of one requested weekly slot, in UTC (null when none falls inside the dates).
+class SlotPreview extends Equatable {
+  const SlotPreview({required this.day, required this.start, this.firstStart});
+
+  factory SlotPreview.fromJson(Map<String, dynamic> json) => SlotPreview(
+    day: parseDay(json['day']),
+    start: parseMinutes(json['start'] as String),
+    firstStart: json['firstStartUtc'] == null ? null : _parseUtc(json['firstStartUtc']),
+  );
+
+  final int day;
+  final int start;
+  final DateTime? firstStart;
+
+  @override
+  List<Object?> get props => [day, start, firstStart];
 }
 
 /// The teacher's own weekly pattern and upcoming time off.
@@ -208,10 +230,14 @@ class BookingRequest extends Equatable {
     required this.slots,
     this.studentNote,
     this.decisionNote,
+    this.courseId = '',
+    this.decidedAt,
   });
 
   factory BookingRequest.fromJson(Map<String, dynamic> json) => BookingRequest(
     id: json['id'] as String,
+    courseId: json['courseId'] as String? ?? '',
+    decidedAt: json['decidedAtUtc'] == null ? null : _parseUtc(json['decidedAtUtc']),
     teacherName: json['teacherName'] as String,
     studentName: json['studentName'] as String,
     courseTitle: json['courseTitle'] as String,
@@ -241,6 +267,10 @@ class BookingRequest extends Equatable {
   final List<BookingSlot> slots;
   final String? studentNote;
   final String? decisionNote;
+  final String courseId;
+
+  /// When the teacher approved or rejected it (null while pending or after a withdrawal before a decision).
+  final DateTime? decidedAt;
 
   bool get hasConflict => slots.any((slot) => slot.hasConflict);
 
@@ -260,6 +290,8 @@ class BookingRequest extends Equatable {
     slots,
     studentNote,
     decisionNote,
+    courseId,
+    decidedAt,
   ];
 }
 
@@ -431,6 +463,9 @@ abstract interface class StudentSchedulingRepository {
 
   Future<ApiResult<BookingRequest>> requestLessons(NewBooking booking);
 
+  /// When each weekly lesson of [booking] first happens (UTC); nothing is saved.
+  Future<ApiResult<List<SlotPreview>>> preview(NewBooking booking);
+
   Future<ApiResult<List<BookingRequest>>> myRequests();
 
   Future<ApiResult<BookingRequest>> withdraw(String requestId);
@@ -446,7 +481,13 @@ abstract interface class TeacherSchedulingRepository {
 
   Future<ApiResult<TeacherAvailability>> saveAvailability(List<WeeklyWindow> windows);
 
-  Future<ApiResult<TimeOff>> addTimeOff(DateTime start, DateTime end, {String? reason});
+  /// With [cancelCoveredLessons] the lessons that start inside it are cancelled at the same time.
+  Future<ApiResult<TimeOff>> addTimeOff(
+    DateTime start,
+    DateTime end, {
+    String? reason,
+    bool cancelCoveredLessons = false,
+  });
 
   Future<ApiResult<bool>> deleteTimeOff(String timeOffId);
 

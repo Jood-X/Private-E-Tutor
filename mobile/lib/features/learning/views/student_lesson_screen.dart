@@ -8,10 +8,13 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/routes.dart';
 import '../../../core/api/api_failure.dart';
+import '../../../design_system/components/app_markdown.dart';
 import '../../../design_system/components/app_status_chip.dart';
 import '../../../design_system/tokens/app_colors.dart';
 import '../../../design_system/tokens/app_dimensions.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../assignments/data/file_gateway.dart';
+import '../../assignments/views/assignment_widgets.dart' show openDownloadedFile;
 import '../../content/models/content_models.dart';
 import '../../content/views/content_labels.dart';
 import '../controllers/learning_cubits.dart';
@@ -28,6 +31,7 @@ class StudentLessonScreen extends StatelessWidget {
   const StudentLessonScreen({
     required this.createController,
     required this.createProgressController,
+    required this.files,
     this.openLink = openExternally,
     super.key,
   });
@@ -36,13 +40,16 @@ class StudentLessonScreen extends StatelessWidget {
   final LessonProgressCubit Function() createProgressController;
   final LinkOpener openLink;
 
+  /// Opens downloaded PDFs with the device's viewer.
+  final FileGateway files;
+
   @override
   Widget build(BuildContext context) => MultiBlocProvider(
     providers: [
       BlocProvider(create: (_) => createController()..load()),
       BlocProvider(create: (_) => createProgressController()..open()),
     ],
-    child: _LessonView(openLink: openLink),
+    child: RepositoryProvider.value(value: files, child: _LessonView(openLink: openLink)),
   );
 }
 
@@ -85,7 +92,8 @@ class _Lesson extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
     final progress = context.watch<LessonProgressCubit>().state.value;
-    final notesOnly = !lesson.resources.any((resource) => resource.isRequired);
+    final quizzes = progress?.quizzes ?? const <LessonQuiz>[];
+    final notesOnly = !lesson.resources.any((resource) => resource.isRequired) && quizzes.isEmpty;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -104,7 +112,18 @@ class _Lesson extends StatelessWidget {
         ],
         if (lesson.notes.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.md),
-          SelectableText(lesson.notes, style: textTheme.bodyLarge?.copyWith(height: 1.6)),
+          SelectionArea(
+            child: AppMarkdown(
+              data: lesson.notes,
+              onTapLink: (href) async {
+                // Only https links leave the app; anything else in the notes is ignored.
+                final uri = Uri.tryParse(href);
+                if (uri == null || uri.scheme != 'https' || !await openLink(uri)) {
+                  if (context.mounted) showMessage(context, l10n.errorLinkOpen);
+                }
+              },
+            ),
+          ),
         ],
         if (lesson.resources.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xl),
@@ -121,6 +140,14 @@ class _Lesson extends StatelessWidget {
               _ResourceTile(resource: resource, progress: progress?.forResource(resource.id), openLink: openLink),
             const SizedBox(height: AppSpacing.xs),
           ],
+        ],
+        if (quizzes.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.xl),
+          Semantics(header: true, child: Text(l10n.lessonQuizzesTitle, style: textTheme.titleLarge)),
+          const SizedBox(height: AppSpacing.xxs),
+          Text(l10n.lessonQuizzesHint, style: textTheme.bodyMedium),
+          const SizedBox(height: AppSpacing.xs),
+          for (final quiz in quizzes) ...[_LessonQuizTile(quiz: quiz), const SizedBox(height: AppSpacing.xs)],
         ],
         if (notesOnly && progress != null) ...[
           const SizedBox(height: AppSpacing.xl),
@@ -201,6 +228,51 @@ class _DoneBanner extends StatelessWidget {
   );
 }
 
+/// A quiz attached to the lesson: open it to take it; done once submitted (and passed, with a pass mark).
+class _LessonQuizTile extends StatelessWidget {
+  const _LessonQuizTile({required this.quiz});
+
+  final LessonQuiz quiz;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final pass = quiz.passingPercent;
+    return AppCard(
+      onTap: () async {
+        final progress = context.read<LessonProgressCubit>();
+        await context.push(AppRoutes.studentQuiz(quiz.id));
+        await progress.open();
+      },
+      child: Row(
+        children: [
+          Icon(quiz.isExam ? Icons.assignment_outlined : Icons.quiz_outlined, color: AppColors.primary),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(quiz.title, style: textTheme.titleSmall),
+                if (pass != null)
+                  Text(
+                    l10n.lessonQuizPassMark(pass.round()),
+                    style: textTheme.bodySmall?.copyWith(color: AppColors.inkMuted),
+                  ),
+              ],
+            ),
+          ),
+          quiz.isDone
+              ? AppStatusChip(label: l10n.progressDone, tone: StatusTone.success)
+              : AppStatusChip(label: l10n.lessonQuizToDo, tone: StatusTone.warning),
+          const SizedBox(width: AppSpacing.xs),
+          const Icon(Icons.chevron_right_rounded, color: AppColors.inkMuted, size: 20),
+        ],
+      ),
+    );
+  }
+}
+
 class _ResourceTile extends StatelessWidget {
   const _ResourceTile({required this.resource, required this.progress, required this.openLink});
 
@@ -218,7 +290,12 @@ class _ResourceTile extends StatelessWidget {
 
     Future<void> open() async {
       if (!isLink) {
-        showMessage(context, l10n.pdfViewerSoon);
+        await openDownloadedFile(
+          context,
+          files: context.read<FileGateway>(),
+          fileName: resource.fileName ?? '${resource.title}.pdf',
+          download: () => context.read<StudentLessonCubit>().download(resource.id),
+        );
         return;
       }
       // Only https links are accepted by the API; anything else is ignored defensively.

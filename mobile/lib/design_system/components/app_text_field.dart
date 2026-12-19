@@ -20,6 +20,8 @@ class AppTextField extends StatefulWidget {
     this.onSubmitted,
     this.onChanged,
     this.enabled = true,
+    this.maxLines = 1,
+    this.maxLength,
     super.key,
   });
 
@@ -36,6 +38,12 @@ class AppTextField extends StatefulWidget {
   final ValueChanged<String>? onSubmitted;
   final ValueChanged<String>? onChanged;
   final bool enabled;
+
+  /// More than 1 for longer text (e.g. a bio); the field grows up to this many lines.
+  final int maxLines;
+
+  /// Shows a character counter when set.
+  final int? maxLength;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -62,6 +70,9 @@ class _AppTextFieldState extends State<AppTextField> {
             textInputAction: widget.textInputAction,
             autofillHints: widget.autofillHints,
             obscureText: _hidden,
+            minLines: 1,
+            maxLines: widget.obscure ? 1 : widget.maxLines,
+            maxLength: widget.maxLength,
             enableSuggestions: !widget.obscure,
             autocorrect: !widget.obscure,
             onSubmitted: widget.onSubmitted,

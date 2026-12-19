@@ -16,6 +16,7 @@ String? fieldError(AppLocalizations l10n, FormSubmission form, String field) {
       InputProblem.password => l10n.validationPassword,
       InputProblem.name => l10n.validationName,
       InputProblem.headline => l10n.validationHeadline,
+      InputProblem.code => l10n.validationCode,
     };
   }
   return form.failure?.localizedFieldErrors(l10n)[field];

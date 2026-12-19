@@ -10,9 +10,13 @@ public sealed record AvailabilityWindowDto(DayOfWeek Day, TimeOnly Start, TimeOn
 /// <summary>Replaces the teacher's whole weekly pattern.</summary>
 public sealed record AvailabilityRequest(IReadOnlyList<AvailabilityWindowDto> Windows);
 
-public sealed record TimeOffRequest(DateTime StartUtc, DateTime EndUtc, string? Reason);
+/// <summary>
+/// Time off. With <see cref="CancelCoveredLessons"/> the teacher's lessons that start inside it are cancelled in the
+/// same transaction (both people see them as cancelled, with the reason).
+/// </summary>
+public sealed record TimeOffRequest(DateTime StartUtc, DateTime EndUtc, string? Reason, bool CancelCoveredLessons = false);
 
-public sealed record TimeOffDto(Guid Id, DateTime StartUtc, DateTime EndUtc, string? Reason);
+public sealed record TimeOffDto(Guid Id, DateTime StartUtc, DateTime EndUtc, string? Reason, int CancelledLessons = 0);
 
 public sealed record TeacherAvailabilityDto(string TimeZoneId, IReadOnlyList<AvailabilityWindowDto> Windows, IReadOnlyList<TimeOffDto> TimeOff);
 
@@ -70,6 +74,12 @@ public sealed record BookingRequestDto(
 public sealed record ApproveBookingRequest(IReadOnlyList<Guid> SlotIds, string? MeetingUrl, string? Location, string? Note);
 
 public sealed record BookingDecisionRequest(string? Note);
+
+/// <summary>
+/// When each requested weekly lesson first happens, in UTC, so the app can show it in the student's own time zone
+/// next to the teacher's (null when no lesson of that slot falls inside the dates).
+/// </summary>
+public sealed record BookingSlotPreviewDto(DayOfWeek Day, TimeOnly Start, short DurationMinutes, DateTime? FirstStartUtc);
 
 // ---- Sessions
 

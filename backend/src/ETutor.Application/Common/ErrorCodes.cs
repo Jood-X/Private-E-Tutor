@@ -26,11 +26,14 @@ public static class ErrorCodes
         public const string InvalidCredentials = "auth.invalid_credentials";
         public const string LockedOut = "auth.locked_out";
         public const string InvalidRefreshToken = "auth.invalid_refresh_token";
+        public const string InvalidCode = "auth.invalid_code";
+        public const string TryAgainLater = "auth.try_again_later";
     }
 
     public static class Profile
     {
         public const string NotFound = "profile.not_found";
+        public const string GuardianConsentRequired = "profile.guardian_consent_required";
         public const string NotAStudent = "profile.not_a_student";
         public const string NotATeacher = "profile.not_a_teacher";
         public const string CurriculumNotAvailable = "profile.curriculum_not_available";
@@ -141,6 +144,13 @@ public static class ErrorCodes
     public static class Teacher
     {
         public const string NotFound = "teacher.not_found";
+        public const string EmailNotVerified = "teacher.email_not_verified";
+    }
+
+    public static class Files
+    {
+        public const string Infected = "file.infected";
+        public const string ScanUnavailable = "file.scan_unavailable";
     }
 
     public static class Catalog

@@ -213,9 +213,37 @@ class ResourceProgress extends Equatable {
   List<Object?> get props => [resourceId, coveragePercent, positionSeconds, isCompleted];
 }
 
+/// A quiz or exam attached to a lesson: it must be submitted (and passed, when it has a pass mark) to finish it.
+class LessonQuiz extends Equatable {
+  const LessonQuiz({
+    required this.id,
+    required this.title,
+    required this.isExam,
+    required this.isDone,
+    this.passingPercent,
+  });
+
+  factory LessonQuiz.fromJson(Map<String, dynamic> json) => LessonQuiz(
+    id: json['assessmentId'] as String,
+    title: json['title'] as String,
+    isExam: json['kind'] == 'Exam',
+    passingPercent: (json['passingPercent'] as num?)?.toDouble(),
+    isDone: json['done'] as bool,
+  );
+
+  final String id;
+  final String title;
+  final bool isExam;
+  final double? passingPercent;
+  final bool isDone;
+
+  @override
+  List<Object?> get props => [id, title, isExam, passingPercent, isDone];
+}
+
 /// The student's progress in one lesson; [status] is null until the lesson is opened.
 class LessonProgress extends Equatable {
-  const LessonProgress({required this.lessonId, required this.resources, this.status});
+  const LessonProgress({required this.lessonId, required this.resources, this.status, this.quizzes = const []});
 
   factory LessonProgress.fromJson(Map<String, dynamic> json) => LessonProgress(
     lessonId: json['lessonId'] as String,
@@ -224,11 +252,18 @@ class LessonProgress extends Equatable {
         .cast<Map<String, dynamic>>()
         .map(ResourceProgress.fromJson)
         .toList(growable: false),
+    quizzes: (json['quizzes'] as List<Object?>? ?? const [])
+        .cast<Map<String, dynamic>>()
+        .map(LessonQuiz.fromJson)
+        .toList(growable: false),
   );
 
   final String lessonId;
   final LessonProgressStatus? status;
   final List<ResourceProgress> resources;
+
+  /// Quizzes attached to this lesson (they count toward finishing it).
+  final List<LessonQuiz> quizzes;
 
   bool get isCompleted => status == LessonProgressStatus.completed;
 
@@ -236,7 +271,7 @@ class LessonProgress extends Equatable {
       resources.where((progress) => progress.resourceId == resourceId).firstOrNull;
 
   @override
-  List<Object?> get props => [lessonId, status, resources];
+  List<Object?> get props => [lessonId, status, resources, quizzes];
 }
 
 /// A stretch of video the student actually watched (seconds from the start).

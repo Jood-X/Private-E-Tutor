@@ -6,6 +6,7 @@ import '../../../core/api/api_result.dart';
 import '../../../core/state/loadable.dart';
 import '../../../core/state/loadable_cubit.dart';
 import '../../learning/models/learning_models.dart';
+import '../data/seen_decisions_store.dart';
 import '../models/scheduling_models.dart';
 
 /// Runs an action and reloads the list on success; returns the failure for the screen to show.
@@ -62,9 +63,13 @@ class BookLessonsState extends Equatable {
     this.weeks = BookingRules.defaultWeeks,
     this.mode = LessonMode.online,
     this.submitting = false,
+    this.firstStarts = const {},
   });
 
   final Loadable<BookingContext> context;
+
+  /// The first lesson of each chosen day (0 = Sunday), in UTC, from the server; shown in the student's own time.
+  final Map<int, DateTime> firstStarts;
   final int durationMinutes;
 
   /// Chosen days (0 = Sunday) and, once picked, the start time for each (null until chosen).
@@ -95,7 +100,9 @@ class BookLessonsState extends Equatable {
     int? weeks,
     LessonMode? mode,
     bool? submitting,
+    Map<int, DateTime>? firstStarts,
   }) => BookLessonsState(
+    firstStarts: firstStarts ?? this.firstStarts,
     context: context ?? this.context,
     durationMinutes: durationMinutes ?? this.durationMinutes,
     startByDay: startByDay ?? this.startByDay,
@@ -106,7 +113,7 @@ class BookLessonsState extends Equatable {
   );
 
   @override
-  List<Object?> get props => [context, durationMinutes, startByDay, startDate, weeks, mode, submitting];
+  List<Object?> get props => [context, durationMinutes, startByDay, startDate, weeks, mode, submitting, firstStarts];
 }
 
 /// The booking form (design: length → preferred days → open times per day). Nothing is reserved until approval.
@@ -116,14 +123,20 @@ class BookLessonsCubit extends Cubit<BookLessonsState> {
     required StudentSchedulingRepository scheduling,
     required String courseId,
     DateTime? today,
+    BookingRequest? previous,
   }) : _learning = learning,
        _scheduling = scheduling,
        _courseId = courseId,
+       _previous = previous,
        super(BookLessonsState(startDate: _dateOnly(today ?? DateTime.now()).add(const Duration(days: 1))));
 
   final LearningRepository _learning;
   final StudentSchedulingRepository _scheduling;
   final String _courseId;
+
+  /// "Request again": the earlier request whose times, length and place fill the form (where still open).
+  final BookingRequest? _previous;
+  int _previewRun = 0;
 
   static DateTime _dateOnly(DateTime value) => DateTime(value.year, value.month, value.day);
 
@@ -138,7 +151,78 @@ class BookLessonsCubit extends Cubit<BookLessonsState> {
         final availability = await _scheduling.availability(course.teacherId);
         if (isClosed) return;
         emit(state.copyWith(context: Loadable.from(_combine(course, availability))));
+        _applyPrevious();
     }
+  }
+
+  void _applyPrevious() {
+    final previous = _previous;
+    final availability = state.context.value?.availability;
+    if (previous == null || availability == null || previous.slots.isEmpty) return;
+    final minutes = previous.slots.first.durationMinutes;
+    emit(
+      state.copyWith(
+        durationMinutes: minutes,
+        mode: previous.mode,
+        startByDay: {
+          for (final slot in previous.slots)
+            if (BookingRules.openDays(availability.windows, minutes).contains(slot.day))
+              slot.day: _isOpen(availability, slot.day, slot.start, minutes) ? slot.start : null,
+        },
+      ),
+    );
+    _refreshPreview();
+  }
+
+  /// Asks the server when each chosen weekly lesson first happens, so the form can show the student's own time.
+  Future<void> _refreshPreview() async {
+    final run = ++_previewRun;
+    final slots = state.slots;
+    if (slots.isEmpty) {
+      emit(state.copyWith(firstStarts: const {}));
+      return;
+    }
+    final result = await _scheduling.preview(
+      NewBooking(
+        courseId: _courseId,
+        startDate: state.startDate,
+        endDate: state.endDate,
+        mode: state.mode,
+        slots: slots,
+      ),
+    );
+    if (isClosed || run != _previewRun) return;
+    if (result case ApiSuccess(:final value)) {
+      emit(
+        state.copyWith(
+          firstStarts: {
+            for (final item in value)
+              if (item.firstStart case final first?) item.day: first,
+          },
+        ),
+      );
+    }
+  }
+
+  @override
+  void onChange(Change<BookLessonsState> change) {
+    super.onChange(change);
+    final before = change.currentState;
+    final after = change.nextState;
+    // Times, length and dates change the first lessons; the preview itself and other fields don't.
+    if (before.slots.length != after.slots.length ||
+        !_sameSlots(before.slots, after.slots) ||
+        before.startDate != after.startDate ||
+        before.weeks != after.weeks) {
+      Future.microtask(_refreshPreview);
+    }
+  }
+
+  static bool _sameSlots(List<SlotChoice> a, List<SlotChoice> b) {
+    for (var index = 0; index < a.length; index++) {
+      if (a[index] != b[index]) return false;
+    }
+    return true;
   }
 
   ApiResult<BookingContext> _combine(StudentCourse course, ApiResult<PublicAvailability> availability) =>
@@ -299,8 +383,26 @@ class AvailabilityEditorCubit extends Cubit<AvailabilityEditorState> {
     };
   }
 
-  Future<ApiFailure?> addTimeOff(DateTime start, DateTime end, {String? reason}) =>
-      _refreshAfter(() => _repository.addTimeOff(start, end, reason: reason));
+  /// Returns the failure, if any, and how many lessons were cancelled with it.
+  Future<(ApiFailure?, int)> addTimeOff(
+    DateTime start,
+    DateTime end, {
+    String? reason,
+    bool cancelCoveredLessons = false,
+  }) async {
+    var cancelled = 0;
+    final failure = await _refreshAfter(() async {
+      final result = await _repository.addTimeOff(
+        start,
+        end,
+        reason: reason == null || reason.isEmpty ? null : reason,
+        cancelCoveredLessons: cancelCoveredLessons,
+      );
+      if (result case ApiSuccess(:final value)) cancelled = value.cancelledLessons;
+      return result;
+    });
+    return (failure, cancelled);
+  }
 
   Future<ApiFailure?> deleteTimeOff(String timeOffId) => _refreshAfter(() => _repository.deleteTimeOff(timeOffId));
 
@@ -317,4 +419,56 @@ class AvailabilityEditorCubit extends Cubit<AvailabilityEditorState> {
 
   static List<WeeklyWindow> _sorted(List<WeeklyWindow> windows) =>
       [...windows]..sort((a, b) => a.day != b.day ? a.day.compareTo(b.day) : a.start.compareTo(b.start));
+}
+
+// ---- Schedule tab badge
+
+/// The number shown on the Schedule tab (known limitation L22): for teachers, lesson requests waiting for an
+/// answer; for students, decisions on their requests made since they last opened the Schedule tab. It refreshes
+/// when the app opens or returns to the foreground and whenever the user switches tabs; failures keep the last count.
+class ScheduleBadgeCubit extends Cubit<int> {
+  ScheduleBadgeCubit.teacher(TeacherSchedulingRepository repository)
+    : _count =
+          (() async => switch (await repository.requests()) {
+            ApiSuccess(:final value) => value.where((request) => request.status == BookingStatus.pending).length,
+            ApiError() => null,
+          }),
+      _markSeen = null,
+      super(0);
+
+  ScheduleBadgeCubit.student({
+    required StudentSchedulingRepository repository,
+    required SeenDecisionsStore seen,
+    required String userId,
+    DateTime Function()? now,
+  }) : _count = (() async {
+         var seenAt = seen.read(userId);
+         if (seenAt == null) {
+           // First use on this device: earlier decisions are not news.
+           seenAt = (now ?? DateTime.now)();
+           await seen.write(userId, seenAt);
+         }
+         return switch (await repository.myRequests()) {
+           ApiSuccess(:final value) => value.where((request) => request.decidedAt?.isAfter(seenAt!) ?? false).length,
+           ApiError() => null,
+         };
+       }),
+       _markSeen = (() => seen.write(userId, (now ?? DateTime.now)())),
+       super(0);
+
+  final Future<int?> Function() _count;
+  final Future<void> Function()? _markSeen;
+
+  Future<void> refresh() async {
+    final count = await _count();
+    if (!isClosed && count != null) emit(count);
+  }
+
+  /// The student opened the Schedule tab: decisions so far are seen. Teachers' counts don't change by looking.
+  Future<void> opened() async {
+    final markSeen = _markSeen;
+    if (markSeen == null) return refresh();
+    await markSeen();
+    if (!isClosed) emit(0);
+  }
 }

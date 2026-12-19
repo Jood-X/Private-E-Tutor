@@ -50,6 +50,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
 
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
+    public DbSet<AccountCode> AccountCodes => Set<AccountCode>();
+
+    public DbSet<GuardianConsent> GuardianConsents => Set<GuardianConsent>();
+
     public DbSet<Course> Courses => Set<Course>();
 
     public DbSet<Unit> Units => Set<Unit>();

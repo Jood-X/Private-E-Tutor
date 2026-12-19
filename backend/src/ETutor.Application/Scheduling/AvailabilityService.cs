@@ -97,9 +97,41 @@ public sealed class AvailabilityService(
             EndUtc = SchedulingQueries.AsUtc(request.EndUtc),
             Reason = string.IsNullOrWhiteSpace(request.Reason) ? null : request.Reason.Trim(),
         };
-        db.TimeOff.Add(item);
-        await db.SaveChangesAsync(cancellationToken);
-        return new TimeOffDto(item.Id, item.StartUtc, item.EndUtc, item.Reason);
+        var cancelled = await db.ExecuteInTransactionAsync<int>(async ct =>
+        {
+            db.TimeOff.Add(item);
+            var count = 0;
+            if (request.CancelCoveredLessons)
+            {
+                var now = clock.UtcNow;
+                var covered = await db.LessonSessions
+                    .Where(session => session.TeacherId == item.TeacherId
+                                      && session.Status != SessionStatus.Cancelled
+                                      && session.StartUtc >= item.StartUtc
+                                      && session.StartUtc < item.EndUtc
+                                      && session.StartUtc > now)
+                    .ToListAsync(ct);
+                foreach (var session in covered)
+                {
+                    session.Status = SessionStatus.Cancelled;
+                    session.ChangedByUserId = item.TeacherId;
+                    session.ChangeReason = item.Reason ?? "Teacher time off";
+                }
+
+                var ids = covered.Select(session => session.Id).ToList();
+                await db.SlotReservations.Where(reservation => ids.Contains(reservation.LessonSessionId)).ExecuteDeleteAsync(ct);
+                count = covered.Count;
+            }
+
+            await db.SaveChangesAsync(ct);
+            return count;
+        }, cancellationToken);
+        if (!cancelled.IsSuccess)
+        {
+            return Result<TimeOffDto>.Failure(cancelled.Errors);
+        }
+
+        return new TimeOffDto(item.Id, item.StartUtc, item.EndUtc, item.Reason, cancelled.Value);
     }
 
     public async Task<Result<bool>> DeleteTimeOffAsync(Guid timeOffId, CancellationToken cancellationToken)

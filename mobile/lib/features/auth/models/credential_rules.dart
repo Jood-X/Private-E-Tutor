@@ -1,6 +1,6 @@
 /// Client-side input rules that mirror the server's (backend `UserValidators` + Identity password policy).
 /// They give instant feedback; the server remains the authority.
-enum InputProblem { required, email, password, name, headline }
+enum InputProblem { required, email, password, name, headline, code }
 
 abstract final class CredentialRules {
   static const minPasswordLength = 8;
@@ -31,6 +31,15 @@ abstract final class CredentialRules {
         _letter.hasMatch(value) &&
         _digit.hasMatch(value);
     return valid ? null : InputProblem.password;
+  }
+
+  static final _code = RegExp(r'^[0-9]{6}$');
+
+  /// The 6-digit code from an account email (verification, password reset).
+  static InputProblem? code(String value) {
+    final trimmed = value.trim();
+    if (trimmed.isEmpty) return InputProblem.required;
+    return _code.hasMatch(trimmed) ? null : InputProblem.code;
   }
 
   static InputProblem? displayName(String value) {

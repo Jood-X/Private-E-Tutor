@@ -34,6 +34,15 @@ internal sealed class RegisterStudentRequestValidator : AbstractValidator<Regist
         RuleFor(request => request.SubjectIds).NotNull()
             .Must(ids => ids.Count <= CredentialRules.MaxSubjects && ids.Distinct().Count() == ids.Count)
             .WithMessage($"Choose up to {CredentialRules.MaxSubjects} different subjects.");
+        // Students under 18 name a parent or guardian, who is asked to agree (D38).
+        When(request => request.IsMinor, () =>
+        {
+            RuleFor(request => request.GuardianEmail!).NotEmpty().MaximumLength(CredentialRules.MaxEmailLength).EmailAddress()
+                .WithName("guardianEmail");
+            RuleFor(request => request.GuardianEmail).Must((request, guardian) =>
+                    !string.Equals(guardian?.Trim(), request.Email.Trim(), StringComparison.OrdinalIgnoreCase))
+                .WithMessage("Use your parent's or guardian's own email address.");
+        });
     }
 }
 

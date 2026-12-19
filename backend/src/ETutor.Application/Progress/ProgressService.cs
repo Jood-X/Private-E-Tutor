@@ -27,7 +27,8 @@ public sealed record LessonProgressDto(
     Guid LessonId,
     LessonProgressStatus? Status,
     DateTime? CompletedAtUtc,
-    IReadOnlyList<ResourceProgressDto> Resources);
+    IReadOnlyList<ResourceProgressDto> Resources,
+    IReadOnlyList<LessonQuizProgressDto> Quizzes);
 
 internal sealed class VideoProgressReportValidator : AbstractValidator<VideoProgressReport>
 {
@@ -65,6 +66,7 @@ public sealed class ProgressService(
     IDatabaseErrors databaseErrors,
     LearningService learning,
     ActivityRecorder activity,
+    LessonCompletion completion,
     IValidator<VideoProgressReport> reportValidator)
 {
     /// <summary>The student opened the lesson: it is now in progress (never completed by opening).</summary>
@@ -91,10 +93,11 @@ public sealed class ProgressService(
                 return LessonNotFound();
             }
 
-            if (await db.LessonResources.AnyAsync(resource => resource.LessonId == lessonId && resource.IsRequired, ct))
+            if (await completion.HasRequirementsAsync(lessonId, ct))
             {
                 return Error.BusinessRule(
-                    ErrorCodes.Progress.RequiredResourcesPending, "This lesson completes when its required resources are done.");
+                    ErrorCodes.Progress.RequiredResourcesPending,
+                    "This lesson completes when its required resources and quizzes are done.");
             }
 
             var progress = await EnsureLessonProgressAsync(target.EnrollmentId, lessonId, ct);
@@ -189,27 +192,11 @@ public sealed class ProgressService(
 
     private async Task<Result<LessonProgressDto>> FinishResourceWriteAsync(ResourceTarget target, int activeSeconds, CancellationToken ct)
     {
-        var lesson = await EnsureLessonProgressAsync(target.EnrollmentId, target.LessonId, ct);
+        await EnsureLessonProgressAsync(target.EnrollmentId, target.LessonId, ct);
         await db.SaveChangesAsync(ct);
 
-        // Derive the lesson from its required resources (after saving, so this write is counted).
-        var completedNow = false;
-        if (lesson.Status != LessonProgressStatus.Completed)
-        {
-            var required = await db.LessonResources
-                .Where(resource => resource.LessonId == target.LessonId && resource.IsRequired)
-                .Select(resource => new
-                {
-                    Done = db.ResourceProgress.Any(progress => progress.ResourceId == resource.Id
-                        && progress.EnrollmentId == target.EnrollmentId && progress.CompletedAtUtc != null),
-                })
-                .ToListAsync(ct);
-            if (required.Count > 0 && ProgressPolicy.IsLessonComplete(required.Count, required.Count(item => item.Done), markedDone: false))
-            {
-                completedNow = Complete(lesson);
-            }
-        }
-
+        // Derive the lesson from its required resources and quizzes (after saving, so this write is counted).
+        var completedNow = await completion.RecheckAsync(target.EnrollmentId, target.LessonId, ct, recordActivity: false);
         await TouchAsync(target.EnrollmentId, activeSeconds, completedNow ? 1 : 0, ct);
         await db.SaveChangesAsync(ct);
         return await GetLessonProgressAsync(target.EnrollmentId, target.LessonId, ct);
@@ -266,7 +253,8 @@ public sealed class ProgressService(
                 && db.LessonResources.Any(resource => resource.Id == item.ResourceId && resource.LessonId == lessonId))
             .Select(item => new ResourceProgressDto(item.ResourceId, item.CoveragePercent, item.VideoPositionSeconds, item.CompletedAtUtc != null))
             .ToListAsync(ct);
-        return new LessonProgressDto(lessonId, lesson?.Status, lesson?.CompletedAtUtc, resources);
+        var quizzes = await completion.QuizzesAsync(enrollmentId, lessonId, ct);
+        return new LessonProgressDto(lessonId, lesson?.Status, lesson?.CompletedAtUtc, resources, quizzes);
     }
 
     /// <summary>The lesson must be visible to the student (approved enrollment, published content).</summary>

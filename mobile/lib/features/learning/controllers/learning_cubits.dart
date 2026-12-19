@@ -65,7 +65,13 @@ class StudentCourseCubit extends LoadableCubit<StudentCourse> {
 /// A lesson the student can open (its course must be approved for them).
 class StudentLessonCubit extends LoadableCubit<LessonDetail> {
   StudentLessonCubit({required LearningRepository repository, required String lessonId})
-    : super(() => repository.getLesson(lessonId));
+    : _repository = repository,
+      super(() => repository.getLesson(lessonId));
+
+  final LearningRepository _repository;
+
+  /// A document resource's bytes, for the device's viewer.
+  Future<ApiResult<Uint8List>> download(String resourceId) => _repository.downloadDocument(resourceId);
 }
 
 /// Playback details for one video (only returned to approved students and the course's teacher).

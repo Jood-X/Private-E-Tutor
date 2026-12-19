@@ -24,15 +24,49 @@ public sealed class BookingService(
     IValidator<CreateBookingRequest> createValidator,
     IValidator<ApproveBookingRequest> approveValidator,
     IValidator<BookingDecisionRequest> decisionValidator,
+    Users.GuardianConsentService consents,
     ILogger<BookingService> logger)
 {
     // ---- Student
+
+    /// <summary>The first lesson of each slot in UTC; nothing is saved or reserved.</summary>
+    public async Task<Result<IReadOnlyList<BookingSlotPreviewDto>>> PreviewAsync(CreateBookingRequest request, CancellationToken cancellationToken)
+    {
+        if (await createValidator.ValidateToErrorsAsync(request, cancellationToken) is { } invalid)
+        {
+            return Result<IReadOnlyList<BookingSlotPreviewDto>>.Failure(invalid);
+        }
+
+        var timeZoneId = await db.Courses.AsNoTracking()
+            .Where(item => item.Id == request.CourseId && item.Status == ContentStatus.Published
+                && item.Teacher!.VerificationStatus == TeacherVerificationStatus.Verified)
+            .Select(item => item.Teacher!.User!.TimeZoneId)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (timeZoneId is null)
+        {
+            return Error.NotFound(ErrorCodes.Booking.CourseNotAvailable, "Course not found.");
+        }
+
+        return request.Slots.Select(slot => new BookingSlotPreviewDto(
+                slot.Day,
+                slot.Start,
+                slot.DurationMinutes,
+                SchedulingQueries.FutureOccurrences(
+                    request.StartDate, request.EndDate, slot.Day, slot.Start, slot.DurationMinutes, timeZoneId, clock.UtcNow)
+                    .Select(occurrence => (DateTime?)occurrence.StartUtc).FirstOrDefault()))
+            .ToList();
+    }
 
     public async Task<Result<BookingRequestDto>> CreateAsync(CreateBookingRequest request, CancellationToken cancellationToken)
     {
         if (await createValidator.ValidateToErrorsAsync(request, cancellationToken) is { } invalid)
         {
             return Result<BookingRequestDto>.Failure(invalid);
+        }
+
+        if (await consents.EnsureAllowedAsync(currentUser.RequireUserId(), cancellationToken) is { } consentNeeded)
+        {
+            return consentNeeded;
         }
 
         // Any student may ask for lessons in a published course of a verified teacher (decision D14).

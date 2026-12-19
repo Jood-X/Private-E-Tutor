@@ -1,28 +1,38 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/api/api_failure.dart';
 import '../../../core/errors/failure_messages.dart';
 import '../../../design_system/components/app_flow_scaffold.dart';
+import '../../../design_system/components/app_markdown.dart';
 import '../../../design_system/components/app_state_views.dart';
 import '../../../design_system/components/app_status_chip.dart';
 import '../../../design_system/components/app_text_field.dart';
 import '../../../design_system/tokens/app_colors.dart';
 import '../../../design_system/tokens/app_dimensions.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../assignments/data/file_gateway.dart';
+import '../../assignments/views/assignment_widgets.dart' show openDownloadedFile;
 import '../../content/models/content_models.dart';
 import '../../content/views/content_labels.dart';
 import '../controllers/teacher_courses_cubit.dart';
 import '../models/teaching_models.dart';
 
 class LessonEditorScreen extends StatelessWidget {
-  const LessonEditorScreen({required this.createController, super.key});
+  const LessonEditorScreen({required this.createController, required this.files, super.key});
 
   final LessonEditorCubit Function() createController;
 
+  /// Picks PDFs to upload and opens uploaded ones.
+  final FileGateway files;
+
   @override
-  Widget build(BuildContext context) =>
-      BlocProvider(create: (_) => createController()..load(), child: const _LessonEditorView());
+  Widget build(BuildContext context) => RepositoryProvider.value(
+    value: files,
+    child: BlocProvider(create: (_) => createController()..load(), child: const _LessonEditorView()),
+  );
 }
 
 class _LessonEditorView extends StatelessWidget {
@@ -62,6 +72,7 @@ class _LessonFormState extends State<_LessonForm> {
   late final _notes = TextEditingController(text: widget.lesson.notes);
   late final _minutes = TextEditingController(text: widget.lesson.estimatedMinutes?.toString() ?? '');
   bool _saving = false;
+  bool _previewNotes = false;
 
   @override
   void dispose() {
@@ -105,9 +116,44 @@ class _LessonFormState extends State<_LessonForm> {
         const SizedBox(height: AppSpacing.lg),
         AppTextField(label: l10n.fieldMinutes, controller: _minutes, keyboardType: TextInputType.number),
         const SizedBox(height: AppSpacing.lg),
-        Text(l10n.fieldNotes, style: textTheme.titleSmall),
-        const SizedBox(height: AppSpacing.xs - 2),
-        TextField(controller: _notes, minLines: 6, maxLines: null, keyboardType: TextInputType.multiline),
+        Row(
+          children: [
+            Expanded(child: Text(l10n.fieldNotes, style: textTheme.titleSmall)),
+            SegmentedButton<bool>(
+              showSelectedIcon: false,
+              segments: [
+                ButtonSegment(value: false, label: Text(l10n.notesWrite)),
+                ButtonSegment(value: true, label: Text(l10n.notesPreview)),
+              ],
+              selected: {_previewNotes},
+              onSelectionChanged: (value) => setState(() => _previewNotes = value.first),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        if (_previewNotes)
+          AppCard(
+            child:
+                _notes.text.trim().isEmpty
+                    ? Text(l10n.notesPreviewEmpty, style: textTheme.bodyMedium)
+                    : AppMarkdown(data: _notes.text, onTapLink: (_) {}),
+          )
+        else ...[
+          // The field follows the direction of what is typed (English notes in the Arabic app and vice versa).
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: _notes,
+            builder:
+                (_, value, _) => TextField(
+                  controller: _notes,
+                  minLines: 6,
+                  maxLines: null,
+                  keyboardType: TextInputType.multiline,
+                  textDirection: directionOf(value.text),
+                ),
+          ),
+          const SizedBox(height: AppSpacing.xxs),
+          Text(l10n.notesFormattingHelp, style: textTheme.bodySmall?.copyWith(color: AppColors.inkMuted)),
+        ],
         const SizedBox(height: AppSpacing.xl),
         Semantics(header: true, child: Text(l10n.resourcesTitle, style: textTheme.titleLarge)),
         // Two actions wrap onto a second line on narrow screens or with longer Arabic labels.
@@ -120,14 +166,44 @@ class _LessonFormState extends State<_LessonForm> {
               label: Text(l10n.addVideo),
             ),
             TextButton.icon(onPressed: _addLink, icon: const Icon(Icons.add_link_rounded), label: Text(l10n.addLink)),
+            TextButton.icon(
+              onPressed: _addPdf,
+              icon: const Icon(Icons.picture_as_pdf_outlined),
+              label: Text(l10n.addPdf),
+            ),
           ],
         ),
         if (resources.isEmpty) AppEmptyState(message: l10n.resourcesEmpty, icon: Icons.attach_file_rounded),
-        for (final resource in resources) _ResourceRow(resource: resource),
-        const SizedBox(height: AppSpacing.sm),
-        Text(l10n.pdfUploadSoon, style: textTheme.bodyMedium),
+        for (final (index, resource) in resources.indexed)
+          _ResourceRow(resource: resource, isFirst: index == 0, isLast: index == resources.length - 1),
       ],
     );
+  }
+
+  /// Picks a PDF, asks for its title, then uploads it with visible progress.
+  Future<void> _addPdf() async {
+    final cubit = context.read<LessonEditorCubit>();
+    final file = await context.read<FileGateway>().pick(extensions: const ['pdf']);
+    if (file == null || !mounted) return;
+    final details = await showDialog<({String title, bool isRequired})>(
+      context: context,
+      builder: (_) => _PdfDialog(fileName: file.name),
+    );
+    if (details == null || !mounted) return;
+    final progress = ValueNotifier<double>(0);
+    unawaited(
+      showDialog<void>(context: context, barrierDismissible: false, builder: (_) => _UploadDialog(progress: progress)),
+    );
+    final failure = await cubit.addDocument(
+      title: details.title,
+      isRequired: details.isRequired,
+      file: file,
+      onProgress: (value) => progress.value = value,
+    );
+    if (!mounted) return;
+    Navigator.of(context, rootNavigator: true).pop();
+    progress.dispose();
+    if (failure != null) showFailure(context, failure);
   }
 
   Future<void> _addVideo() async {
@@ -246,6 +322,102 @@ class _VideoDialogState extends State<_VideoDialog> {
   }
 }
 
+/// Title (prefilled from the file name) and whether students must open the PDF to finish the lesson.
+class _PdfDialog extends StatefulWidget {
+  const _PdfDialog({required this.fileName});
+
+  final String fileName;
+
+  @override
+  State<_PdfDialog> createState() => _PdfDialogState();
+}
+
+class _PdfDialogState extends State<_PdfDialog> {
+  late final _title = TextEditingController(
+    text: widget.fileName.replaceAll(RegExp(r'\.pdf$', caseSensitive: false), ''),
+  );
+  bool _required = true;
+
+  @override
+  void dispose() {
+    _title.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l10n.addPdf),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _title,
+            autofocus: true,
+            decoration: InputDecoration(labelText: l10n.fieldDocumentTitle),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            value: _required,
+            onChanged: (value) => setState(() => _required = value ?? false),
+            title: Text(l10n.documentRequired),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.actionCancel)),
+        FilledButton(
+          style: dialogActionStyle,
+          onPressed: () {
+            if (_title.text.trim().isEmpty) return;
+            Navigator.pop(context, (title: _title.text.trim(), isRequired: _required));
+          },
+          child: Text(l10n.actionUpload),
+        ),
+      ],
+    );
+  }
+}
+
+/// Upload progress (and the server's malware check, which follows the last byte).
+class _UploadDialog extends StatelessWidget {
+  const _UploadDialog({required this.progress});
+
+  final ValueNotifier<double> progress;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return PopScope(
+      canPop: false,
+      child: AlertDialog(
+        content: ValueListenableBuilder<double>(
+          valueListenable: progress,
+          builder: (context, value, _) {
+            final percent = (value * 100).round();
+            final label = value >= 1 ? l10n.uploadChecking : l10n.uploadProgress(percent);
+            return Semantics(
+              liveRegion: true,
+              label: label,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ExcludeSemantics(child: Text(label)),
+                  const SizedBox(height: AppSpacing.sm),
+                  LinearProgressIndicator(value: value >= 1 ? null : value),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
 /// Asks for a link's title and https address in one dialog.
 class _LinkDialog extends StatefulWidget {
   const _LinkDialog();
@@ -299,9 +471,11 @@ class _LinkDialogState extends State<_LinkDialog> {
 }
 
 class _ResourceRow extends StatelessWidget {
-  const _ResourceRow({required this.resource});
+  const _ResourceRow({required this.resource, required this.isFirst, required this.isLast});
 
   final LessonResource resource;
+  final bool isFirst;
+  final bool isLast;
 
   @override
   Widget build(BuildContext context) {
@@ -318,8 +492,23 @@ class _ResourceRow extends StatelessWidget {
         },
       ),
     };
+    final cubit = context.read<LessonEditorCubit>();
+    Future<void> run(Future<ApiFailure?> action) async {
+      final failure = await action;
+      if (failure != null && context.mounted) showFailure(context, failure);
+    }
+
     return ListTile(
       contentPadding: EdgeInsets.zero,
+      onTap:
+          resource.type == ResourceType.document
+              ? () => openDownloadedFile(
+                context,
+                files: context.read<FileGateway>(),
+                fileName: resource.fileName ?? '${resource.title}.pdf',
+                download: () => cubit.download(resource.id),
+              )
+              : null,
       leading: Icon(icon, color: AppColors.primary),
       title: Text(resource.title),
       subtitle: Text(
@@ -332,21 +521,36 @@ class _ResourceRow extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (resource.isRequired) AppStatusChip(label: l10n.resourceRequired, tone: StatusTone.info),
-          IconButton(
-            tooltip: l10n.actionDelete,
-            icon: const Icon(Icons.delete_outline_rounded, color: AppColors.error),
-            onPressed: () async {
-              if (!await confirm(
-                context,
-                message: l10n.confirmDelete(resource.title),
-                confirmLabel: l10n.actionDelete,
-              )) {
-                return;
-              }
-              if (!context.mounted) return;
-              final ApiFailure? failure = await context.read<LessonEditorCubit>().deleteResource(resource.id);
-              if (failure != null && context.mounted) showFailure(context, failure);
-            },
+          PopupMenuButton<VoidCallback>(
+            tooltip: MaterialLocalizations.of(context).showMenuTooltip,
+            onSelected: (action) => action(),
+            itemBuilder:
+                (_) => [
+                  if (!isFirst)
+                    PopupMenuItem(
+                      value: () => run(cubit.shiftResource(resource.id, -1)),
+                      child: Text(l10n.actionMoveUp),
+                    ),
+                  if (!isLast)
+                    PopupMenuItem(
+                      value: () => run(cubit.shiftResource(resource.id, 1)),
+                      child: Text(l10n.actionMoveDown),
+                    ),
+                  PopupMenuItem(
+                    value: () async {
+                      if (!await confirm(
+                            context,
+                            message: l10n.confirmDelete(resource.title),
+                            confirmLabel: l10n.actionDelete,
+                          ) ||
+                          !context.mounted) {
+                        return;
+                      }
+                      await run(cubit.deleteResource(resource.id));
+                    },
+                    child: Text(l10n.actionDelete, style: const TextStyle(color: AppColors.error)),
+                  ),
+                ],
           ),
         ],
       ),

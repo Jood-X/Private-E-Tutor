@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../../../core/api/api_client.dart';
 import '../../../core/api/api_result.dart';
 import '../../../core/api/paged.dart';
@@ -101,6 +103,10 @@ class LearningApiRepository implements LearningRepository {
   @override
   Future<ApiResult<LessonDetail>> getLesson(String lessonId) =>
       _client.get('$_base/learning/lessons/$lessonId', (data) => LessonDetail.fromJson(data! as Map<String, dynamic>));
+
+  @override
+  Future<ApiResult<Uint8List>> downloadDocument(String resourceId) =>
+      _client.download('/api/v1/resources/$resourceId/file');
 
   @override
   Future<ApiResult<VideoPlayback>> getPlayback(String resourceId) => _client.get(

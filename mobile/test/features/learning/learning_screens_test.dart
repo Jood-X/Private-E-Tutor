@@ -8,6 +8,7 @@ import 'package:etutor_app/features/learning/views/teacher_profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/fake_assignment_repositories.dart';
 import '../../helpers/fake_content_repositories.dart';
 import '../../helpers/pump_screen.dart';
 
@@ -88,8 +89,9 @@ void main() {
     expect(find.text('20 min'), findsOneWidget);
   });
 
-  testWidgets('lesson links open externally; PDFs say viewing is coming soon', (tester) async {
+  testWidgets('lesson links open externally; PDFs download and open in the device viewer', (tester) async {
     final opened = <Uri>[];
+    final files = FakeFileGateway();
     await pumpScreen(
       tester,
       StudentLessonScreen(
@@ -99,6 +101,7 @@ void main() {
           opened.add(uri);
           return true;
         },
+        files: files,
       ),
     );
     expect(find.text('F = ma'), findsOneWidget);
@@ -109,6 +112,7 @@ void main() {
 
     await tester.tap(find.text('Worksheet'));
     await tester.pumpAndSettle();
-    expect(find.text('Viewing PDFs in the app is coming soon.'), findsOneWidget);
+    expect(learning.downloads, hasLength(1));
+    expect(files.opened, hasLength(1));
   });
 }

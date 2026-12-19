@@ -149,6 +149,17 @@ public sealed class SchedulingController(AvailabilityService availability, Booki
         return FromResult(await availability.ForStudentsAsync(teacherId, cancellationToken));
     }
 
+    /// <summary>When each requested weekly lesson first happens (UTC), for showing it in the student's own time.</summary>
+    [Authorize(Policy = Policies.Student)]
+    [HttpPost("learning/bookings/preview")]
+    [ProducesResponseType<ApiResponse<IReadOnlyList<BookingSlotPreviewDto>>>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<BookingSlotPreviewDto>>>> PreviewBooking(
+        CreateBookingRequest request, CancellationToken cancellationToken)
+    {
+        NoStore();
+        return FromResult(await bookings.PreviewAsync(request, cancellationToken));
+    }
+
     [Authorize(Policy = Policies.Student)]
     [HttpPost("learning/bookings")]
     [ProducesResponseType<ApiResponse<BookingRequestDto>>(StatusCodes.Status201Created)]

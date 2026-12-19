@@ -27,6 +27,10 @@ class StudentSchedulingApiRepository implements StudentSchedulingRepository {
   );
 
   @override
+  Future<ApiResult<List<SlotPreview>>> preview(NewBooking booking) =>
+      _client.post('/api/v1/learning/bookings/preview', booking.toJson(), (data) => _list(data, SlotPreview.fromJson));
+
+  @override
   Future<ApiResult<List<BookingRequest>>> myRequests() =>
       _client.get('/api/v1/learning/bookings', (data) => _list(data, BookingRequest.fromJson));
 
@@ -73,11 +77,17 @@ class TeacherSchedulingApiRepository implements TeacherSchedulingRepository {
       }, _availability);
 
   @override
-  Future<ApiResult<TimeOff>> addTimeOff(DateTime start, DateTime end, {String? reason}) => _client.post(
-    '$_base/time-off',
-    {'startUtc': start.toUtc().toIso8601String(), 'endUtc': end.toUtc().toIso8601String(), 'reason': reason},
-    (data) => TimeOff.fromJson(data! as Map<String, dynamic>),
-  );
+  Future<ApiResult<TimeOff>> addTimeOff(
+    DateTime start,
+    DateTime end, {
+    String? reason,
+    bool cancelCoveredLessons = false,
+  }) => _client.post('$_base/time-off', {
+    'startUtc': start.toUtc().toIso8601String(),
+    'endUtc': end.toUtc().toIso8601String(),
+    'reason': reason,
+    'cancelCoveredLessons': cancelCoveredLessons,
+  }, (data) => TimeOff.fromJson(data! as Map<String, dynamic>));
 
   @override
   Future<ApiResult<bool>> deleteTimeOff(String timeOffId) =>

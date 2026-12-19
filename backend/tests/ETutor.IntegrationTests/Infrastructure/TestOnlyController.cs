@@ -14,6 +14,10 @@ public sealed class TestOnlyController : ApiControllerBase
     [HttpGet("throw")]
     public IActionResult Throw() => throw new InvalidOperationException(SecretDetail + Request.Path);
 
+    /// <summary>The client address the API sees (after any forwarded-headers processing).</summary>
+    [HttpGet("client-ip")]
+    public ActionResult<ApiResponse<string>> ClientIp() => OkResponse(HttpContext.Connection.RemoteIpAddress?.ToString() ?? "none");
+
     [HttpPost("echo")]
     public ActionResult<ApiResponse<EchoRequest>> Echo(EchoRequest request) => OkResponse(request);
 }

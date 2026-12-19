@@ -142,8 +142,19 @@ localized messages**; codes are never renamed once published. They're defined in
 | GET | `/api/v1/learning/courses/{id}/performance` | Student (approved) | My results by topic, weakest first (`no-store`, D32) |
 | GET | `/api/v1/teacher/courses/{id}/performance` | Teacher (owner) | Each topic across approved students, and each student with their weakest topic (`no-store`) |
 | GET | `/api/v1/teacher/courses/{id}/performance/students/{studentId}` | Teacher (owner) | One approved student's results by topic; 404 `enrollment.not_found` otherwise |
+| POST | `/api/v1/auth/password/forgot` | Anyone | Emails a reset code if the account exists; always 202 (D35) |
+| POST | `/api/v1/auth/password/reset` | Anyone | `email`, `code`, `newPassword`; 204, every session signed out; 400 `auth.invalid_code` / `auth.weak_password` |
+| GET | `/api/v1/me/export` | Signed in | Everything stored about the caller (`no-store`, D38) |
+| POST | `/api/v1/me/delete` | Signed in | `password`; erases the account (D38); 204; 400 `auth.invalid_credentials` |
+| POST | `/api/v1/me/guardian-consent` | Student | `guardianEmail`; emails a new consent link; 202; 422 `auth.try_again_later` |
+| GET, POST | `/consent/{token}` | Anyone with the link | HTML page where a guardian agrees (not part of `/api/v1`) |
+| POST | `/api/v1/me/email/verify` | Signed in | `code`; returns the profile with `emailVerified: true`; 400 `auth.invalid_code` |
+| POST | `/api/v1/me/email/verification-code` | Signed in | Emails a new code; 202; 422 `auth.try_again_later` within a minute |
+| POST | `/api/v1/learning/bookings/preview` | Student | Same body as a request; returns each slot's first lesson in UTC (`firstStartUtc`); nothing is saved |
+| PUT | `/api/v1/teacher/resources/{id}/position` | Teacher (owner) | Move a lesson resource (`position`, 0-based, clamped) |
+| PUT | `/api/v1/teacher/topics/{id}` | Teacher (owner) | Rename a topic; 409 `assessment.topic_exists` |
 | GET, PUT | `/api/v1/teacher/availability` | Teacher | Weekly hours (`day`, `start`, `end`) and time off; PUT replaces the hours; 400 `booking.invalid_availability` |
-| POST, DELETE | `/api/v1/teacher/time-off` (`/{id}` to delete) | Teacher | Time off (`startUtc`, `endUtc`, optional reason) |
+| POST, DELETE | `/api/v1/teacher/time-off` (`/{id}` to delete) | Teacher | Time off (`startUtc`, `endUtc`, optional reason, `cancelCoveredLessons`); returns `cancelledLessons` |
 | GET | `/api/v1/teachers/{teacherId}/availability` | Student | Verified teacher's hours, time zone, accepting flag and weekly booked times |
 | POST, GET | `/api/v1/learning/bookings` | Student | Ask for weekly lessons (D33); 422 `booking.outside_availability` / `booking.not_accepting_students`, 409 `booking.already_requested` |
 | POST | `/api/v1/learning/bookings/{id}/withdraw` | Student (owner) | Withdraw a pending request; 422 `booking.not_pending` |
@@ -154,6 +165,8 @@ localized messages**; codes are never renamed once published. They're defined in
 | POST | `/api/v1/teacher/sessions/{id}/reschedule` | Teacher (owner) | Move to `startUtc` on the 15-minute grid; 409 `booking.slot_unavailable` |
 | POST | `/api/v1/learning/recurring-bookings/{id}/end`, `/api/v1/teacher/recurring-bookings/{id}/end` | Participant | End a series; future sessions are cancelled |
 | GET | `/api/v1/resources/{id}/playback` | Owner teacher or approved student | Provider and video ID for the in-app player (`no-store`) |
+
+Lesson progress (`/learning/lessons/{id}/open`, `/complete`, resource progress) now also returns `quizzes`: each quiz or exam attached to the lesson with `done` (D36).
 
 ### Authentication
 

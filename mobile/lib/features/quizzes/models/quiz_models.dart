@@ -362,15 +362,44 @@ class BankQuestion extends Equatable {
 
 /// A teacher-defined tag for questions in one course; results are grouped by it (performance by topic).
 class Topic extends Equatable {
-  const Topic({required this.id, required this.name});
+  const Topic({required this.id, required this.name, this.questionCount = 0});
 
-  factory Topic.fromJson(Map<String, dynamic> json) => Topic(id: json['id'] as String, name: json['name'] as String);
+  factory Topic.fromJson(Map<String, dynamic> json) =>
+      Topic(id: json['id'] as String, name: json['name'] as String, questionCount: json['questionCount'] as int? ?? 0);
 
   final String id;
   final String name;
 
+  /// Active questions in the bank with this topic.
+  final int questionCount;
+
   @override
-  List<Object?> get props => [id, name];
+  List<Object?> get props => [id, name, questionCount];
+}
+
+/// Which attempt counts when several are allowed.
+enum AttemptScoring {
+  highest('Highest'),
+  latest('Latest');
+
+  const AttemptScoring(this.apiName);
+
+  final String apiName;
+
+  static AttemptScoring fromName(String? name) => name == 'Latest' ? latest : highest;
+}
+
+/// A lesson a quiz can belong to (shown as "Unit · Lesson").
+class LessonOption extends Equatable {
+  const LessonOption({required this.id, required this.unitId, required this.title, required this.unitTitle});
+
+  final String id;
+  final String unitId;
+  final String title;
+  final String unitTitle;
+
+  @override
+  List<Object?> get props => [id, unitId, title, unitTitle];
 }
 
 /// What the teacher fills in to create or edit a question.
@@ -455,6 +484,11 @@ class QuizSettings extends Equatable {
     this.reviewPolicy = ReviewPolicy.afterSubmit,
     this.shuffleQuestions = false,
     this.shuffleOptions = true,
+    this.unitId,
+    this.lessonId,
+    this.availableFrom,
+    this.dueAt,
+    this.attemptScoring = AttemptScoring.highest,
   });
 
   factory QuizSettings.fromJson(Map<String, dynamic> json) => QuizSettings(
@@ -467,6 +501,11 @@ class QuizSettings extends Equatable {
     reviewPolicy: ReviewPolicy.fromName(json['reviewPolicy'] as String?),
     shuffleQuestions: json['shuffleQuestions'] as bool? ?? false,
     shuffleOptions: json['shuffleOptions'] as bool? ?? true,
+    unitId: json['unitId'] as String?,
+    lessonId: json['lessonId'] as String?,
+    availableFrom: _utc(json['availableFromUtc']),
+    dueAt: _utc(json['dueAtUtc']),
+    attemptScoring: AttemptScoring.fromName(json['attemptScoring'] as String?),
   );
 
   final AssessmentKind kind;
@@ -479,20 +518,31 @@ class QuizSettings extends Equatable {
   final bool shuffleQuestions;
   final bool shuffleOptions;
 
+  /// The lesson (and its unit) this quiz belongs to; it then counts toward finishing the lesson (D36).
+  final String? unitId;
+  final String? lessonId;
+
+  /// When students can start (UTC); null means as soon as it is published.
+  final DateTime? availableFrom;
+
+  /// After this (UTC) no new attempts can start.
+  final DateTime? dueAt;
+  final AttemptScoring attemptScoring;
+
   Map<String, Object?> toJson() => {
     'kind': kind.apiName,
     'title': title.trim(),
     'instructions': instructions.trim(),
-    'unitId': null,
-    'lessonId': null,
+    'unitId': unitId,
+    'lessonId': lessonId,
     'timeLimitMinutes': timeLimitMinutes,
-    'availableFromUtc': null,
-    'dueAtUtc': null,
+    'availableFromUtc': availableFrom?.toUtc().toIso8601String(),
+    'dueAtUtc': dueAt?.toUtc().toIso8601String(),
     'maxAttempts': maxAttempts,
     'shuffleQuestions': shuffleQuestions,
     'shuffleOptions': shuffleOptions,
     'reviewPolicy': reviewPolicy.apiName,
-    'attemptScoring': 'Highest',
+    'attemptScoring': attemptScoring.apiName,
     'passingPercent': passingPercent,
   };
 
@@ -507,6 +557,11 @@ class QuizSettings extends Equatable {
     reviewPolicy,
     shuffleQuestions,
     shuffleOptions,
+    unitId,
+    lessonId,
+    availableFrom,
+    dueAt,
+    attemptScoring,
   ];
 }
 
@@ -623,4 +678,10 @@ abstract interface class TeacherQuizRepository {
 
   /// Adds a topic; 409 `assessment.topic_exists` when the name is taken.
   Future<ApiResult<Topic>> createTopic(String courseId, String name);
+
+  /// 409 `assessment.topic_exists` when the course already has a topic with that name.
+  Future<ApiResult<Topic>> renameTopic(String topicId, String name);
+
+  /// The topic's questions stay in the bank without a topic.
+  Future<ApiResult<void>> deleteTopic(String topicId);
 }

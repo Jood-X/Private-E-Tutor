@@ -1,5 +1,121 @@
 # Progress
 
+## Phase 7a.4: Personal data and catalog (2026-12-19)
+
+### Implemented and tested
+* Data export (`GET /me/export`): profile, enrollments with lessons completed, quiz attempts, submissions, lesson
+  requests, lessons and courses taught; the app saves it as `etutor-my-data.json` where the user chooses (D38).
+* Account deletion (`POST /me/delete`, password required): sign-in data, names and free text erased, uploaded
+  submission files deleted, open requests and future lessons ended, published courses archived, sessions revoked;
+  grades and attempts stay, anonymised; the email can be used again.
+* Guardian consent for under-18 students: sign-up asks; the guardian gets an email (student's language) with a link to
+  a plain page in the API (`/consent/{token}`, strict CSP, POST to agree); until then joining courses and booking
+  lessons return 422 `profile.guardian_consent_required`; the student can resend or change the address. Migration
+  `GuardianConsent` (new table, `IsMinor` on student profiles; existing students count as adults).
+* Tawjihi Grade 12 fields for 2026/2027 (Health; Science, Technology and Engineering; Languages, Humanities and
+  Social Sciences; Business) seeded by migration `TawjihiFields`, with Scientific/Literary kept as "previous system".
+* App: "Your data and account" screen (guardian status and resend, download, delete), Profile banner while consent is
+  pending, under-18 switch and guardian email at sign-up; the profile is re-read when the app returns to the
+  foreground, so a guardian's agreement (or a teacher's verification) shows without a restart.
+* `share_plus` was tried for the export and removed: its current version needs a newer Kotlin than the Android
+  project; `file_picker`'s "save as" is used instead.
+
+### Checks run
+| Check | Result |
+|---|---|
+| `scripts/check-all.ps1` | all passed: backend **191 unit + 135 integration** (+2 account data, +3 guardian consent, catalog test updated), mobile analyze clean, **181 tests** (+5 account data, +1 under-18 sign-up) |
+| Android emulator against the local API | new student "Sami" signed up as under 18: Grade 12 showed the four new fields and the two "previous system" streams; Profile showed the guardian banner; the guardian email's link opened the consent page in a browser, "I agree" showed "Thank you", and the app then showed "Agreed"; Download saved `etutor-my-data.json` to Downloads (valid JSON with the profile); Delete account asked for the password, signed out, and the account could no longer sign in |
+
+### Not verified on a device
+* The Arabic consent page and email (written and reviewed, not exercised by a test).
+* Teacher account deletion (covered by the service code path; not run end to end).
+
+## Phase 7a.3: Scheduling and videos (2026-12-19)
+
+### Implemented and tested
+* Schedule tab badge (D37): teachers see requests waiting for an answer; students see decisions made since they last
+  opened the Schedule tab (kept on the device per user). It refreshes on app start, return to the foreground and tab
+  switches; screen readers hear "N updates waiting".
+* Time off can cancel the lessons it covers (ticked by default) in one transaction; the app says how many were
+  cancelled (`cancelCoveredLessons` / `cancelledLessons`).
+* "Request again" on declined or withdrawn requests and ended series opens the booking form with the same days, times,
+  length and place (where still open).
+* The booking form shows "Your time: …" when the student's clock differs from the teacher's, from the server's first
+  lesson of each slot (new `POST /learning/bookings/preview`).
+* Linked videos are re-checked with YouTube once a day (`VideoRecheckService`), sharing a daily scheduler with the
+  file cleanup.
+
+### Checks run
+| Check | Result |
+|---|---|
+| `scripts/check-all.ps1` | backend **191 unit + 130 integration** passed (+1 time off and preview, +1 video re-check); the app step stopped at the format check (one test file edited after formatting); after formatting, app format check clean, analyze clean, **176 tests** passed (+6 scheduling updates) |
+| Android emulator against the local API | as Lina: a request declined through the API raised a "1" badge on Schedule after returning to the app ("1 update waiting" for screen readers); opening Schedule cleared it; the declined card showed the teacher's note and "Request again", which opened the form with Wednesday 4–5 PM; with the emulator set to London the summary added "Your time: Wednesday · 1:00 PM–2:00 PM" (Amman is 3 hours ahead) |
+
+### Not verified on a device
+* The teacher badge and the time-off option (widget and integration tests cover them).
+* A real YouTube deletion (the re-check is tested with a fake provider).
+
+## Phase 7a.2: Content and assessments (2026-12-18)
+
+### Implemented and tested
+* Lesson PDFs in the app: teachers pick a PDF (file picker), give it a title and say whether it is required; it
+  uploads with a progress bar and is malware-scanned (D35); teachers and students open PDFs in the device's viewer.
+* Lesson notes are Markdown (headings, bold, italic, lists, quotes, code, links) rendered by the app's own widget on
+  the `markdown` parser; raw HTML is shown as text; links open outside the app only if https. Each paragraph and list
+  item takes the direction of its own text, and so does the notes editor. Teachers get a formatting hint and a preview.
+* Course editor: edit course title, description and teaching language; edit unit title and description; move units,
+  lessons and resources up or down (new `PUT /teacher/resources/{id}/position`).
+* Assessments: rename and delete topics on a new Topics screen (new `PUT /teacher/topics/{id}`); quiz settings for the
+  lesson link, opening and due dates, and which attempt counts; per-question points and order in the quiz editor;
+  difficulty in the question form. The app used to send empty dates and lesson links when saving settings, wiping
+  them; it now keeps them.
+* A quiz or exam attached to a lesson counts toward finishing it (D36): `LessonCompletion` checks required resources
+  and attached quizzes (passed, when there is a pass mark), after resource progress and after quiz submission; lesson
+  progress lists the quizzes, and the student's lesson page shows them with "Done" / "To do".
+
+### Checks run
+| Check | Result |
+|---|---|
+| `scripts/check-all.ps1` | all passed: backend **191 unit + 128 integration** (+1 resource order, +1 lesson quiz completion, +1 topic rename), mobile analyze clean, **170 tests** (+7 content editing, +4 quiz settings, difficulty) |
+| Android emulator against the local API | teacher (Arabic): course details card, Markdown notes typed and previewed (bold, LTR paragraph and bullets inside the Arabic layout), notes saved; "Add PDF" opened the Android picker, the title was prefilled, the PDF uploaded and opened in the device's PDF viewer; student (English): notes rendered with bold and bullets, the PDF opened in the viewer, marking it done completed the lesson |
+
+### Not verified on a device
+* Moving units, lessons, resources and questions, topics, quiz settings dates and the lesson quiz list (widget and
+  integration tests cover them).
+
+## Phase 7a.1: Accounts, file safety and operations (2026-12-18)
+
+### Implemented and tested
+* Backend: email verification and password reset with emailed 6-digit codes (`AccountCode` table, migration
+  `20261218121206_AccountCodes`, `AccountCodeService`, D35): codes are hashed, single-use, valid 15 minutes,
+  5 attempts, one per minute; "forgot password" never reveals accounts; a reset signs out every session. Emails in
+  English or Arabic (the user's language), plain text and HTML, through `IEmailSender`: a local `.eml` folder in
+  development, SMTP in production (startup refuses otherwise). `MeDto.emailVerified`.
+* Backend: uploads are malware-scanned before storage (`IFileScanner`: ClamAV over clamd INSTREAM in production, an
+  EICAR-only test scanner in development; fail closed). A daily job removes unused uploaded files and stray bytes
+  after one day. `teachers list|verify|reject` server command (verification needs a confirmed email; logged).
+  Forwarded headers trusted from listed proxies only.
+* App: "Forgot password?" on sign-in (email carried over → code and new password → back to sign-in); a Profile banner
+  until the email is confirmed, with a code screen and a resend countdown; Edit profile (name, language, country with
+  its time zone), Study details (grade, stream, subjects within the curriculum) and Teaching profile (headline, bio,
+  accepting students); the Settings language is saved to the profile. 38 new EN/AR strings.
+* Fixes found on the way: the router re-ran redirects on every profile change, which reopened a screen the user had
+  just closed (now only on sign-in status or role changes); seven older Arabic messages used Arabic-Indic digits
+  (D15), now Western, with a test that keeps it so; emails inside Arabic sentences are isolated so punctuation stays
+  in place.
+
+### Checks run
+| Check | Result |
+|---|---|
+| `scripts/check-all.ps1` | all passed: backend **191 unit + 125 integration** (+9 scanner, +11 accounts, files, teachers, proxy), mobile analyze clean, **158 tests**; after the device fixes the app suite is **159** (+1 digits test) |
+| `teachers list all` against the dev database | lists the four teachers and flags the two with unconfirmed email |
+| Android emulator (Arabic, teacher) against the local API | Profile banner shown; "Send a new code" wrote an Arabic `.eml` (plain + HTML); entering its code confirmed the email and removed the banner; Teaching profile bio saved (server shows it); signed out, "Forgot password?" carried the email over, the emailed code and a new password reset it, and the new password signed in |
+
+### Not verified on a device
+* Edit profile, study details and the Settings language sync (covered by widget tests).
+* ClamAV itself (the protocol is tested against a stand-in server; a real clamd needs Docker, see setup.md) and SMTP
+  delivery through a real provider (needs the owner's account).
+
 ## Phase 6: Scheduling (2026-12-16)
 
 ### Implemented and tested

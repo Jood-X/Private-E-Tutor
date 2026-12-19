@@ -8,13 +8,20 @@ import '../../helpers/fake_auth_repository.dart';
 import '../../helpers/test_app.dart';
 
 Future<void> _tapText(WidgetTester tester, String text) async {
-  await tester.ensureVisible(find.text(text).last);
-  await tester.tap(find.text(text).last);
+  // Scroll until the text can really be tapped (lists build lazily; a pinned button can cover the end).
+  final target = find.text(text).hitTestable();
+  if (target.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(target, 100, scrollable: find.byType(Scrollable).first);
+  }
+  await tester.tap(target.last);
   await tester.pumpAndSettle();
 }
 
 Future<void> _enter(WidgetTester tester, String label, String value) async {
   final field = find.descendant(of: find.bySemanticsLabel(label), matching: find.byType(TextField));
+  if (field.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(field, 100, scrollable: find.byType(Scrollable).first);
+  }
   await tester.enterText(field.first, value);
 }
 
@@ -60,6 +67,31 @@ void main() {
     await _tapText(tester, 'Profile');
     expect(find.text('Hello, Lina'), findsOneWidget);
     expect(app.tokens.current, tokensA);
+  });
+
+  testWidgets('a student under 18 gives a parent\'s email at sign-up', (tester) async {
+    final app = await TestApp.pump(tester);
+    await _tapText(tester, "I'm a student");
+    await _tapText(tester, 'Jordan');
+    await _tapText(tester, 'Jordanian Tawjihi');
+    await _tapText(tester, 'Continue');
+    await _tapText(tester, 'Grade 12');
+    await _tapText(tester, 'Scientific');
+    await _tapText(tester, 'Physics');
+    await _tapText(tester, 'Continue');
+
+    await _enter(tester, 'Your name', 'Lina');
+    await _enter(tester, 'Email', 'lina@etutor.test');
+    await _enter(tester, 'Password', 'Correct-horse-42');
+    await _tapText(tester, "I'm under 18");
+    await _tapText(tester, 'Create account');
+    expect(app.auth.lastStudentRegistration, isNull, reason: "the parent's email is required");
+
+    await _enter(tester, "Parent's or guardian's email", 'mother@example.com');
+    await _tapText(tester, 'Create account');
+
+    final sent = app.auth.lastStudentRegistration!;
+    expect((sent.isMinor, sent.guardianEmail), (true, 'mother@example.com'));
   });
 
   testWidgets('step 2 requires a stream when the curriculum has streams', (tester) async {

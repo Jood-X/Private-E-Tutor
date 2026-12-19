@@ -2,20 +2,24 @@ import 'package:etutor_app/app/app.dart';
 import 'package:etutor_app/app/dependencies.dart';
 import 'package:etutor_app/app/routes.dart';
 import 'package:etutor_app/core/auth/token_store.dart';
+import 'package:etutor_app/features/account/models/account_repository.dart';
 import 'package:etutor_app/features/auth/controllers/session_cubit.dart';
 import 'package:etutor_app/features/auth/controllers/sign_in_cubit.dart';
 import 'package:etutor_app/features/auth/controllers/student_signup_cubit.dart';
 import 'package:etutor_app/features/auth/controllers/study_details_cubit.dart';
 import 'package:etutor_app/features/auth/controllers/teacher_signup_cubit.dart';
+import 'package:etutor_app/features/auth/models/auth_repository.dart';
 import 'package:etutor_app/features/onboarding/controllers/curriculum_selection_cubit.dart';
 import 'package:etutor_app/features/onboarding/models/catalog_models.dart';
 import 'package:etutor_app/features/onboarding/models/catalog_repository.dart';
+import 'package:etutor_app/features/scheduling/data/seen_decisions_store.dart';
 import 'package:etutor_app/features/settings/controllers/language_cubit.dart';
 import 'package:etutor_app/features/settings/data/language_preferences.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fake_account_repository.dart';
 import 'fake_assignment_repositories.dart';
 import 'fake_auth_repository.dart';
 import 'fake_catalog_repository.dart';
@@ -38,6 +42,7 @@ class TestApp {
     this.files,
     this.tokens,
     this.session,
+    this.account,
   );
 
   final FakeAuthRepository auth;
@@ -51,6 +56,7 @@ class TestApp {
   final FakeFileGateway files;
   final InMemoryTokenStore tokens;
   final SessionCubit session;
+  final FakeAccountRepository account;
 
   static Future<TestApp> pump(
     WidgetTester tester, {
@@ -68,6 +74,8 @@ class TestApp {
     FakeStudentSchedulingRepository? scheduling,
     FakeTeacherSchedulingRepository? teacherScheduling,
     FakeFileGateway? files,
+    FakeAccountRepository? account,
+    SeenDecisionsStore? seenDecisions,
     bool restoreSession = true,
   }) async {
     SharedPreferences.setMockInitialValues({if (savedLanguage != null) 'settings.language': savedLanguage});
@@ -85,10 +93,14 @@ class TestApp {
     final fileGateway = files ?? FakeFileGateway();
     final tokens = InMemoryTokenStore();
     final session = SessionCubit(repository: authRepository, tokenStore: tokens);
+    final accountRepository = account ?? FakeAccountRepository();
 
     final locator =
         GetIt.asNewInstance()
           ..registerSingleton(session)
+          ..registerSingleton<AuthRepository>(authRepository)
+          ..registerSingleton<AccountRepository>(accountRepository)
+          ..registerSingleton<SeenDecisionsStore>(seenDecisions ?? MemorySeenDecisionsStore())
           ..registerSingleton<CatalogRepository>(catalogRepository)
           ..registerFactory(() => CurriculumSelectionCubit(catalogRepository))
           ..registerFactory(() => SignInCubit(repository: authRepository, session: session))
@@ -99,6 +111,7 @@ class TestApp {
           ..registerFactoryParam<StudyDetailsCubit, Curriculum, void>(
             (curriculum, _) => StudyDetailsCubit(repository: catalogRepository, curriculum: curriculum),
           );
+    registerAccountControllers(locator);
     registerContentControllers(
       locator,
       teaching: teachingRepository,
@@ -136,6 +149,7 @@ class TestApp {
       fileGateway,
       tokens,
       session,
+      accountRepository,
     );
   }
 }

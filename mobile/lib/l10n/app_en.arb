@@ -556,10 +556,6 @@
   "@resourcesEmpty": {
     "description": "Empty state."
   },
-  "pdfUploadSoon": "Uploading PDFs from the app is coming soon.",
-  "@pdfUploadSoon": {
-    "description": "Info note."
-  },
   "resourceDocument": "PDF document",
   "@resourceDocument": {
     "description": "Resource type."
@@ -690,10 +686,6 @@
   "actionOpen": "Open",
   "@actionOpen": {
     "description": "Open a link."
-  },
-  "pdfViewerSoon": "Viewing PDFs in the app is coming soon.",
-  "@pdfViewerSoon": {
-    "description": "Info note."
   },
   "decisionNoteFromTeacher": "Teacher's note: {note}",
   "@decisionNoteFromTeacher": {
@@ -2403,5 +2395,549 @@
   "errorBookingInvalidTime": "Choose a time in the future.",
   "@errorBookingInvalidTime": {
     "description": "booking.invalid_time"
+  },
+  "validationCode": "Enter the 6-digit code from the email.",
+  "@validationCode": {
+    "description": "Inline error: the code is not 6 digits."
+  },
+  "accountForgotLink": "Forgot password?",
+  "@accountForgotLink": {
+    "description": "Link on the sign-in screen."
+  },
+  "accountForgotTitle": "Reset your password",
+  "@accountForgotTitle": {
+    "description": "Forgot password, step 1 title."
+  },
+  "accountForgotSubtitle": "Enter your account's email. We'll send you a 6-digit code.",
+  "@accountForgotSubtitle": {
+    "description": "Forgot password, step 1 subtitle."
+  },
+  "accountSendCode": "Send code",
+  "@accountSendCode": {
+    "description": "Forgot password, step 1 button."
+  },
+  "accountResetTitle": "Choose a new password",
+  "@accountResetTitle": {
+    "description": "Forgot password, step 2 title."
+  },
+  "accountCodeSentTo": "If ⁨{email}⁩ has an account, we sent a code to it. It expires in 15 minutes.",
+  "@accountCodeSentTo": {
+    "description": "Subtitle after a code is sent. Must not reveal whether the account exists.",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "lina@example.com"
+      }
+    }
+  },
+  "accountCodeLabel": "Code from the email",
+  "@accountCodeLabel": {
+    "description": "Label of the 6-digit code field."
+  },
+  "accountCodeHelper": "Check your spam folder if you cannot find it.",
+  "@accountCodeHelper": {
+    "description": "Helper under the code field."
+  },
+  "accountNewPassword": "New password",
+  "@accountNewPassword": {
+    "description": "Label of the new password field."
+  },
+  "accountSetPassword": "Set new password",
+  "@accountSetPassword": {
+    "description": "Forgot password, step 2 button."
+  },
+  "accountPasswordChanged": "Password changed. Sign in with your new password.",
+  "@accountPasswordChanged": {
+    "description": "Message after a successful reset."
+  },
+  "accountResendCode": "Send a new code",
+  "@accountResendCode": {
+    "description": "Button to email another code."
+  },
+  "accountResendIn": "Send a new code in {seconds} s",
+  "@accountResendIn": {
+    "description": "Disabled resend button with countdown.",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "42"
+      }
+    }
+  },
+  "accountCodeResent": "We sent a new code.",
+  "@accountCodeResent": {
+    "description": "Message after resending a code."
+  },
+  "accountUseAnotherEmail": "Use a different email",
+  "@accountUseAnotherEmail": {
+    "description": "Go back to the email step."
+  },
+  "accountVerifyBanner": "Confirm your email. We sent a code to ⁨{email}⁩.",
+  "@accountVerifyBanner": {
+    "description": "Profile banner while the email is not confirmed.",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "lina@example.com"
+      }
+    }
+  },
+  "accountEnterCode": "Enter code",
+  "@accountEnterCode": {
+    "description": "Button in the email banner."
+  },
+  "accountVerifyTitle": "Confirm your email",
+  "@accountVerifyTitle": {
+    "description": "Email verification screen title."
+  },
+  "accountVerifySubmit": "Confirm email",
+  "@accountVerifySubmit": {
+    "description": "Email verification button."
+  },
+  "accountEmailVerified": "Your email is confirmed.",
+  "@accountEmailVerified": {
+    "description": "Message after verifying."
+  },
+  "accountEditProfile": "Edit profile",
+  "@accountEditProfile": {
+    "description": "Profile row and screen title: name, language, country."
+  },
+  "accountEditTeaching": "Teaching profile",
+  "@accountEditTeaching": {
+    "description": "Teacher row and screen title: headline, bio, accepting students."
+  },
+  "accountEditStudy": "Study details",
+  "@accountEditStudy": {
+    "description": "Student row and screen title: grade, stream, subjects."
+  },
+  "accountSave": "Save",
+  "@accountSave": {
+    "description": "Save button on profile forms."
+  },
+  "accountSaved": "Saved.",
+  "@accountSaved": {
+    "description": "Message after saving a profile form."
+  },
+  "accountTimeZoneNote": "Times are shown in {zone}.",
+  "@accountTimeZoneNote": {
+    "description": "Shows the time zone that follows the chosen country.",
+    "placeholders": {
+      "zone": {
+        "type": "String",
+        "example": "Asia/Amman"
+      }
+    }
+  },
+  "accountCountryStudyNote": "Your curriculum must be offered in the new country. If it is not, change your study details first.",
+  "@accountCountryStudyNote": {
+    "description": "Note when a student picks another country."
+  },
+  "accountBio": "About you",
+  "@accountBio": {
+    "description": "Label of the teacher bio field."
+  },
+  "accountBioHelper": "Your experience and how you teach. Students see this on your profile.",
+  "@accountBioHelper": {
+    "description": "Helper under the bio field."
+  },
+  "accountAccepting": "Accepting new students",
+  "@accountAccepting": {
+    "description": "Teacher switch label."
+  },
+  "accountAcceptingHelper": "When off, students can still see your courses but cannot ask to join or book lessons.",
+  "@accountAcceptingHelper": {
+    "description": "Teacher switch helper."
+  },
+  "accountCurriculumMissing": "Your curriculum is no longer offered in your country, so it cannot be edited here.",
+  "@accountCurriculumMissing": {
+    "description": "Study editor when the curriculum is not found."
+  },
+  "errorInvalidCode": "The code is wrong or has expired. Check it or ask for a new one.",
+  "@errorInvalidCode": {
+    "description": "auth.invalid_code"
+  },
+  "errorTryAgainLater": "A code was sent a moment ago. Wait a minute before asking again.",
+  "@errorTryAgainLater": {
+    "description": "auth.try_again_later"
+  },
+  "errorFileInfected": "This file looks unsafe, so it was not uploaded. Check it with an antivirus and try another file.",
+  "@errorFileInfected": {
+    "description": "file.infected"
+  },
+  "errorScanUnavailable": "Files can't be checked right now. Try again in a few minutes.",
+  "@errorScanUnavailable": {
+    "description": "file.scan_unavailable"
+  },
+  "accountVerifySentTo": "We sent a 6-digit code to ⁨{email}⁩. It expires in 15 minutes.",
+  "@accountVerifySentTo": {
+    "description": "Subtitle of the email verification screen (signed in).",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "lina@example.com"
+      }
+    }
+  },
+  "addPdf": "Add PDF",
+  "@addPdf": {
+    "description": "Lesson editor: upload a PDF resource."
+  },
+  "fieldDocumentTitle": "Title",
+  "@fieldDocumentTitle": {
+    "description": "Title of an uploaded PDF."
+  },
+  "documentRequired": "Students must open it to finish the lesson",
+  "@documentRequired": {
+    "description": "Checkbox when adding a PDF."
+  },
+  "actionUpload": "Upload",
+  "@actionUpload": {
+    "description": "Button that uploads a file."
+  },
+  "uploadProgress": "Uploading… {percent}%",
+  "@uploadProgress": {
+    "description": "Upload progress.",
+    "placeholders": {
+      "percent": {
+        "type": "int",
+        "example": "42"
+      }
+    }
+  },
+  "uploadChecking": "Checking the file…",
+  "@uploadChecking": {
+    "description": "After the upload, while the server checks the file."
+  },
+  "notesWrite": "Write",
+  "@notesWrite": {
+    "description": "Notes editor: edit mode."
+  },
+  "notesPreview": "Preview",
+  "@notesPreview": {
+    "description": "Notes editor: preview mode."
+  },
+  "notesPreviewEmpty": "Nothing to preview yet.",
+  "@notesPreviewEmpty": {
+    "description": "Preview of empty notes."
+  },
+  "notesFormattingHelp": "Formatting: # Heading, **bold**, *italic*, - list item, 1. numbered item, [link](https://…)",
+  "@notesFormattingHelp": {
+    "description": "Help under the lesson notes field (Markdown)."
+  },
+  "actionMoveUp": "Move up",
+  "@actionMoveUp": {
+    "description": "Reorder: move one place earlier."
+  },
+  "actionMoveDown": "Move down",
+  "@actionMoveDown": {
+    "description": "Reorder: move one place later."
+  },
+  "courseDetailsTitle": "Course details",
+  "@courseDetailsTitle": {
+    "description": "Course editor card and dialog title."
+  },
+  "courseNoDescription": "No description yet. Students see it before they ask to join.",
+  "@courseNoDescription": {
+    "description": "Course without a description."
+  },
+  "courseTaughtIn": "Taught in {language}",
+  "@courseTaughtIn": {
+    "description": "Course teaching language.",
+    "placeholders": {
+      "language": {
+        "type": "String",
+        "example": "Arabic"
+      }
+    }
+  },
+  "editUnit": "Edit unit",
+  "@editUnit": {
+    "description": "Unit edit dialog title."
+  },
+  "actionClear": "Clear",
+  "@actionClear": {
+    "description": "Clears a value (e.g. a date)."
+  },
+  "quizDueAfterOpens": "The due date must be after the opening date.",
+  "@quizDueAfterOpens": {
+    "description": "Quiz settings validation."
+  },
+  "quizCountedAttempt": "Which attempt counts",
+  "@quizCountedAttempt": {
+    "description": "Quiz settings: attempt scoring."
+  },
+  "quizCountBest": "Best attempt",
+  "@quizCountBest": {
+    "description": "Attempt scoring: highest."
+  },
+  "quizCountLatest": "Latest attempt",
+  "@quizCountLatest": {
+    "description": "Attempt scoring: latest."
+  },
+  "quizLessonLabel": "Part of a lesson",
+  "@quizLessonLabel": {
+    "description": "Quiz settings: lesson link."
+  },
+  "quizLessonHelp": "Students must take it (and pass, if it has a pass mark) to finish the lesson.",
+  "@quizLessonHelp": {
+    "description": "Help under the lesson link."
+  },
+  "quizNoLesson": "Not part of a lesson",
+  "@quizNoLesson": {
+    "description": "Lesson link: none."
+  },
+  "quizOpens": "Opens",
+  "@quizOpens": {
+    "description": "Quiz availability start."
+  },
+  "quizOpensAnyTime": "As soon as it is published",
+  "@quizOpensAnyTime": {
+    "description": "No start date."
+  },
+  "quizNoDueDate": "No due date",
+  "@quizNoDueDate": {
+    "description": "No due date."
+  },
+  "quizPointsTitle": "Points for this question",
+  "@quizPointsTitle": {
+    "description": "Dialog title."
+  },
+  "quizChangePoints": "Change points",
+  "@quizChangePoints": {
+    "description": "Question menu item."
+  },
+  "topicsManage": "Question topics",
+  "@topicsManage": {
+    "description": "Entry to the topics screen."
+  },
+  "topicsTitle": "Question topics",
+  "@topicsTitle": {
+    "description": "Topics screen title."
+  },
+  "topicsHint": "Topics group your questions, so performance by topic shows where students need help.",
+  "@topicsHint": {
+    "description": "Topics screen intro."
+  },
+  "topicsEmpty": "No topics yet.",
+  "@topicsEmpty": {
+    "description": "Topics screen empty."
+  },
+  "topicRename": "Rename",
+  "@topicRename": {
+    "description": "Rename topic."
+  },
+  "topicQuestionCount": "{count, plural, =0{No questions} =1{1 question} other{{count} questions}}",
+  "@topicQuestionCount": {
+    "description": "Questions in a topic.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "topicDeleteConfirm": "Delete \"{name}\"? Its questions stay in the bank without a topic.",
+  "@topicDeleteConfirm": {
+    "description": "Confirm topic delete.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Forces"
+      }
+    }
+  },
+  "lessonQuizzesTitle": "Quizzes",
+  "@lessonQuizzesTitle": {
+    "description": "Student lesson: attached quizzes heading."
+  },
+  "lessonQuizzesHint": "Take these to finish the lesson.",
+  "@lessonQuizzesHint": {
+    "description": "Student lesson: quizzes hint."
+  },
+  "lessonQuizPassMark": "Pass mark {percent}%",
+  "@lessonQuizPassMark": {
+    "description": "Quiz pass mark.",
+    "placeholders": {
+      "percent": {
+        "type": "int",
+        "example": "50"
+      }
+    }
+  },
+  "lessonQuizToDo": "To do",
+  "@lessonQuizToDo": {
+    "description": "Quiz not done yet."
+  },
+  "questionDifficulty": "Difficulty",
+  "@questionDifficulty": {
+    "description": "Question form: difficulty."
+  },
+  "difficultyEasy": "Easy",
+  "@difficultyEasy": {
+    "description": "Difficulty."
+  },
+  "difficultyMedium": "Medium",
+  "@difficultyMedium": {
+    "description": "Difficulty."
+  },
+  "difficultyHard": "Hard",
+  "@difficultyHard": {
+    "description": "Difficulty."
+  },
+  "scheduleBadge": "{count, plural, =1{1 update waiting} other{{count} updates waiting}}",
+  "@scheduleBadge": {
+    "description": "Screen-reader label of the Schedule tab badge (requests to answer or new decisions).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "bookingYourTime": "Your time: {time}",
+  "@bookingYourTime": {
+    "description": "Booking summary: the lesson in the student's own time zone.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "Sunday · 3:00 PM–4:00 PM"
+      }
+    }
+  },
+  "bookingRequestAgain": "Request again",
+  "@bookingRequestAgain": {
+    "description": "Starts a new request with the same times."
+  },
+  "timeOffCancelLessons": "Cancel my lessons during this time",
+  "@timeOffCancelLessons": {
+    "description": "Time off option."
+  },
+  "timeOffCancelLessonsHint": "Students see them as cancelled, with your reason.",
+  "@timeOffCancelLessonsHint": {
+    "description": "Time off option hint."
+  },
+  "timeOffCancelledLessons": "{count, plural, =1{1 lesson cancelled} other{{count} lessons cancelled}}",
+  "@timeOffCancelledLessons": {
+    "description": "After adding time off.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "signupUnder18": "I'm under 18",
+  "@signupUnder18": {
+    "description": "Sign-up switch."
+  },
+  "signupUnder18Hint": "A parent or guardian will be asked to agree before you join courses or book lessons.",
+  "@signupUnder18Hint": {
+    "description": "Sign-up switch hint."
+  },
+  "guardianEmail": "Parent's or guardian's email",
+  "@guardianEmail": {
+    "description": "Field label."
+  },
+  "guardianEmailHelper": "We send them a link to agree. It must be their own address, not yours.",
+  "@guardianEmailHelper": {
+    "description": "Field helper."
+  },
+  "guardianTitle": "Parent or guardian",
+  "@guardianTitle": {
+    "description": "Card title."
+  },
+  "guardianPending": "Waiting",
+  "@guardianPending": {
+    "description": "Consent pending chip."
+  },
+  "guardianGiven": "Agreed",
+  "@guardianGiven": {
+    "description": "Consent given chip."
+  },
+  "guardianPendingHint": "You can browse, but you can join courses and book lessons only after they agree from the email we sent.",
+  "@guardianPendingHint": {
+    "description": "Pending explanation."
+  },
+  "guardianGivenHint": "Your parent or guardian agreed. You can join courses and book lessons.",
+  "@guardianGivenHint": {
+    "description": "Given explanation."
+  },
+  "guardianSend": "Send the email again",
+  "@guardianSend": {
+    "description": "Resend consent email."
+  },
+  "guardianSent": "Sent. Ask them to check their inbox.",
+  "@guardianSent": {
+    "description": "After resending."
+  },
+  "guardianManage": "Details",
+  "@guardianManage": {
+    "description": "Banner button."
+  },
+  "guardianBanner": "A parent or guardian needs to agree before you join courses. We emailed ⁨{email}⁩.",
+  "@guardianBanner": {
+    "description": "Profile banner.",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "parent@example.com"
+      }
+    }
+  },
+  "guardianBannerNoEmail": "A parent or guardian needs to agree before you join courses.",
+  "@guardianBannerNoEmail": {
+    "description": "Profile banner without an email."
+  },
+  "accountDataTitle": "Your data and account",
+  "@accountDataTitle": {
+    "description": "Screen title and profile row."
+  },
+  "accountExportTitle": "Download your data",
+  "@accountExportTitle": {
+    "description": "Card title."
+  },
+  "accountExportHint": "A file with everything the app stores about you: profile, courses, progress, quiz results, assignments and lessons.",
+  "@accountExportHint": {
+    "description": "Card text."
+  },
+  "accountExportAction": "Download",
+  "@accountExportAction": {
+    "description": "Button."
+  },
+  "accountDeleteTitle": "Delete your account",
+  "@accountDeleteTitle": {
+    "description": "Card title."
+  },
+  "accountDeleteHintStudent": "Your name, messages and uploaded work are removed and you can no longer sign in. Your teachers keep your grades without your name.",
+  "@accountDeleteHintStudent": {
+    "description": "Student deletion explanation."
+  },
+  "accountDeleteHintTeacher": "Your profile is removed, your published courses are archived and future lessons are cancelled. You can no longer sign in.",
+  "@accountDeleteHintTeacher": {
+    "description": "Teacher deletion explanation."
+  },
+  "accountDeleteAction": "Delete account",
+  "@accountDeleteAction": {
+    "description": "Button."
+  },
+  "accountDeleteConfirmTitle": "Delete your account?",
+  "@accountDeleteConfirmTitle": {
+    "description": "Dialog title."
+  },
+  "accountDeleteConfirmBody": "This can't be undone. Enter your password to confirm.",
+  "@accountDeleteConfirmBody": {
+    "description": "Dialog text."
+  },
+  "accountDeleted": "Your account was deleted.",
+  "@accountDeleted": {
+    "description": "After deletion."
+  },
+  "errorGuardianConsent": "A parent or guardian needs to agree first. Check Profile for details.",
+  "@errorGuardianConsent": {
+    "description": "profile.guardian_consent_required"
+  },
+  "accountExportSaved": "Saved.",
+  "@accountExportSaved": {
+    "description": "After saving the data file."
   }
 }

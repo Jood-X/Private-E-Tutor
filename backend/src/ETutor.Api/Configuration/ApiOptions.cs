@@ -11,6 +11,23 @@ public sealed class BrandingOptions
     public string ProductName { get; init; } = string.Empty;
 }
 
+/// <summary>
+/// Trust X-Forwarded-For/-Proto from these reverse proxies only (known limitation L7). Off by default: with no
+/// proxy in front, honouring the header would let any client choose its own IP and dodge rate limits.
+/// </summary>
+public sealed class ForwardedHeadersSettings
+{
+    public const string SectionName = "ForwardedHeaders";
+
+    public bool Enabled { get; init; }
+
+    /// <summary>Proxy IP addresses, e.g. "10.0.0.4".</summary>
+    public IReadOnlyList<string> KnownProxies { get; init; } = [];
+
+    /// <summary>Proxy networks in CIDR form, e.g. "10.0.0.0/24".</summary>
+    public IReadOnlyList<string> KnownNetworks { get; init; } = [];
+}
+
 /// <summary>Origins allowed to call the API from a browser. Native mobile apps are unaffected by CORS.</summary>
 public sealed class CorsOptions
 {

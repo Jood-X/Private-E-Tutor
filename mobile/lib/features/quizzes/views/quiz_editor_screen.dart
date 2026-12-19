@@ -22,12 +22,16 @@ class QuizEditorScreen extends StatelessWidget {
     required this.createController,
     required this.createBankController,
     required this.createResultsController,
+    this.loadLessons,
     super.key,
   });
 
   final QuizEditorCubit Function() createController;
   final BankPickerCubit Function(String courseId) createBankController;
   final QuizResultsCubit Function() createResultsController;
+
+  /// The course's lessons, for the "part of lesson" setting.
+  final Future<List<LessonOption>> Function(String courseId)? loadLessons;
 
   @override
   Widget build(BuildContext context) => BlocProvider(
@@ -106,9 +110,15 @@ class _QuizMenu extends StatelessWidget {
           (_) => [
             PopupMenuItem(
               value: () async {
-                final settings = await Navigator.of(
-                  context,
-                ).push<QuizSettings>(MaterialPageRoute(builder: (_) => QuizSettingsScreen(initial: quiz.settings)));
+                final lessons = await context.findAncestorWidgetOfExactType<QuizEditorScreen>()?.loadLessons?.call(
+                  quiz.courseId,
+                );
+                if (!context.mounted) return;
+                final settings = await Navigator.of(context).push<QuizSettings>(
+                  MaterialPageRoute(
+                    builder: (_) => QuizSettingsScreen(initial: quiz.settings, lessons: lessons ?? const []),
+                  ),
+                );
                 if (settings != null && context.mounted) await _run(context, cubit.saveSettings(settings));
               },
               child: Text(l10n.quizSettings),
@@ -201,7 +211,7 @@ class _QuizOutline extends StatelessWidget {
         const SizedBox(height: AppSpacing.xs),
         if (quiz.questions.isEmpty) AppEmptyState(message: l10n.quizNoQuestions, icon: Icons.help_outline_rounded),
         for (final (index, item) in quiz.questions.indexed) ...[
-          _QuestionCard(number: index + 1, item: item, editable: quiz.isDraft),
+          _QuestionCard(number: index + 1, item: item, editable: quiz.isDraft, count: quiz.questions.length),
           const SizedBox(height: AppSpacing.sm),
         ],
         if (quiz.isDraft) ...[
@@ -242,11 +252,14 @@ class _QuizOutline extends StatelessWidget {
 }
 
 class _QuestionCard extends StatelessWidget {
-  const _QuestionCard({required this.number, required this.item, required this.editable});
+  const _QuestionCard({required this.number, required this.item, required this.editable, required this.count});
 
   final int number;
   final QuizQuestion item;
   final bool editable;
+
+  /// Questions in the quiz (for move down).
+  final int count;
 
   @override
   Widget build(BuildContext context) {
@@ -314,6 +327,31 @@ class _QuestionCard extends StatelessWidget {
                       },
                       child: Text(l10n.actionEdit),
                     ),
+                    PopupMenuItem(
+                      value: () async {
+                        final text = await askForText(
+                          context,
+                          title: l10n.quizPointsTitle,
+                          label: l10n.fieldPoints,
+                          confirmLabel: l10n.actionSave,
+                          initial: formatPoints(item.points),
+                        );
+                        final points = double.tryParse((text ?? '').replaceAll(',', '.'));
+                        if (points == null || points <= 0 || !context.mounted) return;
+                        await _run(context, cubit.setPoints(question.id, points));
+                      },
+                      child: Text(l10n.quizChangePoints),
+                    ),
+                    if (number > 1)
+                      PopupMenuItem(
+                        value: () => _run(context, cubit.shiftQuestion(question.id, -1)),
+                        child: Text(l10n.actionMoveUp),
+                      ),
+                    if (number < count)
+                      PopupMenuItem(
+                        value: () => _run(context, cubit.shiftQuestion(question.id, 1)),
+                        child: Text(l10n.actionMoveDown),
+                      ),
                     PopupMenuItem(
                       value: () => _run(context, cubit.removeQuestion(question.id)),
                       child: Text(l10n.removeFromQuiz, style: const TextStyle(color: AppColors.error)),

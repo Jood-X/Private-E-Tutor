@@ -1,6 +1,9 @@
+import 'dart:typed_data';
+
 import '../../../core/api/api_client.dart';
 import '../../../core/api/api_result.dart';
 import '../../../core/api/paged.dart';
+import '../../assignments/models/assignment_models.dart' show PickedFile;
 import '../../content/models/content_models.dart';
 import '../models/teaching_models.dart';
 
@@ -93,6 +96,49 @@ class TeachingApiRepository implements TeachingRepository {
       _client.delete('$_base/resources/$resourceId', _lesson);
 
   @override
+  Future<ApiResult<TeacherCourse>> updateCourse(String courseId, CourseDetailsEdit edit) => _client.put(
+    '$_base/courses/$courseId',
+    {'title': edit.title.trim(), 'description': edit.description.trim(), 'contentLanguage': edit.contentLanguage},
+    _course,
+  );
+
+  @override
+  Future<ApiResult<TeacherCourse>> updateUnit(String unitId, {required String title, required String description}) =>
+      _client.put('$_base/units/$unitId', {'title': title.trim(), 'description': description.trim()}, _course);
+
+  @override
+  Future<ApiResult<TeacherCourse>> moveUnit(String unitId, int position) =>
+      _client.put('$_base/units/$unitId/position', {'position': position}, _course);
+
+  @override
+  Future<ApiResult<TeacherCourse>> moveLesson(String lessonId, int position) =>
+      _client.put('$_base/lessons/$lessonId/position', {'position': position}, _course);
+
+  @override
+  Future<ApiResult<LessonDetail>> addDocument(
+    String lessonId, {
+    required String title,
+    required bool isRequired,
+    required PickedFile file,
+    void Function(double progress)? onProgress,
+  }) => _client.upload(
+    '$_base/lessons/$lessonId/resources/document',
+    bytes: file.bytes,
+    fileName: file.name,
+    decode: _lesson,
+    onProgress: onProgress,
+    fields: {'title': title.trim(), 'isRequired': '$isRequired'},
+  );
+
+  @override
+  Future<ApiResult<LessonDetail>> moveResource(String resourceId, int position) =>
+      _client.put('$_base/resources/$resourceId/position', {'position': position}, _lesson);
+
+  @override
+  Future<ApiResult<Uint8List>> downloadDocument(String resourceId) =>
+      _client.download('/api/v1/resources/$resourceId/file');
+
+  @override
   Future<ApiResult<Paged<TeacherEnrollment>>> listEnrollments({required EnrollmentStatus status, int page = 1}) =>
       _client.get(
         '$_base/enrollments',
@@ -122,6 +168,7 @@ class TeachingApiRepository implements TeachingRepository {
       id: json['id'] as String,
       title: json['title'] as String,
       description: json['description'] as String,
+      contentLanguage: json['contentLanguage'] as String? ?? 'ar',
       status: ContentStatus.fromName(json['status'] as String),
       subjectName: json['subjectName'] as String,
       gradeLevelName: json['gradeLevelName'] as String,
@@ -131,6 +178,7 @@ class TeachingApiRepository implements TeachingRepository {
             return TeacherUnit(
               id: unit['id'] as String,
               title: unit['title'] as String,
+              description: unit['description'] as String? ?? '',
               status: ContentStatus.fromName(unit['status'] as String),
               lessons: (unit['lessons'] as List<Object?>)
                   .cast<Map<String, dynamic>>()

@@ -80,11 +80,22 @@ class _SignInViewState extends State<_SignInView> {
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.md),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: TextButton(
+            onPressed:
+                () => context.push(Uri(path: AppRoutes.forgotPassword, queryParameters: _emailQuery()).toString()),
+            child: Text(l10n.accountForgotLink),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xs),
         Center(child: TextButton(onPressed: () => context.go(AppRoutes.welcome), child: Text(l10n.signInNoAccount))),
       ],
     );
   }
+
+  /// Carries the typed email over, so it doesn't have to be entered twice.
+  Map<String, String>? _emailQuery() => _email.text.trim().isEmpty ? null : {'email': _email.text.trim()};
 
   String? _clientError(AppLocalizations l10n, FormSubmission form, String field) =>
       form.problems.containsKey(field) ? fieldError(l10n, form, field) : null;

@@ -21,17 +21,20 @@ class CreateAccountScreen extends StatefulWidget {
 }
 
 class _CreateAccountScreenState extends State<CreateAccountScreen> {
-  static const _fields = {'displayName', 'email', 'password'};
+  static const _fields = {'displayName', 'email', 'password', 'guardianEmail'};
 
   final _name = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
+  final _guardian = TextEditingController();
+  bool _isMinor = false;
 
   @override
   void dispose() {
     _name.dispose();
     _email.dispose();
     _password.dispose();
+    _guardian.dispose();
     super.dispose();
   }
 
@@ -42,6 +45,8 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
       email: _email.text,
       password: _password.text,
       languageCode: context.read<LanguageCubit>().state.code,
+      isMinor: _isMinor,
+      guardianEmail: _guardian.text,
     );
   }
 
@@ -98,6 +103,24 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
             ],
           ),
         ),
+        const SizedBox(height: AppSpacing.md),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(l10n.signupUnder18),
+          subtitle: Text(l10n.signupUnder18Hint),
+          value: _isMinor,
+          onChanged: (value) => setState(() => _isMinor = value),
+        ),
+        if (_isMinor) ...[
+          const SizedBox(height: AppSpacing.xs),
+          AppTextField(
+            label: l10n.guardianEmail,
+            helper: l10n.guardianEmailHelper,
+            controller: _guardian,
+            error: fieldError(l10n, form, 'guardianEmail'),
+            keyboardType: TextInputType.emailAddress,
+          ),
+        ],
         const SizedBox(height: AppSpacing.md),
         Center(
           child: TextButton(onPressed: () => context.go(AppRoutes.signIn), child: Text(l10n.onboardingHaveAccount)),

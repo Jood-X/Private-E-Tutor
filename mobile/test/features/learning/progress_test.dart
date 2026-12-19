@@ -12,6 +12,7 @@ import 'package:etutor_app/l10n/generated/app_localizations.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/fake_assignment_repositories.dart';
 import '../../helpers/fake_catalog_repository.dart';
 import '../../helpers/fake_content_repositories.dart';
 import '../../helpers/pump_screen.dart';
@@ -22,6 +23,7 @@ Future<void> pumpLesson(WidgetTester tester, FakeLearningRepository learning) =>
     createController: () => StudentLessonCubit(repository: learning, lessonId: 'l-1'),
     createProgressController: () => LessonProgressCubit(repository: learning, lessonId: 'l-1'),
     openLink: (_) async => true,
+    files: FakeFileGateway(),
   ),
 );
 

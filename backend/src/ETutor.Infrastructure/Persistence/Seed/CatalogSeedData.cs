@@ -50,10 +50,47 @@ internal static class CatalogSeedData
                 select new CurriculumAvailability { CountryId = country.Id, CurriculumId = curriculumId })
             .ToList();
 
+    /// <summary>
+    /// Tawjihi Grade 12 fields. From the 2026/2027 school year the Education Council's January 2026 decision
+    /// (Petra news agency) has four fields; the classic Scientific and Literary streams stay, labelled as the previous
+    /// system, for students still on the old plan and for existing profiles (decision D38, known limitation L1).
+    /// </summary>
     public static IReadOnlyList<CurriculumStream> Streams { get; } =
     [
-        new() { Id = 1, CurriculumId = 1, Code = "scientific", Name = LocalizedText.Create("Scientific", "العلمي"), SortOrder = 1 },
-        new() { Id = 2, CurriculumId = 1, Code = "literary", Name = LocalizedText.Create("Literary", "الأدبي"), SortOrder = 2 },
+        new() { Id = 3, CurriculumId = 1, Code = "health", Name = LocalizedText.Create("Health", "الحقل الصحي"), SortOrder = 1 },
+        new()
+        {
+            Id = 4,
+            CurriculumId = 1,
+            Code = "stem",
+            Name = LocalizedText.Create("Science, Technology and Engineering", "حقل العلوم والتكنولوجيا والهندسة"),
+            SortOrder = 2,
+        },
+        new()
+        {
+            Id = 5,
+            CurriculumId = 1,
+            Code = "humanities",
+            Name = LocalizedText.Create("Languages, Humanities and Social Sciences", "حقل اللغات والعلوم الإنسانية والاجتماعية"),
+            SortOrder = 3,
+        },
+        new() { Id = 6, CurriculumId = 1, Code = "business", Name = LocalizedText.Create("Business", "حقل الأعمال"), SortOrder = 4 },
+        new()
+        {
+            Id = 1,
+            CurriculumId = 1,
+            Code = "scientific",
+            Name = LocalizedText.Create("Scientific (previous system)", "العلمي (النظام السابق)"),
+            SortOrder = 5,
+        },
+        new()
+        {
+            Id = 2,
+            CurriculumId = 1,
+            Code = "literary",
+            Name = LocalizedText.Create("Literary (previous system)", "الأدبي (النظام السابق)"),
+            SortOrder = 6,
+        },
     ];
 
     public static IReadOnlyList<GradeLevel> GradeLevels { get; } = BuildGradeLevels();

@@ -232,4 +232,41 @@ public sealed class SchedulingTests(ApiFactory factory)
             await ApproveAsync(course.TeacherClient, await RequestAsync(student, course.CourseId, Sunday)));
         Assert.Equal(3, approved.SessionCount);
     }
+
+    [Fact]
+    public async Task TimeOff_CanCancelTheLessonsItCovers_AndThePreviewGivesFirstLessonTimes()
+    {
+        var course = await CourseWithAvailabilityAsync();
+        var (student, studentId) = await StudentAsync();
+        var (start, end) = Period();
+
+        var preview = await student.ReadOkAsync<List<BookingSlotPreviewDto>>(await student.PostAsJsonAsync(
+            "/api/v1/learning/bookings/preview",
+            new CreateBookingRequest(course.CourseId, start, end, LessonMode.Online, null, [Sunday])));
+        var firstSunday = start.AddDays(((int)DayOfWeek.Sunday - (int)start.DayOfWeek + 7) % 7);
+        var expected = TimeZoneInfo.ConvertTimeToUtc(firstSunday.ToDateTime(new TimeOnly(17, 0)), Amman);
+        Assert.Equal(expected, Assert.Single(preview).FirstStartUtc);
+
+        var request = await RequestAsync(student, course.CourseId, Sunday);
+        Assert.Equal(HttpStatusCode.OK, (await ApproveAsync(course.TeacherClient, request)).StatusCode);
+        var reservations = await ReservationCountAsync(studentId);
+
+        // Time off over the first Sunday lesson only.
+        var timeOff = await course.TeacherClient.ReadOkAsync<TimeOffDto>(await course.TeacherClient.PostAsJsonAsync(
+            "/api/v1/teacher/time-off",
+            new TimeOffRequest(expected.AddHours(-1), expected.AddHours(2), "Conference", CancelCoveredLessons: true)));
+        Assert.Equal(1, timeOff.CancelledLessons);
+        Assert.Equal(reservations - 4, await ReservationCountAsync(studentId)); // a 1-hour lesson holds four 15-minute cells
+
+        var sessions = await student.ReadOkAsync<List<SessionDto>>(await student.GetAsync(
+            $"/api/v1/learning/sessions?from={DateTime.UtcNow:O}&to={DateTime.UtcNow.AddDays(40):O}"));
+        var first = sessions.Single(session => session.StartUtc == expected);
+        Assert.Equal(SessionStatus.Cancelled, first.Status);
+
+        // Without the flag nothing is cancelled.
+        var second = expected.AddDays(7);
+        var kept = await course.TeacherClient.ReadOkAsync<TimeOffDto>(await course.TeacherClient.PostAsJsonAsync(
+            "/api/v1/teacher/time-off", new TimeOffRequest(second.AddHours(-1), second.AddHours(2), null)));
+        Assert.Equal(0, kept.CancelledLessons);
+    }
 }
