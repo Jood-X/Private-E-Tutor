@@ -122,6 +122,10 @@ public sealed class PerformanceService(IAppDbContext db, ICurrentUser currentUse
         var rows = await (
                 from item in db.AttemptQuestions.AsNoTracking()
                 join attempt in db.Attempts on item.AttemptId equals attempt.Id
+                // Left join: an unanswered question has no answer row (the key is attempt + question, so at most one).
+                join answer in db.AttemptAnswers
+                    on new { item.AttemptId, item.QuestionId } equals new { answer.AttemptId, answer.QuestionId } into answers
+                from answer in answers.DefaultIfEmpty()
                 where attempt.Status != AttemptStatus.InProgress
                     && (studentId == null || attempt.StudentId == studentId)
                     && db.Assessments.Any(assessment => assessment.Id == attempt.AssessmentId && assessment.CourseId == courseId)
@@ -133,10 +137,8 @@ public sealed class PerformanceService(IAppDbContext db, ICurrentUser currentUse
                     item.Question.UnitId,
                     item.Question.LessonId,
                     item.Points,
-                    Answer = db.AttemptAnswers
-                        .Where(answer => answer.AttemptId == item.AttemptId && answer.QuestionId == item.QuestionId)
-                        .Select(answer => new { answer.PointsAwarded, answer.IsCorrect })
-                        .FirstOrDefault(),
+                    PointsAwarded = answer == null ? (decimal?)null : answer.PointsAwarded,
+                    IsCorrect = answer == null ? (bool?)null : answer.IsCorrect,
                 })
             .ToListAsync(cancellationToken);
 
@@ -146,8 +148,8 @@ public sealed class PerformanceService(IAppDbContext db, ICurrentUser currentUse
             row.UnitId,
             row.LessonId,
             row.Points,
-            row.Answer?.PointsAwarded ?? 0m,
-            row.Answer?.IsCorrect ?? false));
+            row.PointsAwarded ?? 0m,
+            row.IsCorrect ?? false));
     }
 
     /// <summary>Names of the course's topics, units and lessons, by id.</summary>

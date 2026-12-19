@@ -24,7 +24,10 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     /// <summary>Test-only key (never used outside the test host).</summary>
     public const string TestSigningKey = "integration-tests-signing-key-0123456789-abcdef";
 
-    protected virtual int RateLimitPermits => 10_000;
+    /// <summary>The load test (ETUTOR_LOAD=1) sends tens of thousands of requests from one address.</summary>
+    private static bool LoadRun => Environment.GetEnvironmentVariable("ETUTOR_LOAD") == "1";
+
+    protected virtual int RateLimitPermits => LoadRun ? 100_000 : 10_000;
 
     protected virtual int AuthRateLimitPermits => 10_000;
 
@@ -44,13 +47,16 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     /// <summary>Every email the API sends during the test run.</summary>
     public CapturingEmailSender Emails { get; } = new();
 
+    /// <summary>SQL commands sent by the API (query budgets, Phase 7b.3).</summary>
+    public SqlCommandCounter Sql { get; } = new();
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment(TestEnvironment);
         builder.UseSetting("ConnectionStrings:Database",
             Environment.GetEnvironmentVariable("ETUTOR_TEST_DB") ?? DefaultConnectionString);
         builder.UseSetting("RateLimiting:PermitLimit", RateLimitPermits.ToString(System.Globalization.CultureInfo.InvariantCulture));
-        builder.UseSetting("RateLimiting:WindowSeconds", "60");
+        builder.UseSetting("RateLimiting:WindowSeconds", LoadRun ? "3600" : "60");
         builder.UseSetting("RateLimiting:AuthPermitLimit", AuthRateLimitPermits.ToString(System.Globalization.CultureInfo.InvariantCulture));
         builder.UseSetting("Jwt:SigningKey", TestSigningKey);
         builder.UseSetting("FileStorage:RootPath", Path.Combine(Path.GetTempPath(), "etutor-integration-tests", "files"));
@@ -67,6 +73,8 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
             services.RemoveAll<IEmailSender>();
             services.AddSingleton<IEmailSender>(Emails);
+
+            services.ConfigureDbContext<AppDbContext>(options => options.AddInterceptors(Sql));
         });
     }
 }
