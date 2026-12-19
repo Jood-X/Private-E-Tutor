@@ -8,6 +8,7 @@
 | SQL Server | LocalDB (ships with Visual Studio) or any SQL Server 2019+ | Default connection uses `(localdb)\MSSQLLocalDB`. |
 | Flutter | 3.29+ (stable) | `flutter doctor` must be clean for Android. |
 | Android SDK | API 35 | Accept licenses: `flutter doctor --android-licenses`. |
+| Android emulator | An API 35 image **with Google APIs or Google Play** (e.g. AVD `flutter_emulator`) | "ATD" images can't play the lesson videos (limitation L17). A physical phone works too (see Running). |
 | PowerShell | 5.1+ | For the scripts in `scripts/`. Every script step is also listed below as a plain command. |
 
 The EF Core CLI is a **repo-local tool** (`backend/.config/dotnet-tools.json`); `dotnet tool restore` installs the pinned version.
@@ -24,6 +25,8 @@ This is equivalent to:
 cd backend
 dotnet tool restore
 dotnet restore
+# Once per machine: a random JWT signing key, kept in user-secrets (never in the repository).
+dotnet user-secrets set "Jwt:SigningKey" "<at least 32 random characters>" --project src/ETutor.Api
 $env:ASPNETCORE_ENVIRONMENT = 'Development'
 dotnet ef database update --project src/ETutor.Infrastructure --startup-project src/ETutor.Api
 cd ../mobile
@@ -52,7 +55,8 @@ dotnet run --project src/ETutor.Api -- seed-dev
 
 Creates two verified teachers and three students (emails ending in `@etutor.test`) and prints their random
 passwords **once**. It only runs in Development and skips accounts that already exist; to get new passwords, run
-`./scripts/db-reset.ps1` first.
+`./scripts/db-reset.ps1` first. The teachers have no courses yet, so **Discover stays empty** until one of them signs in
+and publishes a course (a course needs a published lesson in a published unit).
 
 ## Configuration
 
@@ -173,6 +177,8 @@ vulnerable packages (NuGet audit, warnings as errors). Request bodies are limite
 | Gradle: `Could not GET 'https://dl.google.com/...'` / `No such host is known` | The machine lost network/DNS while Gradle was downloading build plugins. Check the connection (`Resolve-DnsName dl.google.com`) and run `flutter run` again. The first Android build downloads several hundred MB (Gradle, plugins, NDK) and can take 10+ minutes. Later builds are fast. |
 | Warning: `shared_preferences_android requires Android NDK 27.0.12077973` | Harmless: NDKs are backward compatible and the app has no native code. Optionally set `ndkVersion = "27.0.12077973"` in `android/app/build.gradle.kts` (triggers a ~1 GB NDK download). |
 | App shows loading placeholders for several seconds on first launch | The first API call wakes up LocalDB (~4 s). Later calls are fast. |
+| `setup.ps1`: "SQL Server LocalDB was not found" | Install LocalDB (Visual Studio installer, or the "SQL Server Express LocalDB" download), or point `ConnectionStrings__Database` at another SQL Server before running setup. |
+| First `setup.ps1` / `check-all.ps1` on a new machine is slow | NuGet, pub and Gradle download their packages once (several hundred MB, 10+ minutes). On a machine that already has them, setup takes under a minute and the quality gate about 5 minutes. |
 | Android logcat: `FlutterSecureStorage: EncryptedSharedPreferences initialization failed … Falling back to custom ciphers` | Harmless startup check of the secure-storage library (known-limitations L11). |
 | API fails at startup: `Jwt:SigningKey must be at least 32 bytes` | Run `./scripts/setup.ps1` (creates a local key in user-secrets) or set `Jwt__SigningKey`. |
 | API fails at startup: `Email:Mode must be Smtp in production` or `FileScanning:Mode must be ClamAv in production` | Configure the email provider and the ClamAV scanner (see Configuration). Development and test settings are refused in production on purpose. |

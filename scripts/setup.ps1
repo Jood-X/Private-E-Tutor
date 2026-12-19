@@ -16,6 +16,10 @@ Invoke-Step 'Checking required tools' {
     if (-not ($sdks -match '^10\.')) {
         throw '.NET 10 SDK is required. See docs/setup.md.'
     }
+    # The default connection uses LocalDB; skip the check when another SQL Server is configured.
+    if (-not $env:ConnectionStrings__Database -and -not (Get-Command sqllocaldb -ErrorAction SilentlyContinue)) {
+        throw "SQL Server LocalDB was not found ('sqllocaldb'). Install it, or set ConnectionStrings__Database. See docs/setup.md (Prerequisites)."
+    }
 }
 
 Invoke-Step 'Restoring backend packages and tools' {
@@ -27,7 +31,9 @@ Invoke-Step 'Ensuring a local JWT signing key (stored in user-secrets, never in 
     $existing = dotnet user-secrets list --project $ApiProject 2>$null | Select-String -SimpleMatch 'Jwt:SigningKey'
     if (-not $existing) {
         $bytes = New-Object byte[] 48
-        [System.Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
+        # Create().GetBytes works in Windows PowerShell 5.1 (.NET Framework) and PowerShell 7; ::Fill only in 7.
+        $generator = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+        try { $generator.GetBytes($bytes) } finally { $generator.Dispose() }
         $key = [Convert]::ToBase64String($bytes)
         dotnet user-secrets set 'Jwt:SigningKey' $key --project $ApiProject | Out-Null
         Write-Host '    Created a new random development signing key.'

@@ -1,5 +1,42 @@
 # Progress
 
+## Phase 7b.4: Clean-machine setup test (2026-12-19)
+
+### How it was tested
+Windows 11 Home has no Windows Sandbox or Hyper-V, so the closest honest test was a fresh clone of `dev` (`a3a6b3e`)
+from GitHub into an empty folder: nothing ignored by git came along (generated localizations, `local.properties`,
+saved emails, logs, build output). It used a new database (`ETutor_CleanTest`) and followed `docs/setup.md` as
+written, in Windows PowerShell 5.1. Package caches (NuGet, pub, Gradle), installed SDKs and this machine's user-secrets
+were shared with the main checkout.
+
+### Results
+| Step | Result |
+|---|---|
+| `scripts/setup.ps1` | passed in 38 s: tools found, packages restored, all 11 migrations applied (51 tables; 7 countries, 10 curricula, 12 subjects), localizations generated, `local.properties` written by Flutter |
+| `scripts/check-all.ps1` in the clone | all passed in 5 min 22 s: backend 191 unit + 138 integration (load test skipped by design), mobile analyze clean, 319 tests |
+| `scripts/run-api.ps1` | API up from the clone: `/health` Healthy, Swagger 200, catalog served |
+| Sign-up | 201; the verification email was written to the clone's own `App_Data/emails` (folder created on demand) |
+| `seed-dev` | 2 teachers and 3 students created while the API was running |
+| App from the clone | debug build installed on the emulator; signed in as the demo student and reached My learning; Discover empty (see finding 3) |
+
+### Findings, all fixed
+1. **Bug:** `setup.ps1` could not create the JWT signing key in Windows PowerShell 5.1 (the version the docs name):
+   `RandomNumberGenerator::Fill` exists only in PowerShell 7. Every existing machine already had a key, so it never
+   showed. Now `RandomNumberGenerator.Create().GetBytes`; tested in 5.1 against a throwaway secrets ID (48-byte key
+   created, found again on a second run, then removed).
+2. The plain-command version of setup in `docs/setup.md` left out the signing key; added.
+3. The docs said `seed-dev` creates verified teachers but not that Discover lists only teachers with a published
+   course, so a new developer sees an empty Discover; documented.
+4. `setup.ps1` did not check for SQL Server LocalDB (a missing LocalDB failed later with a database error); it now
+   stops with a clear message unless another SQL Server is configured. Troubleshooting entries added.
+5. Prerequisites did not say which emulator image to use (ATD images can't play videos, L17); added.
+
+### Not verified
+* A machine with nothing installed: SDK installs, the first package downloads (several hundred MB) and a missing
+  LocalDB were not exercised. The fixed `setup.ps1` ran in full only on this machine (its key branch was tested
+  separately).
+* macOS or Linux (the scripts are PowerShell; iOS needs a Mac, L6).
+
 ## Phase 7b.3: Performance (2026-12-19)
 
 ### Implemented and tested
