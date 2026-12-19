@@ -609,5 +609,13 @@
   "accountExportSaved": "تم الحفظ.",
   "onboardingCurriculumFixed": "المنهاج: {curriculum}. لا يمكن تغييره بعد إنشاء حسابك.",
   "accountCurriculumFixed": "حُدّد منهجك عند التسجيل ولا يمكن تغييره هنا. إذا انتقلت إلى نظام دراسي آخر، يمكن لفريقنا تغييره لك.",
-  "errorCurriculumLocked": "لا يمكن تغيير منهجك من التطبيق. إذا انتقلت إلى نظام دراسي آخر، يمكن لفريقنا تغييره لك."
+  "errorCurriculumLocked": "لا يمكن تغيير منهجك من التطبيق. إذا انتقلت إلى نظام دراسي آخر، يمكن لفريقنا تغييره لك.",
+  "welcomeCreateStudentAccount": "إنشاء حساب طالب",
+  "coursesComingSoon": "ستظهر مساقات معلمك هنا قريبًا.",
+  "onboardingSubjectLabel": "المادة",
+  "myLearningEmptySingleTeacher": "لم تنضم إلى أي مساق بعد. افتح المساقات لترى مساقات معلمك واطلب الانضمام.",
+  "myLearningSeeCourses": "عرض المساقات",
+  "errorOutsideSingleTeacher": "التسجيل متاح فقط للمنهاج والمادة اللذين يدرّسهما هذا التطبيق.",
+  "errorTeacherSignupClosed": "لا يمكن إنشاء حسابات المعلمين من التطبيق.",
+  "teacherProfileNoCourses": "لا توجد مساقات منشورة بعد. عُد قريبًا."
 }

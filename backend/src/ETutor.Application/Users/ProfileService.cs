@@ -18,6 +18,7 @@ public sealed class ProfileService(
     IIdentityService identity,
     ProfileQueries profiles,
     StudyPlanRules studyPlan,
+    SingleTeacherMode singleTeacher,
     IValidator<UpdateProfileRequest> profileValidator,
     IValidator<UpdateStudentStudyRequest> studyValidator,
     IValidator<UpdateTeacherProfileRequest> teacherValidator)
@@ -98,6 +99,11 @@ public sealed class ProfileService(
         {
             return Error.BusinessRule(
                 ErrorCodes.Profile.CurriculumLocked, "Your curriculum was set when you signed up and can't be changed in the app.");
+        }
+
+        if (await singleTeacher.CheckSubjectsAsync(request.SubjectIds, cancellationToken) is { } outside)
+        {
+            return outside;
         }
 
         var planErrors = await studyPlan.ValidateAsync(

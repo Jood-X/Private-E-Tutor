@@ -8,6 +8,7 @@ import '../core/config/app_config.dart';
 import '../core/logging/app_bloc_observer.dart';
 import '../core/logging/app_logger.dart';
 import '../core/logging/error_reporter.dart';
+import '../features/app_mode/controllers/app_mode_cubit.dart';
 import '../features/auth/controllers/session_cubit.dart';
 import '../features/settings/controllers/language_cubit.dart';
 import 'app.dart';
@@ -38,7 +39,19 @@ Future<void> bootstrap() async {
   final locator = await configureDependencies(AppConfig.fromEnvironment());
   log.info('Starting');
   final session = locator<SessionCubit>();
-  runApp(EtutorApp(languageCubit: locator<LanguageCubit>(), sessionCubit: session, router: buildRouter(locator)));
+  // The platform's mode (D43): start from the saved value, refresh from the server, and again when the language
+  // changes (the curriculum and subject names are localized).
+  final appMode = locator<AppModeCubit>();
+  unawaited(appMode.refresh());
+  locator<LanguageCubit>().stream.listen((_) => unawaited(appMode.refresh()));
+  runApp(
+    EtutorApp(
+      languageCubit: locator<LanguageCubit>(),
+      sessionCubit: session,
+      appModeCubit: appMode,
+      router: buildRouter(locator),
+    ),
+  );
 
   // Restore after the first frame so the splash screen is visible while the saved session is checked.
   unawaited(session.restore());

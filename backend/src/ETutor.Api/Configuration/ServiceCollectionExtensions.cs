@@ -60,6 +60,7 @@ internal static class ServiceCollectionExtensions
             .ValidateDataAnnotations().ValidateOnStart();
         services.AddOptions<ETutor.Application.Users.AccountEmailOptions>().Bind(configuration.GetSection(BrandingOptions.SectionName));
         services.AddOptions<ETutor.Application.Users.PublicUrlOptions>().Bind(configuration.GetSection(ETutor.Application.Users.PublicUrlOptions.SectionName));
+        services.AddOptions<ETutor.Application.Users.SingleTeacherOptions>().Bind(configuration.GetSection(ETutor.Application.Users.SingleTeacherOptions.SectionName));
         services.AddForwardedHeadersSupport(configuration);
         services.AddOptions<RateLimitingOptions>().Bind(configuration.GetSection(RateLimitingOptions.SectionName))
             .ValidateDataAnnotations().ValidateOnStart();

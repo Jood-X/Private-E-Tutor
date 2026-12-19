@@ -42,6 +42,8 @@ String? messageForCode(String? code, AppLocalizations l10n) => switch (code) {
   'profile.guardian_consent_required' => l10n.errorGuardianConsent,
   'file.scan_unavailable' => l10n.errorScanUnavailable,
   'profile.curriculum_locked' => l10n.errorCurriculumLocked,
+  'profile.outside_single_teacher' => l10n.errorOutsideSingleTeacher,
+  'auth.teacher_signup_closed' => l10n.errorTeacherSignupClosed,
   'profile.curriculum_not_available' ||
   'profile.grade_not_in_curriculum' ||
   'profile.stream_not_in_curriculum' ||

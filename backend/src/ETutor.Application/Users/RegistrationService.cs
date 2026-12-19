@@ -1,8 +1,10 @@
 using ETutor.Application.Abstractions;
+using ETutor.Application.Common;
 using ETutor.Application.Common.Results;
 using ETutor.Application.Common.Validation;
 using ETutor.Domain.Users;
 using FluentValidation;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace ETutor.Application.Users;
@@ -19,6 +21,8 @@ public sealed class RegistrationService(
     ProfileQueries profiles,
     AccountCodeService codes,
     GuardianConsentService consents,
+    SingleTeacherMode singleTeacher,
+    IClock clock,
     IValidator<RegisterStudentRequest> studentValidator,
     IValidator<RegisterTeacherRequest> teacherValidator,
     ILogger<RegistrationService> logger)
@@ -29,6 +33,11 @@ public sealed class RegistrationService(
         if (await studentValidator.ValidateToErrorsAsync(request, cancellationToken) is { } invalid)
         {
             return Result<AuthResponse>.Failure(invalid);
+        }
+
+        if (await singleTeacher.CheckStudentAsync(request.CountryCode, request.CurriculumId, request.SubjectIds, cancellationToken) is { } outside)
+        {
+            return outside;
         }
 
         var country = await studyPlan.ResolveCountryAsync(request.CountryCode, cancellationToken);
@@ -89,6 +98,12 @@ public sealed class RegistrationService(
             return Result<AuthResponse>.Failure(invalid);
         }
 
+        // Single-teacher mode: the one teacher's account is created by an operator (teachers create, D43).
+        if (singleTeacher.Enabled)
+        {
+            return Error.BusinessRule(ErrorCodes.Auth.TeacherSignupClosed, "Teacher sign-up is closed.");
+        }
+
         var country = await studyPlan.ResolveCountryAsync(request.CountryCode, cancellationToken);
         if (!country.IsSuccess)
         {
@@ -113,6 +128,55 @@ public sealed class RegistrationService(
             return await SignInAsync(account.Value, ct);
         }, cancellationToken);
         return await AfterRegistrationAsync(result, cancellationToken);
+    }
+
+    /// <summary>
+    /// Creates a teacher account for an operator (the <c>teachers create</c> command, D43): already verified and
+    /// accepting students, with a random password nobody knows. The teacher gets a password-reset email and chooses
+    /// their own password with "Forgot password" in the app (which also confirms their email).
+    /// </summary>
+    public async Task<Result<Guid>> CreateTeacherForOperatorAsync(
+        string email, string displayName, string countryCode, CancellationToken cancellationToken)
+    {
+        var country = await studyPlan.ResolveCountryAsync(countryCode, cancellationToken);
+        if (!country.IsSuccess)
+        {
+            return Result<Guid>.Failure(country.Errors);
+        }
+
+        var timeZoneId = await db.Countries.Where(item => item.Id == country.Value)
+            .Select(item => item.DefaultTimeZoneId)
+            .FirstAsync(cancellationToken);
+        var password = "Set-" + Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(24)) + "a1";
+        var result = await db.ExecuteInTransactionAsync(async ct =>
+        {
+            var account = await identity.CreateAccountAsync(email.Trim(), password, RoleNames.Teacher, ct);
+            if (!account.IsSuccess)
+            {
+                return Result<Guid>.Failure(account.Errors);
+            }
+
+            var userId = account.Value.UserId;
+            db.UserProfiles.Add(NewProfile(userId, displayName, "en", timeZoneId, country.Value));
+            db.TeacherProfiles.Add(new TeacherProfile
+            {
+                UserId = userId,
+                Headline = string.Empty,
+                VerificationStatus = TeacherVerificationStatus.Verified,
+                VerifiedAtUtc = clock.UtcNow,
+                IsAcceptingStudents = true,
+            });
+            await db.SaveChangesAsync(ct);
+            UserLog.Registered(logger, userId, RoleNames.Teacher);
+            return Result<Guid>.Success(userId);
+        }, cancellationToken);
+
+        if (result.IsSuccess)
+        {
+            await codes.ForgotPasswordAsync(new ForgotPasswordRequest(email.Trim()), cancellationToken);
+        }
+
+        return result;
     }
 
     /// <summary>Emails the first verification code once the account is committed (D21).</summary>

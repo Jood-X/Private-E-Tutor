@@ -11,7 +11,9 @@ namespace ETutor.Api.Configuration;
 /// dotnet run --project src/ETutor.Api -- teachers list [pending|verified|rejected|all]
 /// dotnet run --project src/ETutor.Api -- teachers verify teacher@example.com
 /// dotnet run --project src/ETutor.Api -- teachers reject teacher@example.com
+/// dotnet run --project src/ETutor.Api -- teachers create teacher@example.com "Display name" [countryCode]
 /// </code>
+/// <c>create</c> makes a verified teacher account (single-teacher mode, D43) and emails them a password-reset code.
 /// </summary>
 internal static class TeachersCommand
 {
@@ -54,6 +56,26 @@ internal static class TeachersCommand
                 Console.WriteLine($"{args[1]} is now {result.Value}.");
                 return 0;
 
+            case "create" when args.Count is 3 or 4:
+                var registration = scope.ServiceProvider.GetRequiredService<RegistrationService>();
+                var options = scope.ServiceProvider.GetRequiredService<Microsoft.Extensions.Options.IOptions<SingleTeacherOptions>>().Value;
+                var countryCode = args.Count == 4 ? args[3] : options.CountryCode;
+                var created = await registration.CreateTeacherForOperatorAsync(args[1], args[2], countryCode, CancellationToken.None);
+                if (!created.IsSuccess)
+                {
+                    Console.Error.WriteLine($"Not created: {created.Errors[0].Message} ({created.Errors[0].Code})");
+                    return 1;
+                }
+
+                Console.WriteLine($"Created verified teacher {args[1]}. A password-reset email was sent: in the app, use");
+                Console.WriteLine("\"Forgot password\" with this email to choose a password (it also confirms the email).");
+                if (options.Enabled && !string.Equals(options.TeacherEmail, args[1], StringComparison.OrdinalIgnoreCase))
+                {
+                    Console.WriteLine($"Set SingleTeacher:TeacherEmail to {args[1]} so students see this teacher's courses.");
+                }
+
+                return 0;
+
             default:
                 return Usage();
         }
@@ -73,7 +95,9 @@ internal static class TeachersCommand
 
     private static int Usage()
     {
-        Console.Error.WriteLine("Usage: teachers list [pending|verified|rejected|all] | teachers verify <email> | teachers reject <email>");
+        Console.Error.WriteLine(
+            "Usage: teachers list [pending|verified|rejected|all] | teachers verify <email> | teachers reject <email>"
+            + " | teachers create <email> <name> [countryCode]");
         return 2;
     }
 }

@@ -11,6 +11,7 @@ import '../../../design_system/components/app_text_field.dart';
 import '../../../design_system/tokens/app_colors.dart';
 import '../../../design_system/tokens/app_dimensions.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../app_mode/controllers/app_mode_cubit.dart';
 import '../../auth/controllers/session_cubit.dart';
 import '../../auth/controllers/study_details_cubit.dart';
 import '../../auth/models/app_user.dart';
@@ -111,6 +112,8 @@ class _EditProfileViewState extends State<_EditProfileView> {
     final textTheme = Theme.of(context).textTheme;
     final form = context.watch<ProfileSaveCubit>().state.form;
     final countries = context.watch<CountryOptionsCubit>().state;
+    // Single-teacher mode (D43): everyone is in the one country, so it isn't offered.
+    final singleTeacher = context.select((AppModeCubit cubit) => cubit.isSingleTeacher);
     return BlocListener<ProfileSaveCubit, SaveState>(
       listener: _popWhenSaved,
       child: AppFlowScaffold(
@@ -140,46 +143,48 @@ class _EditProfileViewState extends State<_EditProfileView> {
                 ),
             ],
           ),
-          const SizedBox(height: AppSpacing.xl),
-          Text(l10n.profileCountry, style: textTheme.titleSmall),
-          const SizedBox(height: AppSpacing.xs),
-          if (countries.failure case final failure?)
-            AppErrorState(
-              message: failure.localizedMessage(l10n),
-              retryLabel: l10n.commonRetry,
-              onRetry: context.read<CountryOptionsCubit>().load,
-            )
-          else if (countries.countries.isEmpty)
-            const AppSkeletonList(itemCount: 1, itemHeight: AppSizes.minTouchTarget)
-          else
-            Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xs,
+          if (!singleTeacher) ...[
+            const SizedBox(height: AppSpacing.xl),
+            Text(l10n.profileCountry, style: textTheme.titleSmall),
+            const SizedBox(height: AppSpacing.xs),
+            if (countries.failure case final failure?)
+              AppErrorState(
+                message: failure.localizedMessage(l10n),
+                retryLabel: l10n.commonRetry,
+                onRetry: context.read<CountryOptionsCubit>().load,
+              )
+            else if (countries.countries.isEmpty)
+              const AppSkeletonList(itemCount: 1, itemHeight: AppSizes.minTouchTarget)
+            else
+              Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xs,
+                children: [
+                  for (final country in countries.countries)
+                    AppChoicePill(
+                      label: country.name,
+                      selected: country.isoCode == _countryCode,
+                      onPressed: () => _chooseCountry(country),
+                    ),
+                ],
+              ),
+            const SizedBox(height: AppSpacing.md),
+            Row(
               children: [
-                for (final country in countries.countries)
-                  AppChoicePill(
-                    label: country.name,
-                    selected: country.isoCode == _countryCode,
-                    onPressed: () => _chooseCountry(country),
+                const Icon(Icons.public, size: AppSizes.iconMd, color: AppColors.inkMuted),
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: Text(
+                    l10n.accountTimeZoneNote(_timeZoneId),
+                    style: textTheme.bodyMedium?.copyWith(color: AppColors.inkMuted),
                   ),
+                ),
               ],
             ),
-          const SizedBox(height: AppSpacing.md),
-          Row(
-            children: [
-              const Icon(Icons.public, size: AppSizes.iconMd, color: AppColors.inkMuted),
-              const SizedBox(width: AppSpacing.xs),
-              Expanded(
-                child: Text(
-                  l10n.accountTimeZoneNote(_timeZoneId),
-                  style: textTheme.bodyMedium?.copyWith(color: AppColors.inkMuted),
-                ),
-              ),
+            if (_countryCode != widget.user.countryCode && widget.user.role == UserRole.student) ...[
+              const SizedBox(height: AppSpacing.sm),
+              Text(l10n.accountCountryStudyNote, style: textTheme.bodyMedium?.copyWith(color: AppColors.onAccentSoft)),
             ],
-          ),
-          if (_countryCode != widget.user.countryCode && widget.user.role == UserRole.student) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Text(l10n.accountCountryStudyNote, style: textTheme.bodyMedium?.copyWith(color: AppColors.onAccentSoft)),
           ],
         ],
       ),

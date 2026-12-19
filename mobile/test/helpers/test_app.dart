@@ -1,9 +1,12 @@
 import 'package:etutor_app/app/app.dart';
 import 'package:etutor_app/app/dependencies.dart';
 import 'package:etutor_app/app/routes.dart';
+import 'package:etutor_app/core/api/api_result.dart';
 import 'package:etutor_app/core/auth/auth_tokens.dart';
 import 'package:etutor_app/core/auth/token_store.dart';
 import 'package:etutor_app/features/account/models/account_repository.dart';
+import 'package:etutor_app/features/app_mode/controllers/app_mode_cubit.dart';
+import 'package:etutor_app/features/app_mode/models/app_mode.dart';
 import 'package:etutor_app/features/auth/controllers/session_cubit.dart';
 import 'package:etutor_app/features/auth/controllers/sign_in_cubit.dart';
 import 'package:etutor_app/features/auth/controllers/student_signup_cubit.dart';
@@ -81,6 +84,7 @@ class TestApp {
     FakeAccountRepository? account,
     SeenDecisionsStore? seenDecisions,
     bool restoreSession = true,
+    AppMode appMode = AppMode.multiTeacher,
     AuthTokens? savedTokens,
   }) async {
     SharedPreferences.setMockInitialValues({if (savedLanguage != null) 'settings.language': savedLanguage});
@@ -99,11 +103,14 @@ class TestApp {
     final tokens = InMemoryTokenStore();
     if (savedTokens != null) await tokens.save(savedTokens);
     final session = SessionCubit(repository: authRepository, tokenStore: tokens);
+    final appModeCubit = AppModeCubit(repository: FakeAppModeRepository(appMode));
+    await appModeCubit.refresh();
     final accountRepository = account ?? FakeAccountRepository();
 
     final locator =
         GetIt.asNewInstance()
           ..registerSingleton(session)
+          ..registerSingleton(appModeCubit)
           ..registerSingleton<AuthRepository>(authRepository)
           ..registerSingleton<AccountRepository>(accountRepository)
           ..registerSingleton<SeenDecisionsStore>(seenDecisions ?? MemorySeenDecisionsStore())
@@ -115,7 +122,11 @@ class TestApp {
             () => TeacherSignupCubit(repository: authRepository, catalog: catalogRepository, session: session),
           )
           ..registerFactoryParam<StudyDetailsCubit, Curriculum, void>(
-            (curriculum, _) => StudyDetailsCubit(repository: catalogRepository, curriculum: curriculum),
+            (curriculum, _) => StudyDetailsCubit(
+              repository: catalogRepository,
+              curriculum: curriculum,
+              fixedSubjectId: appMode.singleTeacher?.subjectId,
+            ),
           );
     registerAccountControllers(locator);
     registerContentControllers(
@@ -135,7 +146,12 @@ class TestApp {
 
     final router = buildRouter(locator);
     await tester.pumpWidget(
-      EtutorApp(languageCubit: LanguageCubit(preferences), sessionCubit: session, router: router),
+      EtutorApp(
+        languageCubit: LanguageCubit(preferences),
+        sessionCubit: session,
+        appModeCubit: appModeCubit,
+        router: router,
+      ),
     );
     if (restoreSession) {
       await session.restore();
@@ -160,4 +176,14 @@ class TestApp {
       router,
     );
   }
+}
+
+/// Answers `app-config` with a fixed mode (multi-teacher unless a test says otherwise).
+class FakeAppModeRepository implements AppModeRepository {
+  FakeAppModeRepository(this.mode);
+
+  final AppMode mode;
+
+  @override
+  Future<ApiResult<AppMode>> load() async => ApiSuccess(mode);
 }

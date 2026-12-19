@@ -10,6 +10,7 @@ import '../../../design_system/components/app_flow_scaffold.dart';
 import '../../../design_system/components/app_state_views.dart';
 import '../../../design_system/tokens/app_dimensions.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../app_mode/controllers/app_mode_cubit.dart';
 import '../../onboarding/models/catalog_models.dart';
 import '../../onboarding/views/curriculum_selection_screen.dart';
 import '../controllers/student_signup_cubit.dart';
@@ -40,13 +41,16 @@ class _StudyDetailsView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final state = context.watch<StudyDetailsCubit>().state;
-    final stepLabel = l10n.onboardingStep(2, CurriculumSelectionScreen.totalSteps);
+    // Single-teacher mode skips the country and curriculum step (D43).
+    final singleTeacher = context.select((AppModeCubit cubit) => cubit.isSingleTeacher);
+    final step = singleTeacher ? 1 : 2;
+    final totalSteps = singleTeacher ? 2 : CurriculumSelectionScreen.totalSteps;
 
     return AppFlowScaffold(
       title: l10n.onboardingDetailsTitle,
-      stepLabel: stepLabel,
-      step: 2,
-      totalSteps: CurriculumSelectionScreen.totalSteps,
+      stepLabel: l10n.onboardingStep(step, totalSteps),
+      step: step,
+      totalSteps: totalSteps,
       primaryAction: FilledButton(
         onPressed: state.canContinue ? () => _continue(context, state) : null,
         child: Text(l10n.commonContinue),
@@ -103,8 +107,35 @@ class StudyChoices extends StatelessWidget {
             ),
           ],
           const SizedBox(height: AppSpacing.xl),
-          _SubjectsSection(state: state),
+          if (cubit.fixedSubjectId case final fixed?)
+            _FixedSubject(state: state, subjectId: fixed)
+          else
+            _SubjectsSection(state: state),
         ],
+      ],
+    );
+  }
+}
+
+/// Single-teacher mode: the subject is set, so it is shown rather than offered (D43).
+class _FixedSubject extends StatelessWidget {
+  const _FixedSubject({required this.state, required this.subjectId});
+
+  final StudyDetailsState state;
+  final int subjectId;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final name = state.subjects.where((subject) => subject.id == subjectId).map((subject) => subject.name).firstOrNull;
+    if (state.gradeLevelId == null || name == null) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l10n.onboardingSubjectLabel, style: textTheme.titleSmall),
+        const SizedBox(height: AppSpacing.xs),
+        Text(name, style: textTheme.titleMedium),
       ],
     );
   }

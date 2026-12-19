@@ -119,6 +119,27 @@ dotnet run --project src/ETutor.Api -- teachers reject teacher@example.com
 
 A teacher must confirm their email before they can be verified. Every change is logged (event 2011).
 
+### Single-teacher mode (one math teacher in Oman, D43)
+
+The launch configuration serves one teacher's students: country Oman, the Omani bilingual curriculum (grades 10–12),
+Mathematics. It is off by default (the multi-teacher platform). To turn it on:
+
+1. Settings (environment variables on a server, or `appsettings.Development.json` locally):
+   `SingleTeacher__Enabled=true` (country, curriculum and subject default to `OM`, `om-bilingual`, `mathematics`;
+   change them with `SingleTeacher__CountryCode`, `SingleTeacher__CurriculumCode`, `SingleTeacher__SubjectCode`).
+2. Create the teacher's account on the server, then set their email:
+
+   ```powershell
+   cd backend
+   dotnet run --project src/ETutor.Api -- teachers create teacher@example.com "Ms. Aisha"   # verified right away
+   ```
+
+   Then set `SingleTeacher__TeacherEmail=teacher@example.com` and restart the API. The teacher receives a
+   password-reset email; in the app they use **Forgot password** with that email to choose a password.
+3. Nothing changes in the app build: it reads `GET /api/v1/app-config` at start. In this mode the welcome page shows
+   only *Create a student account* and *Sign in*, student sign-up asks only for the grade, and the second tab shows
+   the teacher's courses instead of a teacher search. Teacher sign-up is refused by the server.
+
 ### Changing a student's curriculum
 
 Students choose their curriculum at sign-up and can't change it in the app (decision D42). For a student who really

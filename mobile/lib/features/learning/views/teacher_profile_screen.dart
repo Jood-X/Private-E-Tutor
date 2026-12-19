@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/routes.dart';
+import '../../../design_system/components/app_state_views.dart';
 import '../../../design_system/components/app_status_chip.dart';
 import '../../../design_system/tokens/app_colors.dart';
 import '../../../design_system/tokens/app_dimensions.dart';
@@ -72,6 +73,8 @@ class _Profile extends StatelessWidget {
         const SizedBox(height: AppSpacing.xl),
         Text(l10n.navCourses, style: textTheme.titleLarge),
         const SizedBox(height: AppSpacing.sm),
+        if (teacher.courses.isEmpty)
+          AppEmptyState(message: l10n.teacherProfileNoCourses, icon: Icons.menu_book_outlined),
         for (final course in teacher.courses) ...[
           _CourseCard(course: course, canRequest: teacher.isAcceptingStudents),
           const SizedBox(height: AppSpacing.sm),

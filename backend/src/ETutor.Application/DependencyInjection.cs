@@ -24,6 +24,7 @@ public static class DependencyInjection
         services.AddScoped<AccountCodeService>();
         services.AddScoped<TeacherVerificationService>();
         services.AddScoped<StudentCurriculumService>();
+        services.AddScoped<SingleTeacherMode>();
         services.AddScoped<AccountDataService>();
         services.AddScoped<GuardianConsentService>();
         services.AddScoped<Files.FileSafetyCheck>();

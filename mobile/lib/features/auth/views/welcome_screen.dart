@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/routes.dart';
@@ -6,6 +7,7 @@ import '../../../core/config/branding.dart';
 import '../../../design_system/tokens/app_colors.dart';
 import '../../../design_system/tokens/app_dimensions.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../app_mode/controllers/app_mode_cubit.dart';
 
 /// Entry point for signed-out users: choose a role or sign in.
 class WelcomeScreen extends StatelessWidget {
@@ -15,6 +17,10 @@ class WelcomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
+    // Single-teacher mode (D43) has no role choice; teacher sign-up shows only when the server allows it.
+    final mode = context.watch<AppModeCubit>().state;
+    final singleTeacher = mode?.isSingleTeacher ?? false;
+    final teacherSignupOpen = mode?.teacherSignupOpen ?? false;
 
     return Scaffold(
       body: SafeArea(
@@ -62,13 +68,15 @@ class WelcomeScreen extends StatelessWidget {
                           const Spacer(flex: 2),
                           FilledButton(
                             onPressed: () => context.push(AppRoutes.studentSignup),
-                            child: Text(l10n.welcomeStudentCta),
+                            child: Text(singleTeacher ? l10n.welcomeCreateStudentAccount : l10n.welcomeStudentCta),
                           ),
-                          const SizedBox(height: AppSpacing.sm),
-                          OutlinedButton(
-                            onPressed: () => context.push(AppRoutes.teacherSignup),
-                            child: Text(l10n.welcomeTeacherCta),
-                          ),
+                          if (teacherSignupOpen) ...[
+                            const SizedBox(height: AppSpacing.sm),
+                            OutlinedButton(
+                              onPressed: () => context.push(AppRoutes.teacherSignup),
+                              child: Text(l10n.welcomeTeacherCta),
+                            ),
+                          ],
                           const SizedBox(height: AppSpacing.xs),
                           TextButton(
                             onPressed: () => context.push(AppRoutes.signIn),

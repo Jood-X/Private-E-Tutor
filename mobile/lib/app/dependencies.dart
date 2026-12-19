@@ -12,6 +12,8 @@ import '../features/account/controllers/account_cubits.dart';
 import '../features/account/controllers/language_sync.dart';
 import '../features/account/data/account_api_repository.dart';
 import '../features/account/models/account_repository.dart';
+import '../features/app_mode/controllers/app_mode_cubit.dart';
+import '../features/app_mode/data/app_mode_repositories.dart';
 import '../features/assignments/controllers/assignment_cubits.dart';
 import '../features/assignments/data/assignment_api_repositories.dart';
 import '../features/assignments/data/file_gateway.dart';
@@ -85,6 +87,10 @@ Future<GetIt> configureDependencies(AppConfig config, {GetIt? locator, TokenStor
     ..registerSingleton<AuthRepository>(authRepository)
     ..registerSingleton(SessionCubit(repository: authRepository, tokenStore: store))
     ..registerSingleton(ApiClient(mainDio))
+    // Public, so it uses the client without tokens.
+    ..registerSingleton(
+      AppModeCubit(repository: AppModeApiRepository(ApiClient(authDio)), cache: AppModeCache(preferences)),
+    )
     ..registerLazySingleton<CatalogRepository>(() => CatalogApiRepository(getIt<ApiClient>()))
     ..registerLazySingleton<AccountRepository>(() => AccountApiRepository(getIt<ApiClient>()))
     // Screen controllers are created per screen and closed by their BlocProvider.
@@ -93,7 +99,11 @@ Future<GetIt> configureDependencies(AppConfig config, {GetIt? locator, TokenStor
     ..registerFactory(() => StudentSignupCubit(repository: getIt(), session: getIt()))
     ..registerFactory(() => TeacherSignupCubit(repository: getIt(), catalog: getIt(), session: getIt()))
     ..registerFactoryParam<StudyDetailsCubit, Curriculum, void>(
-      (curriculum, _) => StudyDetailsCubit(repository: getIt(), curriculum: curriculum),
+      (curriculum, _) => StudyDetailsCubit(
+        repository: getIt(),
+        curriculum: curriculum,
+        fixedSubjectId: getIt<AppModeCubit>().state?.singleTeacher?.subjectId,
+      ),
     );
   registerAccountControllers(getIt);
   LanguageSync(languages: getIt(), session: getIt(), account: getIt()).start();

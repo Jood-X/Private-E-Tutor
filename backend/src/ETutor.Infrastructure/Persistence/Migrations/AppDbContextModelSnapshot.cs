@@ -17,7 +17,7 @@ namespace ETutor.Infrastructure.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -596,6 +596,14 @@ namespace ETutor.Infrastructure.Persistence.Migrations
                             EndDate = new DateOnly(2027, 6, 30),
                             Label = "2026/2027",
                             StartDate = new DateOnly(2026, 9, 1)
+                        },
+                        new
+                        {
+                            Id = 11,
+                            CurriculumId = 11,
+                            EndDate = new DateOnly(2027, 6, 30),
+                            Label = "2026/2027",
+                            StartDate = new DateOnly(2026, 8, 23)
                         });
                 });
 
@@ -815,6 +823,14 @@ namespace ETutor.Infrastructure.Persistence.Migrations
                             IsActive = true,
                             Name = "{\"en\":\"American High School\",\"ar\":\"المنهج الأمريكي\"}",
                             SortOrder = 10
+                        },
+                        new
+                        {
+                            Id = 11,
+                            Code = "om-bilingual",
+                            IsActive = true,
+                            Name = "{\"en\":\"Omani Bilingual Schools\",\"ar\":\"المدارس ثنائية اللغة (عُمان)\"}",
+                            SortOrder = 11
                         });
                 });
 
@@ -972,6 +988,11 @@ namespace ETutor.Infrastructure.Persistence.Migrations
                         {
                             CountryId = 7,
                             CurriculumId = 10
+                        },
+                        new
+                        {
+                            CountryId = 7,
+                            CurriculumId = 11
                         });
                 });
 
@@ -1279,6 +1300,30 @@ namespace ETutor.Infrastructure.Persistence.Migrations
                             Id = 1012,
                             Code = "g12",
                             CurriculumId = 10,
+                            Name = "{\"en\":\"Grade 12\",\"ar\":\"الصف الثاني عشر\"}",
+                            Ordinal = (byte)12
+                        },
+                        new
+                        {
+                            Id = 1110,
+                            Code = "g10",
+                            CurriculumId = 11,
+                            Name = "{\"en\":\"Grade 10\",\"ar\":\"الصف العاشر\"}",
+                            Ordinal = (byte)10
+                        },
+                        new
+                        {
+                            Id = 1111,
+                            Code = "g11",
+                            CurriculumId = 11,
+                            Name = "{\"en\":\"Grade 11\",\"ar\":\"الصف الحادي عشر\"}",
+                            Ordinal = (byte)11
+                        },
+                        new
+                        {
+                            Id = 1112,
+                            Code = "g12",
+                            CurriculumId = 11,
                             Name = "{\"en\":\"Grade 12\",\"ar\":\"الصف الثاني عشر\"}",
                             Ordinal = (byte)12
                         },
@@ -2770,6 +2815,186 @@ namespace ETutor.Infrastructure.Persistence.Migrations
                         new
                         {
                             GradeLevelId = 1012,
+                            SubjectId = 12
+                        },
+                        new
+                        {
+                            GradeLevelId = 1110,
+                            SubjectId = 1
+                        },
+                        new
+                        {
+                            GradeLevelId = 1110,
+                            SubjectId = 2
+                        },
+                        new
+                        {
+                            GradeLevelId = 1110,
+                            SubjectId = 3
+                        },
+                        new
+                        {
+                            GradeLevelId = 1110,
+                            SubjectId = 4
+                        },
+                        new
+                        {
+                            GradeLevelId = 1110,
+                            SubjectId = 5
+                        },
+                        new
+                        {
+                            GradeLevelId = 1110,
+                            SubjectId = 6
+                        },
+                        new
+                        {
+                            GradeLevelId = 1110,
+                            SubjectId = 7
+                        },
+                        new
+                        {
+                            GradeLevelId = 1110,
+                            SubjectId = 8
+                        },
+                        new
+                        {
+                            GradeLevelId = 1110,
+                            SubjectId = 9
+                        },
+                        new
+                        {
+                            GradeLevelId = 1110,
+                            SubjectId = 10
+                        },
+                        new
+                        {
+                            GradeLevelId = 1110,
+                            SubjectId = 11
+                        },
+                        new
+                        {
+                            GradeLevelId = 1110,
+                            SubjectId = 12
+                        },
+                        new
+                        {
+                            GradeLevelId = 1111,
+                            SubjectId = 1
+                        },
+                        new
+                        {
+                            GradeLevelId = 1111,
+                            SubjectId = 2
+                        },
+                        new
+                        {
+                            GradeLevelId = 1111,
+                            SubjectId = 3
+                        },
+                        new
+                        {
+                            GradeLevelId = 1111,
+                            SubjectId = 4
+                        },
+                        new
+                        {
+                            GradeLevelId = 1111,
+                            SubjectId = 5
+                        },
+                        new
+                        {
+                            GradeLevelId = 1111,
+                            SubjectId = 6
+                        },
+                        new
+                        {
+                            GradeLevelId = 1111,
+                            SubjectId = 7
+                        },
+                        new
+                        {
+                            GradeLevelId = 1111,
+                            SubjectId = 8
+                        },
+                        new
+                        {
+                            GradeLevelId = 1111,
+                            SubjectId = 9
+                        },
+                        new
+                        {
+                            GradeLevelId = 1111,
+                            SubjectId = 10
+                        },
+                        new
+                        {
+                            GradeLevelId = 1111,
+                            SubjectId = 11
+                        },
+                        new
+                        {
+                            GradeLevelId = 1111,
+                            SubjectId = 12
+                        },
+                        new
+                        {
+                            GradeLevelId = 1112,
+                            SubjectId = 1
+                        },
+                        new
+                        {
+                            GradeLevelId = 1112,
+                            SubjectId = 2
+                        },
+                        new
+                        {
+                            GradeLevelId = 1112,
+                            SubjectId = 3
+                        },
+                        new
+                        {
+                            GradeLevelId = 1112,
+                            SubjectId = 4
+                        },
+                        new
+                        {
+                            GradeLevelId = 1112,
+                            SubjectId = 5
+                        },
+                        new
+                        {
+                            GradeLevelId = 1112,
+                            SubjectId = 6
+                        },
+                        new
+                        {
+                            GradeLevelId = 1112,
+                            SubjectId = 7
+                        },
+                        new
+                        {
+                            GradeLevelId = 1112,
+                            SubjectId = 8
+                        },
+                        new
+                        {
+                            GradeLevelId = 1112,
+                            SubjectId = 9
+                        },
+                        new
+                        {
+                            GradeLevelId = 1112,
+                            SubjectId = 10
+                        },
+                        new
+                        {
+                            GradeLevelId = 1112,
+                            SubjectId = 11
+                        },
+                        new
+                        {
+                            GradeLevelId = 1112,
                             SubjectId = 12
                         },
                         new

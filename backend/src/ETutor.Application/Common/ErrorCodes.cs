@@ -28,6 +28,7 @@ public static class ErrorCodes
         public const string InvalidRefreshToken = "auth.invalid_refresh_token";
         public const string InvalidCode = "auth.invalid_code";
         public const string TryAgainLater = "auth.try_again_later";
+        public const string TeacherSignupClosed = "auth.teacher_signup_closed";
     }
 
     public static class Profile
@@ -38,6 +39,7 @@ public static class ErrorCodes
         public const string NotATeacher = "profile.not_a_teacher";
         public const string CurriculumNotAvailable = "profile.curriculum_not_available";
         public const string CurriculumLocked = "profile.curriculum_locked";
+        public const string OutsideSingleTeacher = "profile.outside_single_teacher";
         public const string GradeNotInCurriculum = "profile.grade_not_in_curriculum";
         public const string StreamNotInCurriculum = "profile.stream_not_in_curriculum";
         public const string SubjectNotInGrade = "profile.subject_not_in_grade";

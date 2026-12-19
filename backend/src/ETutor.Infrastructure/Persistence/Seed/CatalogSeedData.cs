@@ -13,6 +13,10 @@ internal static class CatalogSeedData
     private const int CambridgeId = 8;
     private const int InternationalBaccalaureateId = 9;
     private const int AmericanId = 10;
+    private const int OmanId = 7;
+
+    /// <summary>Oman's bilingual schools: the national curriculum with mathematics and science taught in English (D43).</summary>
+    private const int OmaniBilingualId = 11;
     private const int IslamicEducationSubjectId = 7;
 
     public static IReadOnlyList<Country> Countries { get; } =
@@ -38,6 +42,7 @@ internal static class CatalogSeedData
         Curriculum(CambridgeId, "cambridge", "Cambridge IGCSE / A Level", "كامبريدج IGCSE / A Level"),
         Curriculum(InternationalBaccalaureateId, "ib-dp", "International Baccalaureate (IB DP)", "البكالوريا الدولية (IB)"),
         Curriculum(AmericanId, "american", "American High School", "المنهج الأمريكي"),
+        Curriculum(OmaniBilingualId, "om-bilingual", "Omani Bilingual Schools", "المدارس ثنائية اللغة (عُمان)"),
     ];
 
     /// <summary>National curricula are offered in their own country; international ones everywhere.</summary>
@@ -48,6 +53,7 @@ internal static class CatalogSeedData
                 from country in Countries
                 from curriculumId in new[] { CambridgeId, InternationalBaccalaureateId, AmericanId }
                 select new CurriculumAvailability { CountryId = country.Id, CurriculumId = curriculumId })
+            .Append(new CurriculumAvailability { CountryId = OmanId, CurriculumId = OmaniBilingualId })
             .ToList();
 
     /// <summary>
@@ -115,7 +121,7 @@ internal static class CatalogSeedData
     public static IReadOnlyList<GradeSubject> GradeSubjects { get; } =
         (from grade in GradeLevels
          from subject in Subjects
-         where subject.Id != IslamicEducationSubjectId || grade.CurriculumId < CambridgeId
+         where subject.Id != IslamicEducationSubjectId || IsNational(grade.CurriculumId)
          select new GradeSubject { GradeLevelId = grade.Id, SubjectId = subject.Id })
         .ToList();
 
@@ -127,7 +133,7 @@ internal static class CatalogSeedData
                 Id = curriculum.Id,
                 CurriculumId = curriculum.Id,
                 Label = "2026/2027",
-                StartDate = curriculum.Id < CambridgeId ? new DateOnly(2026, 8, 23) : new DateOnly(2026, 9, 1),
+                StartDate = IsNational(curriculum.Id) ? new DateOnly(2026, 8, 23) : new DateOnly(2026, 9, 1),
                 EndDate = new DateOnly(2027, 6, 30),
             })
             .ToList();
@@ -137,7 +143,7 @@ internal static class CatalogSeedData
         var grades = new List<GradeLevel>();
 
         // National curricula and the American system: Grades 10-12.
-        foreach (var curriculum in Curricula.Where(c => c.Id < CambridgeId || c.Id == AmericanId))
+        foreach (var curriculum in Curricula.Where(c => IsNational(c.Id) || c.Id == AmericanId))
         {
             grades.Add(Grade(curriculum.Id, 10, "g10", "Grade 10", "الصف العاشر"));
             grades.Add(Grade(curriculum.Id, 11, "g11", "Grade 11", "الصف الحادي عشر"));
@@ -154,6 +160,9 @@ internal static class CatalogSeedData
 
         return grades;
     }
+
+    /// <summary>Country curricula (including Oman's bilingual schools), as opposed to the international ones.</summary>
+    private static bool IsNational(int curriculumId) => curriculumId < CambridgeId || curriculumId == OmaniBilingualId;
 
     /// <summary>Deterministic ID: curriculum ID × 100 + ordinal (e.g. Tawjihi Grade 12 = 112).</summary>
     private static GradeLevel Grade(int curriculumId, byte ordinal, string code, string english, string arabic) => new()

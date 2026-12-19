@@ -76,13 +76,22 @@ class StudyDetailsState extends Equatable {
 
 /// Controller for sign-up step 2: grade, optional stream, and subjects of that grade.
 class StudyDetailsCubit extends Cubit<StudyDetailsState> {
-  StudyDetailsCubit({required CatalogRepository repository, required Curriculum curriculum})
+  StudyDetailsCubit({required CatalogRepository repository, required Curriculum curriculum, this.fixedSubjectId})
     : _repository = repository,
       _curriculum = curriculum,
       super(const StudyDetailsState());
 
   final CatalogRepository _repository;
   final Curriculum _curriculum;
+
+  /// Single-teacher mode (D43): the only subject, chosen automatically once the grade offers it.
+  final int? fixedSubjectId;
+
+  Set<int> _fixedOr(List<CatalogItem> subjects, Set<int> otherwise) {
+    final fixed = fixedSubjectId;
+    if (fixed == null) return otherwise;
+    return subjects.any((subject) => subject.id == fixed) ? {fixed} : const {};
+  }
 
   Future<void> load() async {
     emit(state.copyWith(optionsStatus: LoadStatus.loading, optionsFailure: () => null));
@@ -114,7 +123,13 @@ class StudyDetailsCubit extends Cubit<StudyDetailsState> {
     if (isClosed || state.gradeLevelId != gradeLevelId) return;
     switch (result) {
       case ApiSuccess(:final value):
-        emit(state.copyWith(subjectsStatus: LoadStatus.loaded, subjects: value));
+        emit(
+          state.copyWith(
+            subjectsStatus: LoadStatus.loaded,
+            subjects: value,
+            subjectIds: _fixedOr(value, state.subjectIds),
+          ),
+        );
       case ApiError(:final failure):
         emit(state.copyWith(subjectsStatus: LoadStatus.failed, subjectsFailure: () => failure));
     }
@@ -139,7 +154,7 @@ class StudyDetailsCubit extends Cubit<StudyDetailsState> {
     emit(
       state.copyWith(
         streamId: () => state.streams.any((stream) => stream.id == streamId) ? streamId : null,
-        subjectIds: {...subjectIds.where(available.contains)},
+        subjectIds: _fixedOr(state.subjects, {...subjectIds.where(available.contains)}),
       ),
     );
   }
@@ -147,6 +162,7 @@ class StudyDetailsCubit extends Cubit<StudyDetailsState> {
   void selectStream(int streamId) => emit(state.copyWith(streamId: () => streamId));
 
   void toggleSubject(int subjectId) {
+    if (fixedSubjectId != null) return;
     final next = {...state.subjectIds};
     if (!next.remove(subjectId)) next.add(subjectId);
     emit(state.copyWith(subjectIds: next));

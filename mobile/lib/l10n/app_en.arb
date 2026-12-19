@@ -326,7 +326,7 @@
   },
   "navCourses": "Courses",
   "@navCourses": {
-    "description": "Bottom navigation: teacher courses."
+    "description": "Courses: the teacher's own courses, a teacher's page, and in single-teacher mode the students' Courses tab."
   },
   "navRequests": "Requests",
   "@navRequests": {
@@ -2894,5 +2894,37 @@
   "errorCurriculumLocked": "Your curriculum can't be changed in the app. If you move to another school system, our team can change it for you.",
   "@errorCurriculumLocked": {
     "description": "Error when the server refuses a curriculum change (profile.curriculum_locked)."
+  },
+  "welcomeCreateStudentAccount": "Create a student account",
+  "@welcomeCreateStudentAccount": {
+    "description": "Main welcome button in single-teacher mode (D43): there is no student/teacher choice."
+  },
+  "coursesComingSoon": "Your teacher's courses will appear here soon.",
+  "@coursesComingSoon": {
+    "description": "Courses tab before the teacher's account exists (single-teacher mode)."
+  },
+  "onboardingSubjectLabel": "Subject",
+  "@onboardingSubjectLabel": {
+    "description": "Label above the one fixed subject in single-teacher sign-up."
+  },
+  "myLearningEmptySingleTeacher": "You haven't joined a course yet. Open Courses to see your teacher's courses and ask to join.",
+  "@myLearningEmptySingleTeacher": {
+    "description": "My learning with no courses, in single-teacher mode."
+  },
+  "myLearningSeeCourses": "See courses",
+  "@myLearningSeeCourses": {
+    "description": "Button from an empty My learning to the Courses tab."
+  },
+  "errorOutsideSingleTeacher": "Sign-up is open only for the curriculum and subject this app teaches.",
+  "@errorOutsideSingleTeacher": {
+    "description": "Server error profile.outside_single_teacher."
+  },
+  "errorTeacherSignupClosed": "Teacher accounts can't be created in the app.",
+  "@errorTeacherSignupClosed": {
+    "description": "Server error auth.teacher_signup_closed."
+  },
+  "teacherProfileNoCourses": "No published courses yet. Check back soon.",
+  "@teacherProfileNoCourses": {
+    "description": "A teacher's page when they haven't published a course."
   }
 }

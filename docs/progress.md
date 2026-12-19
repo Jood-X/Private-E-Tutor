@@ -1,5 +1,36 @@
 # Progress
 
+## Phase 8a: One math teacher in Oman (2026-12-19, D43)
+
+### Implemented and tested
+* Catalog: new curriculum **Omani Bilingual Schools** (`om-bilingual`, ID 11), offered in Oman only, grades 10–12
+  (IDs 1110–1112), the 2026/2027 school year (migration `OmaniBilingual`, inserts only). The EF tool is now 10.0.16 too.
+* Server: a `SingleTeacher` settings section (off by default). When on, student sign-up must be Oman + the bilingual
+  curriculum + Mathematics only (422 `profile.outside_single_teacher`), a student can't add other subjects later,
+  and teacher sign-up is refused (422 `auth.teacher_signup_closed`). The public `GET /api/v1/app-config` tells the
+  app the mode, the fixed plan (localized names, country time zone) and the teacher's ID.
+* Operator command `teachers create <email> <name> [countryCode]`: a verified teacher accepting students, with a
+  random password; they get a password-reset email and set their own password with "Forgot password".
+* App, with no separate build: it reads the mode at start (saved on the phone for the next start and offline;
+  refreshed when the language changes). In single-teacher mode the welcome page shows *Create a student account* and
+  *I already have an account* (no role choice); sign-up is 2 steps (grade, with Mathematics shown as fixed; then the
+  account); the Discover tab becomes **Courses** with the teacher's page; My learning points to it; the profile has no
+  country choice. Before the teacher's account exists the Courses tab says the courses are coming; a teacher with no
+  published course now shows an empty message instead of a bare heading. The multi-teacher screens are unchanged
+  and come back when the setting is off.
+
+### Checks run
+| Check | Result |
+|---|---|
+| `scripts/check-all.ps1` | all passed: backend **191 unit + 143 integration** (+2 single-teacher mode in its own test host and database, +1 default-mode app config), mobile analyze clean, **340 tests** (+5 single-teacher flows, +16 accessibility checks of the single-teacher screens in both languages) |
+| Android emulator against the local API in single-teacher mode | teacher created with `teachers create` (reset email sent, reminder to set the email printed); `app-config` returned the plan with Arabic names when asked in Arabic; fresh install: welcome showed only the two student buttons; sign-up "Step 1 of 2" listed the real grades 10–12, choosing Grade 11 showed "Subject: Mathematics"; "Step 2 of 2" showed the locked-curriculum notice; the account was created (stored as curriculum 11, grade 1111, Mathematics only, Asia/Muscat); My learning showed "See courses"; the Courses tab opened Ms. Aisha's page (empty message after the fix) |
+
+### Not verified
+* The teacher's side in single-teacher mode on the device (unchanged screens; covered by existing tests).
+* Arabic on the device for the new screens (covered by the accessibility sweep in Arabic).
+* Courses created by the teacher can still be placed in any curriculum; she should pick the bilingual one
+  (restricting the course form is left for later).
+
 ## Curriculum fixed after sign-up (2026-12-19, D42)
 
 ### Implemented and tested

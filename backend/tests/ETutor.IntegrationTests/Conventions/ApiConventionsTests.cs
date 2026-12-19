@@ -117,6 +117,16 @@ public sealed class ApiConventionsTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task AppConfig_InTheDefaultMode_OpensTeacherSignup_AndFixesNothing()
+    {
+        var config = (await (await factory.CreateClient().GetAsync("/api/v1/app-config"))
+            .ReadEnvelopeAsync<ETutor.Application.Users.AppConfigDto>()).Data!;
+
+        Assert.True(config.TeacherSignupOpen);
+        Assert.Null(config.SingleTeacher);
+    }
+
+    [Fact]
     public async Task Health_ReportsHealthy_WhenDatabaseIsReachable()
     {
         var response = await factory.CreateClient().GetAsync("/health");

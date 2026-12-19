@@ -1,5 +1,6 @@
 import 'package:etutor_app/app/routes.dart';
 import 'package:etutor_app/core/api/api_result.dart';
+import 'package:etutor_app/features/app_mode/models/app_mode.dart';
 import 'package:etutor_app/features/auth/models/auth_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -68,7 +69,13 @@ void _phone(WidgetTester tester, {double textScale = 1}) {
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 }
 
-Future<void> _open(WidgetTester tester, String route, {required String language, required _Role role}) async {
+Future<void> _open(
+  WidgetTester tester,
+  String route, {
+  required String language,
+  required _Role role,
+  AppMode mode = AppMode.multiTeacher,
+}) async {
   // Signing in adopts the language saved in the profile (D20), so the user's language must match too.
   final user = (role == _Role.teacher ? teacherUser : studentUser).copyWith(preferredLanguage: language);
   final auth = FakeAuthRepository()..refreshResult = ApiSuccess(AuthSession(tokens: tokensB, user: user));
@@ -77,6 +84,7 @@ Future<void> _open(WidgetTester tester, String route, {required String language,
     savedLanguage: language,
     auth: auth,
     savedTokens: role == _Role.signedOut ? null : tokensA,
+    appMode: mode,
   );
   app.router.go(route);
   await tester.pumpAndSettle();
@@ -93,26 +101,43 @@ Future<void> _expectGuidelines(WidgetTester tester) async {
   expect(problems, isEmpty, reason: problems.join('\n'));
 }
 
+/// Single-teacher mode (D43): the screens that differ (welcome, the grade step, the Courses tab).
+const _omanMode = AppMode(
+  teacherSignupOpen: false,
+  singleTeacher: SingleTeacherPlan(
+    countryCode: 'OM',
+    countryName: 'Oman',
+    timeZoneId: 'Asia/Muscat',
+    curriculumId: 11,
+    curriculumName: 'Omani Bilingual Schools',
+    subjectId: 1,
+    subjectName: 'Mathematics',
+    teacherId: 't-1',
+  ),
+);
+
 void main() {
   for (final language in ['en', 'ar']) {
-    for (final (role, routes) in [
-      (_Role.signedOut, _signedOutRoutes),
-      (_Role.student, _studentRoutes),
-      (_Role.teacher, _teacherRoutes),
+    for (final (role, routes, mode, label) in [
+      (_Role.signedOut, _signedOutRoutes, AppMode.multiTeacher, ''),
+      (_Role.student, _studentRoutes, AppMode.multiTeacher, ''),
+      (_Role.teacher, _teacherRoutes, AppMode.multiTeacher, ''),
+      (_Role.signedOut, const [AppRoutes.welcome, AppRoutes.studentSignup], _omanMode, ' · single teacher'),
+      (_Role.student, const [AppRoutes.discover, AppRoutes.learning], _omanMode, ' · single teacher'),
     ]) {
-      group('${role.name} · $language', () {
+      group('${role.name} · $language$label', () {
         for (final route in routes) {
           testWidgets('$route meets the guidelines', (tester) async {
             final handle = tester.ensureSemantics();
             _phone(tester);
-            await _open(tester, route, language: language, role: role);
+            await _open(tester, route, language: language, role: role, mode: mode);
             await _expectGuidelines(tester);
             handle.dispose();
           });
 
           testWidgets('$route lays out at 200% text', (tester) async {
             _phone(tester, textScale: 2);
-            await _open(tester, route, language: language, role: role);
+            await _open(tester, route, language: language, role: role, mode: mode);
             // An overflow fails the test on its own, with the widget that overflowed.
             expect(find.byType(Scaffold), findsWidgets);
           });

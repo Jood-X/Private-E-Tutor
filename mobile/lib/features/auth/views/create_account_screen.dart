@@ -8,6 +8,7 @@ import '../../../design_system/components/app_notice.dart';
 import '../../../design_system/components/app_text_field.dart';
 import '../../../design_system/tokens/app_dimensions.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../app_mode/controllers/app_mode_cubit.dart';
 import '../../onboarding/views/curriculum_selection_screen.dart';
 import '../../settings/controllers/language_cubit.dart';
 import '../controllers/student_signup_cubit.dart';
@@ -61,11 +62,15 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
     }
     final form = signup.form;
 
+    final singleTeacher = context.select((AppModeCubit cubit) => cubit.isSingleTeacher);
+    final step = singleTeacher ? 2 : 3;
+    final totalSteps = singleTeacher ? 2 : CurriculumSelectionScreen.totalSteps;
+
     return AppFlowScaffold(
       title: l10n.onboardingAccountTitle,
-      stepLabel: l10n.onboardingStep(3, CurriculumSelectionScreen.totalSteps),
-      step: 3,
-      totalSteps: CurriculumSelectionScreen.totalSteps,
+      stepLabel: l10n.onboardingStep(step, totalSteps),
+      step: step,
+      totalSteps: totalSteps,
       primaryAction: AppPrimaryButton(label: l10n.onboardingCreateAccount, busy: form.isSubmitting, onPressed: _submit),
       children: [
         FormFailureBanner(form: form, fields: _fields),

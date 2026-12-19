@@ -14,7 +14,7 @@ namespace ETutor.IntegrationTests.Conventions;
 public sealed class EndpointAuthorizationTests(ApiFactory factory)
 {
     /// <summary>Endpoints anyone may call (credential and catalog endpoints, the guardian page, health).</summary>
-    private static readonly string[] PublicPrefixes = ["api/v1/auth/", "api/v1/catalog/", "consent/", "health", "api/v1/test-only/", "openapi/"];
+    private static readonly string[] PublicPrefixes = ["api/v1/auth/", "api/v1/catalog/", "api/v1/app-config", "consent/", "health", "api/v1/test-only/", "openapi/"];
 
     /// <summary>Endpoints any signed-in user may call: their own account, and resources (checked per item).</summary>
     private static readonly string[] AnyUserPrefixes = ["api/v1/me", "api/v1/resources/"];

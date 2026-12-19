@@ -12,6 +12,8 @@ import '../features/account/views/account_data_screen.dart';
 import '../features/account/views/edit_profile_screens.dart';
 import '../features/account/views/forgot_password_screen.dart';
 import '../features/account/views/verify_email_screen.dart';
+import '../features/app_mode/controllers/app_mode_cubit.dart';
+import '../features/app_mode/views/single_teacher_screens.dart';
 import '../features/assignments/controllers/assignment_cubits.dart';
 import '../features/assignments/data/file_gateway.dart';
 import '../features/assignments/views/assignment_editor_screen.dart';
@@ -168,7 +170,19 @@ GoRouter buildRouter(GetIt locator) {
         routes: [
           GoRoute(
             path: AppRoutes.studentSignup,
-            builder: (_, _) => CurriculumSelectionScreen(createController: locator.call<CurriculumSelectionCubit>),
+            builder: (_, _) {
+              // Single-teacher mode (D43): country and curriculum are fixed, so sign-up starts at the grade.
+              final plan = locator<AppModeCubit>().state?.singleTeacher;
+              if (plan == null) {
+                return CurriculumSelectionScreen(createController: locator.call<CurriculumSelectionCubit>);
+              }
+              return SingleTeacherSignupStart(
+                plan: plan,
+                child: StudyDetailsScreen(
+                  createController: (Curriculum curriculum) => locator<StudyDetailsCubit>(param1: curriculum),
+                ),
+              );
+            },
           ),
           GoRoute(
             path: AppRoutes.studentDetails,
@@ -241,7 +255,10 @@ List<RouteBase> _studentRoutes(GetIt locator, SessionCubit session) => [
             ),
         tabs: [
           ShellTab(label: l10n.navLearning, icon: Icons.school_outlined, selectedIcon: Icons.school_rounded),
-          ShellTab(label: l10n.navDiscover, icon: Icons.search_rounded, selectedIcon: Icons.manage_search_rounded),
+          if (context.watch<AppModeCubit>().isSingleTeacher)
+            ShellTab(label: l10n.navCourses, icon: Icons.menu_book_outlined, selectedIcon: Icons.menu_book_rounded)
+          else
+            ShellTab(label: l10n.navDiscover, icon: Icons.search_rounded, selectedIcon: Icons.manage_search_rounded),
           ShellTab(label: l10n.navSchedule, icon: Icons.event_note_outlined, selectedIcon: Icons.event_note_rounded),
           ShellTab(label: l10n.navProfile, icon: Icons.person_outline_rounded, selectedIcon: Icons.person_rounded),
         ],
@@ -260,10 +277,18 @@ List<RouteBase> _studentRoutes(GetIt locator, SessionCubit session) => [
         routes: [
           GoRoute(
             path: AppRoutes.discover,
-            builder:
-                (_, _) => DiscoverScreen(
+            builder: (_, _) {
+              // Single-teacher mode (D43): the teacher's courses instead of a teacher search.
+              final plan = locator<AppModeCubit>().state?.singleTeacher;
+              if (plan == null) {
+                return DiscoverScreen(
                   createController: () => locator<DiscoverCubit>(param1: session.state.user?.student?.gradeLevelId),
-                ),
+                );
+              }
+              final teacherId = plan.teacherId;
+              if (teacherId == null) return const CoursesComingSoonScreen();
+              return TeacherProfileScreen(createController: () => locator<TeacherProfileCubit>(param1: teacherId));
+            },
           ),
         ],
       ),

@@ -9,6 +9,7 @@ import '../../../design_system/components/app_status_chip.dart';
 import '../../../design_system/tokens/app_colors.dart';
 import '../../../design_system/tokens/app_dimensions.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../app_mode/controllers/app_mode_cubit.dart';
 import '../../content/models/content_models.dart';
 import '../../content/views/content_labels.dart';
 import '../controllers/learning_cubits.dart';
@@ -54,14 +55,19 @@ class _MyLearningView extends StatelessWidget {
               onRetry: cubit.load,
               builder: (items) {
                 if (items.isEmpty) {
+                  // Single-teacher mode (D43): the second tab holds the teacher's courses instead of a search.
+                  final singleTeacher = context.read<AppModeCubit>().isSingleTeacher;
                   return Column(
                     children: [
-                      AppEmptyState(message: l10n.myLearningEmpty, icon: Icons.school_outlined),
+                      AppEmptyState(
+                        message: singleTeacher ? l10n.myLearningEmptySingleTeacher : l10n.myLearningEmpty,
+                        icon: Icons.school_outlined,
+                      ),
                       const SizedBox(height: AppSpacing.md),
                       FilledButton.icon(
                         onPressed: () => context.go(AppRoutes.discover),
-                        icon: const Icon(Icons.search_rounded),
-                        label: Text(l10n.discoverTitle),
+                        icon: Icon(singleTeacher ? Icons.menu_book_rounded : Icons.search_rounded),
+                        label: Text(singleTeacher ? l10n.myLearningSeeCourses : l10n.discoverTitle),
                       ),
                     ],
                   );
