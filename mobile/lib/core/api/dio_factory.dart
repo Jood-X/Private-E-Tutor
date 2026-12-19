@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 import '../config/app_config.dart';
 import '../logging/app_logger.dart';
@@ -15,7 +16,11 @@ abstract final class DioFactory {
         baseUrl: config.apiBaseUrl,
         connectTimeout: _connectTimeout,
         receiveTimeout: _receiveTimeout,
-        headers: {Headers.acceptHeader: Headers.jsonContentType},
+        headers: {
+          Headers.acceptHeader: Headers.jsonContentType,
+          // Browser sessions get a shorter sign-in lifetime on the server (D43).
+          if (kIsWeb) 'X-Client-Platform': 'web',
+        },
       ),
     );
     dio.interceptors

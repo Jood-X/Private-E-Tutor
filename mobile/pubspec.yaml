@@ -21,6 +21,8 @@ dependencies:
   shared_preferences: ^2.5.3
   flutter_secure_storage: ^10.3.4
   url_launcher: ^6.3.2
+  # Browser APIs for the web build (YouTube iframe player, file downloads; D43).
+  web: ^1.1.1
   webview_flutter: ^4.13.0
   webview_flutter_android: ^4.10.1
   file_picker: ^11.0.3
@@ -48,6 +50,17 @@ flutter:
   # see the OFL.txt next to each family). Family names must match AppTypography.
   fonts:
     - family: Figtree
+      fonts:
+        - asset: assets/fonts/figtree/Figtree-Regular.ttf
+        - asset: assets/fonts/figtree/Figtree-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/figtree/Figtree-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/figtree/Figtree-Bold.ttf
+          weight: 700
+    # The web engine falls back to "Roboto" and would fetch it from Google, which the web app's CSP forbids (D43).
+    # Registering our own Figtree under that name keeps every font local. The app's theme never asks for Roboto.
+    - family: Roboto
       fonts:
         - asset: assets/fonts/figtree/Figtree-Regular.ttf
         - asset: assets/fonts/figtree/Figtree-Medium.ttf

@@ -43,10 +43,10 @@ internal sealed class TokenService(IOptions<JwtOptions> options, IClock clock) :
         return new AccessToken(token, expires);
     }
 
-    public NewRefreshToken CreateRefreshToken()
+    public NewRefreshToken CreateRefreshToken(bool browser = false)
     {
         var value = Base64UrlEncoder.Encode(RandomNumberGenerator.GetBytes(RefreshTokenBytes));
-        return new NewRefreshToken(value, HashRefreshToken(value), clock.UtcNow.AddDays(options.Value.RefreshTokenDays));
+        return new NewRefreshToken(value, HashRefreshToken(value), clock.UtcNow.AddDays(browser ? options.Value.WebRefreshTokenDays : options.Value.RefreshTokenDays));
     }
 
     public byte[] HashRefreshToken(string refreshToken)

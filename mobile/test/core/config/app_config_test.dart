@@ -12,4 +12,10 @@ void main() {
     expect(AppConfig.checked('https://api.example.com', release: true).apiBaseUrl, 'https://api.example.com');
     expect(AppConfig.checked('http://10.0.2.2:5258', release: false).apiBaseUrl, 'http://10.0.2.2:5258');
   });
+
+  test('release builds accept plain http only on this machine (loopback)', () {
+    expect(AppConfig.checked('http://localhost:5258', release: true).apiBaseUrl, 'http://localhost:5258');
+    expect(AppConfig.checked('http://127.0.0.1:5258', release: true).apiBaseUrl, 'http://127.0.0.1:5258');
+    expect(() => AppConfig.checked('http://192.168.1.5:5258', release: true), throwsStateError);
+  });
 }

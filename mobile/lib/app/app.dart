@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../core/config/branding.dart';
 import '../design_system/theme/app_theme.dart';
+import '../design_system/tokens/app_colors.dart';
+import '../design_system/tokens/app_dimensions.dart';
 import '../features/app_mode/controllers/app_mode_cubit.dart';
 import '../features/auth/controllers/session_cubit.dart';
 import '../features/settings/controllers/language_cubit.dart';
@@ -52,6 +54,17 @@ class EtutorApp extends StatelessWidget {
                 supportedLocales: AppLocalizations.supportedLocales,
                 localizationsDelegates: AppLocalizations.localizationsDelegates,
                 theme: AppTheme.light(language.locale),
+                // On wide screens (the web app) everything stays centred and at most 1100 px wide (D43).
+                builder:
+                    (context, child) => ColoredBox(
+                      color: AppColors.background,
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: AppBreakpoints.maxAppWidth),
+                          child: child,
+                        ),
+                      ),
+                    ),
               ),
         ),
       ),

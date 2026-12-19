@@ -176,6 +176,30 @@ Mobile (from `mobile/`):
 
 Plain HTTP is allowed **only in Android debug builds** (`android/app/src/debug/AndroidManifest.xml`). Release builds require HTTPS.
 
+## Web app (students and the teacher dashboard, D43)
+
+The same Flutter app runs in the browser. On wide screens the signed-in tabs move to a side rail (the teacher's
+dashboard) and pages stay centred, at most 1100 px wide; forms stay a 640 px column. The API serves the built app
+from its own domain, so the browser never makes cross-origin requests.
+
+1. Build (from `mobile/`):
+
+   ```powershell
+   flutter build web --release --csp --no-web-resources-cdn --pwa-strategy=none
+   ```
+
+   `--csp` and `--no-web-resources-cdn` keep everything on our domain (the rendering engine and fonts are bundled), so
+   the strict Content Security Policy holds. There is no service worker (`web/flutter_bootstrap.js`): files are
+   revalidated on each visit instead.
+2. Serve it with the API: set `WebApp__RootPath` to the `build/web` folder (absolute, or relative to
+   `backend/src/ETutor.Api`), e.g. `WebApp__RootPath=../../../mobile/build/web` locally. Open `http://localhost:5258`.
+   With no API address given at build time, the web app calls the server it was loaded from.
+3. Production: copy `build/web` next to the API and point `WebApp__RootPath` at it; serve over HTTPS. Sessions in
+   the browser last 7 days (`Jwt__WebRefreshTokenDays`), the phone's 30.
+
+For quick UI work, `flutter run -d chrome --web-port 8686 --dart-define=API_BASE_URL=http://localhost:5258` still
+works (the Development CORS setting allows that origin).
+
 ## Release build
 
 **App (Android).** A release build needs the API's https address and the owner's upload key:

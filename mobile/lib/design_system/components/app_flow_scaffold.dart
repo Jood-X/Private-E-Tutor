@@ -38,49 +38,55 @@ class AppFlowScaffold extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final canPop = Navigator.of(context).canPop();
     return Scaffold(
+      // On wide screens (web) forms stay a readable column in the middle.
       body: SafeArea(
-        child: Column(
-          children: [
-            SizedBox(
-              height: AppSizes.minTouchTarget + AppSpacing.xs,
-              child: Row(
-                children: [
-                  if (showBack && canPop) const BackButton() else const SizedBox(width: AppSpacing.pageGutter),
-                  Expanded(child: Text(stepLabel ?? '', style: textTheme.labelMedium)),
-                  if (trailing != null) trailing!,
-                  const SizedBox(width: AppSpacing.xs),
-                ],
-              ),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: AppBreakpoints.maxFormWidth),
+            child: Column(
+              children: [
+                SizedBox(
+                  height: AppSizes.minTouchTarget + AppSpacing.xs,
+                  child: Row(
+                    children: [
+                      if (showBack && canPop) const BackButton() else const SizedBox(width: AppSpacing.pageGutter),
+                      Expanded(child: Text(stepLabel ?? '', style: textTheme.labelMedium)),
+                      if (trailing != null) trailing!,
+                      const SizedBox(width: AppSpacing.xs),
+                    ],
+                  ),
+                ),
+                if (step != null && totalSteps != null)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageGutter),
+                    child: AppStepProgress(current: step!, total: totalSteps!, label: stepLabel ?? ''),
+                  ),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.all(AppSpacing.pageGutter),
+                    children: [
+                      Text(title, style: textTheme.headlineSmall),
+                      if (subtitle != null) ...[
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(subtitle!, style: textTheme.bodyMedium),
+                      ],
+                      const SizedBox(height: AppSpacing.xl),
+                      ...children,
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.pageGutter,
+                    AppSpacing.sm,
+                    AppSpacing.pageGutter,
+                    AppSpacing.md,
+                  ),
+                  child: primaryAction,
+                ),
+              ],
             ),
-            if (step != null && totalSteps != null)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageGutter),
-                child: AppStepProgress(current: step!, total: totalSteps!, label: stepLabel ?? ''),
-              ),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.all(AppSpacing.pageGutter),
-                children: [
-                  Text(title, style: textTheme.headlineSmall),
-                  if (subtitle != null) ...[
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(subtitle!, style: textTheme.bodyMedium),
-                  ],
-                  const SizedBox(height: AppSpacing.xl),
-                  ...children,
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.pageGutter,
-                AppSpacing.sm,
-                AppSpacing.pageGutter,
-                AppSpacing.md,
-              ),
-              child: primaryAction,
-            ),
-          ],
+          ),
         ),
       ),
     );

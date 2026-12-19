@@ -1,5 +1,39 @@
 # Progress
 
+## Phase 8b: Web app and teacher dashboard (2026-12-19, D43, D44)
+
+### Implemented and tested
+* The Flutter app runs in the browser from the same code. Only two things differ by platform: the video player
+  (YouTube's iframe on the web, with watch tracking from the player's IFrame API messages) and opening/saving files
+  (a new tab or a download on the web). The phone code is unchanged, moved behind conditional imports.
+* Wide screens (from 840 px): the signed-in tabs move to a side navigation rail (the teacher's dashboard); the app is
+  centred at most 1100 px wide; forms and the welcome page stay a 640 px column. Phones are unchanged.
+* The API serves the built web app (`WebApp:RootPath`) from its own origin, with a strict CSP for the app's pages
+  (own scripts plus WebAssembly, YouTube frames and thumbnails only), revalidated caching and an origin-only referrer
+  (YouTube requires one); API responses keep their strict defaults.
+* Browser sessions get 7-day refresh tokens (`X-Client-Platform: web`; the phone keeps 30 days).
+* The web build bundles everything (`--csp --no-web-resources-cdn`), has no service worker (custom
+  `web/flutter_bootstrap.js`), and registers Figtree as "Roboto" so the engine never fetches fonts from Google.
+  The web app uses its own origin as the API address; release builds allow plain http only on loopback.
+* Web page title, description and colours set (they were Flutter's placeholders).
+
+### Checks run
+| Check | Result |
+|---|---|
+| `scripts/check-all.ps1` | all passed: backend **191 unit + 146 integration** (+2 web hosting headers and sign-in still required, +1 browser session lifetime), mobile analyze clean, **344 tests** (+3 wide layout, +1 loopback rule) |
+| `flutter build web --release --csp --no-web-resources-cdn --pwa-strategy=none` | built; the rendering engine is bundled (`useLocalCanvasKit`) |
+| Browser (Chromium-based) against the API serving the build, single-teacher mode on | welcome page showed only the student buttons in a centred column; sign-up (grade, account) created a student and opened My learning with the side rail; the session lasted after a reload, its refresh token is 7 days in the database; as Lina: the lesson's video thumbnail loaded and the video played in YouTube's player; after ~20 s the app had reported progress twice and the server stored position 25 s and 11.6% coverage; as the teacher: the dashboard with the side rail, the Requests badge and the course list. No CSP violations in the final build. |
+
+### Found and fixed during the browser check
+* The engine fetched the Roboto font from Google (blocked by the CSP): registered our Figtree as "Roboto".
+* Flutter's service worker failed to register: removed it (custom bootstrap).
+* YouTube thumbnails were blocked: on the web, images are fetched, so `i.ytimg.com` is allowed in `connect-src`.
+
+### Not verified
+* Firefox and Safari (L24); phones' browsers.
+* Downloading a PDF or the data export in the browser (code path reviewed, not clicked).
+* Arabic in the browser (the layouts are the phone's, covered by the accessibility sweep).
+
 ## Phase 8a: One math teacher in Oman (2026-12-19, D43)
 
 ### Implemented and tested

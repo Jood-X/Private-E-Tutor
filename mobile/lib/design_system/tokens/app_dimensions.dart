@@ -37,6 +37,18 @@ abstract final class AppShadows {
   ];
 }
 
+/// Layout widths for larger screens (the web app and tablets, D43). Phones are below all of them.
+abstract final class AppBreakpoints {
+  /// From this width the signed-in tabs move to a side navigation rail.
+  static const sideNavigation = 840.0;
+
+  /// The whole app stays at most this wide, centred.
+  static const maxAppWidth = 1100.0;
+
+  /// Forms and single-column pages stay at most this wide, for comfortable reading.
+  static const maxFormWidth = 640.0;
+}
+
 abstract final class AppDurations {
   static const fast = Duration(milliseconds: 150);
   static const medium = Duration(milliseconds: 250);

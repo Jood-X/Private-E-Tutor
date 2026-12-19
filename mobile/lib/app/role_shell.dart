@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../design_system/tokens/app_dimensions.dart';
 import '../features/scheduling/controllers/scheduling_cubits.dart';
 import '../l10n/generated/app_localizations.dart';
 
@@ -87,10 +88,36 @@ class _RoleShellState extends State<RoleShell> with WidgetsBindingObserver {
           ),
       ],
     );
-    return Scaffold(
-      body: widget.shell,
-      bottomNavigationBar:
-          badge == null ? bar(0) : BlocBuilder<ScheduleBadgeCubit, int>(bloc: badge, builder: (_, count) => bar(count)),
+    Widget rail(int count) => NavigationRail(
+      selectedIndex: widget.shell.currentIndex,
+      onDestinationSelected: _select,
+      labelType: NavigationRailLabelType.all,
+      destinations: [
+        for (final (index, tab) in widget.tabs.indexed)
+          NavigationRailDestination(
+            icon: _withBadge(Icon(tab.icon), index == widget.badgeTab ? count : 0, l10n),
+            selectedIcon: _withBadge(Icon(tab.selectedIcon), index == widget.badgeTab ? count : 0, l10n),
+            label: Text(tab.label),
+          ),
+      ],
+    );
+    Widget withCount(Widget Function(int count) build) =>
+        badge == null
+            ? build(0)
+            : BlocBuilder<ScheduleBadgeCubit, int>(bloc: badge, builder: (_, count) => build(count));
+
+    // Wide screens (the web dashboard, tablets): navigation on the side, as in a dashboard (D43).
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < AppBreakpoints.sideNavigation) {
+          return Scaffold(body: widget.shell, bottomNavigationBar: withCount(bar));
+        }
+        return Scaffold(
+          body: SafeArea(
+            child: Row(children: [withCount(rail), const VerticalDivider(width: 1), Expanded(child: widget.shell)]),
+          ),
+        );
+      },
     );
   }
 

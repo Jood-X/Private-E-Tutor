@@ -147,6 +147,15 @@ release, no bodies), the YouTube WebView (navigation limited to the embed page; 
 history (no secrets, only test fixtures). Flutter packages have no published advisories (`flutter pub outdated`);
 major-version updates are left for after the MVP.
 
+## Implemented (Phase 8b, web app)
+
+| Control | Where | Tested by |
+|---|---|---|
+| The web app is served from the API's own origin (no CORS) with its own strict CSP: scripts only from our origin plus WebAssembly, frames only from YouTube, images and fetches only from our origin and YouTube's thumbnail host, no framing by other sites | `WebAppHosting` | `WebAppHostingTests` |
+| API responses keep `default-src 'none'` and `no-referrer`; the app's pages send only their origin as referrer (YouTube requires one) | `WebAppHosting`, `AddResponseHeadersAsync` | `WebAppHostingTests` |
+| Browser sessions get 7-day refresh tokens (30 on the phone), because browser storage is weaker than the phone's keystore; the header that asks for it can only shorten a session | `HttpClientPlatform`, `TokenService` | `BrowserSessionTests` |
+| Everything the page loads is bundled (rendering engine, fonts); no service worker | web build flags, `web/flutter_bootstrap.js` | browser check (no CSP violations) |
+
 ## Planned (by phase)
 
 | Phase | Control |

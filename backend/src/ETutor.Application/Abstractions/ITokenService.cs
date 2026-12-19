@@ -10,7 +10,8 @@ public interface ITokenService
 {
     AccessToken CreateAccessToken(IdentityAccount account);
 
-    NewRefreshToken CreateRefreshToken();
+    /// <param name="browser">Sessions in a web browser get a shorter lifetime (D43).</param>
+    NewRefreshToken CreateRefreshToken(bool browser = false);
 
     /// <summary>Hashes a presented refresh token so it can be looked up; never store or log the raw value.</summary>
     byte[] HashRefreshToken(string refreshToken);

@@ -1,13 +1,12 @@
 {
-    "name": "etutor_app",
-    "short_name": "etutor_app",
+    "name": "E-Tutor",
+    "short_name": "E-Tutor",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
-    "prefer_related_applications": false,
+    "background_color": "#F4F7F6",
+    "theme_color": "#0F766E",
+    "description": "Lessons, practice and private sessions with your teacher, in English or Arabic.",
+        "prefer_related_applications": false,
     "icons": [
         {
             "src": "icons/Icon-192.png",

@@ -32,6 +32,10 @@ public sealed class JwtOptions : IValidatableObject
     [Range(1, 90)]
     public int RefreshTokenDays { get; init; } = 30;
 
+    /// <summary>Refresh-token lifetime for web browsers, whose storage is weaker than the phone's keystore (D43).</summary>
+    [Range(1, 90)]
+    public int WebRefreshTokenDays { get; init; } = 7;
+
     public SymmetricSecurityKey CreateSigningKey() => new(Encoding.UTF8.GetBytes(SigningKey));
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)

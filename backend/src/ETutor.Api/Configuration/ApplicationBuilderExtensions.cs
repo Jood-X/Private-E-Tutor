@@ -45,6 +45,9 @@ internal static class ApplicationBuilderExtensions
             });
         }
 
+        // The web app's files, before authentication (they are public; the API calls they make are not).
+        app.UseWebApp();
+
         app.UseRequestLocalization();
         app.UseCors(ServiceCollectionExtensions.CorsPolicyName);
         app.UseAuthentication();
@@ -75,7 +78,11 @@ internal static class ApplicationBuilderExtensions
             headers[HttpContextExtensions.TraceIdHeader] = context.GetTraceId();
             headers.XContentTypeOptions = "nosniff";
             headers.XFrameOptions = "DENY";
-            headers["Referrer-Policy"] = "no-referrer";
+            if (!headers.ContainsKey("Referrer-Policy"))
+            {
+                headers["Referrer-Policy"] = "no-referrer";
+            }
+
             if (!headers.ContainsKey("Cache-Control"))
             {
                 headers.CacheControl = "no-store";
