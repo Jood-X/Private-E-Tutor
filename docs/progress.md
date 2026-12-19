@@ -1,5 +1,66 @@
 # Progress
 
+## Phase 7b.3: Performance (2026-12-19)
+
+### Implemented and tested
+* `QueryCountTests` (runs in the quality gate): 27 of the busiest endpoints, as student and teacher, measured with
+  1 and with 4 courses, lessons, students, quiz questions and booked lessons. Every one sends the same number of SQL
+  commands at both sizes (1 to 9), so nothing queries once per row. The test host counts SQL commands for this.
+* `LoadTests` (opt-in, `ETUTOR_LOAD=1`, docs/setup.md): 41 teachers and 48 courses; the measured teacher has 8 courses
+  of 20 lessons, 240 students (1,920 enrollments), a 30-question quiz every student took and 4 weekly lesson series.
+  15 endpoints timed one at a time (40 requests) and 16 at once (320 requests); the test fails over 500 ms at the
+  95th percentile. SQL Server suggested no missing indexes after the run.
+* Performance by topic: each question's answer is now a left join instead of a correlated sub-query (same rows: the
+  answer key is attempt + question). The student's page and the teacher's per-student page went from about 12 ms to
+  6–7 ms and handle twice the requests per second.
+* App: the class performance list was one `Column` inside a `ListView`, so all 240 student rows were laid out at
+  once; it now builds rows as they scroll into view (`ListView.builder`).
+* Scrolling benchmark (`integration_test/scrolling_benchmark_test.dart`, run with `flutter drive --profile`): the real
+  screens with 80 courses in My learning and 240 students in Class performance, against in-memory data.
+* Release documentation: the Play Store build is an app bundle; per-phone APK sizes are in docs/setup.md.
+
+### Results
+API, in process, after the change (ms):
+
+| Endpoint | 1 at a time p50 (ms) | p95 | 16 at once p50 (ms) | p95 | Requests/s (16 at once) |
+|---|---|---|---|---|---|
+| `/api/v1/teachers?curriculumId=1` | 3 | 5 | 14 | 37 | 1011 |
+| `/api/v1/learning/enrollments` | 5 | 8 | 13 | 21 | 1167 |
+| `/api/v1/learning/courses/{course}` | 3 | 6 | 13 | 21 | 1122 |
+| `/api/v1/learning/lessons/{lesson}` | 2 | 3 | 7 | 10 | 2270 |
+| `/api/v1/learning/courses/{course}/assessments` | 2 | 4 | 8 | 11 | 2003 |
+| `/api/v1/learning/courses/{course}/performance` | 6 | 8 | 22 | 32 | 714 |
+| `/api/v1/learning/sessions` | 2 | 3 | 8 | 13 | 2005 |
+| `/api/v1/me/export` | 6 | 9 | 19 | 26 | 783 |
+| `/api/v1/teacher/courses` | 3 | 5 | 10 | 17 | 1482 |
+| `/api/v1/teacher/courses/{course}` | 2 | 3 | 9 | 11 | 1831 |
+| `/api/v1/teacher/enrollments` | 8 | 10 | 28 | 34 | 564 |
+| `/api/v1/teacher/assessments/{quiz}/results` | 3 | 5 | 21 | 31 | 741 |
+| `/api/v1/teacher/courses/{course}/performance` | 32 | 59 | 231 | 297 | 68 |
+| `/api/v1/teacher/courses/{course}/performance/students/{student}` | 7 | 9 | 23 | 33 | 666 |
+| `/api/v1/teacher/sessions` | 2 | 4 | 10 | 17 | 1679 |
+
+App on the `flutter_emulator` AVD (x86_64, drawing on the CPU, so slower than a phone):
+
+| Check | Result |
+|---|---|
+| Download size | 20.9 MB (arm64), 18.9 MB (32-bit ARM), 22.0 MB (x86_64) per phone; 58.5 MB as one APK for every processor. Fonts are 1.2 MB of it. |
+| Cold start (release, to the first window) | 1.9 s on the first launch after install, then 1.3–1.6 s (median about 1.5 s) |
+| Scrolling My learning (80 courses) | average frame build 9.4 ms, raster 8.8 ms; 19 of 178 frames over the 16 ms build budget |
+| Scrolling Class performance (240 students) | before: average build 18.1 ms, 100 of 175 frames over budget; after the lazy list: 13.7 ms, 41 of 98 |
+
+### Checks run
+| Check | Result |
+|---|---|
+| `scripts/check-all.ps1` | all passed: backend **191 unit + 138 integration** (+1 query counts; the load test is skipped unless `ETUTOR_LOAD=1`), mobile analyze clean, **319 tests** |
+| Load test | passed (every 95th percentile under 500 ms; the slowest is the class performance page at about 300 ms with 16 requests at once) |
+| Scrolling benchmark | both lists scrolled and were traced in profile mode |
+
+### Not verified
+* A physical phone (L6): the emulator's frame times are pessimistic; Class performance still misses some frames there.
+* Network and Kestrel overhead: the load test runs in process. Production latency adds the network and the host.
+* The Play Store's own size report (needs the owner's Play Console; the per-processor APKs approximate it).
+
 ## Phase 7b.2: Accessibility (2026-12-19)
 
 ### Decision

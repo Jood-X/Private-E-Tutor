@@ -152,7 +152,9 @@ Plain HTTP is allowed **only in Android debug builds** (`android/app/src/debug/A
    keyPassword=<password>
    ```
 
-3. Build: `flutter build appbundle --dart-define=API_BASE_URL=https://<your-api-host>` (or `flutter build apk`).
+3. Build: `flutter build appbundle --dart-define=API_BASE_URL=https://<your-api-host>` for the Play Store (each phone
+   downloads about 21 MB). To install on a test phone directly, add `--split-per-abi` to `flutter build apk` (about
+   21 MB per APK; without it one APK holds every processor type and is 58.5 MB).
 
 Without `key.properties` the build is signed with the debug key (Gradle prints a warning); such a build can't be
 published. A release build refuses to start if `API_BASE_URL` isn't https. The app turns off Android backups:
@@ -188,4 +190,27 @@ tests, `flutter pub get`, `dart format` check, `flutter analyze`, `flutter test`
 
 Backend integration tests host the real API against SQL Server. They **drop and recreate** the database
 `ETutor_IntegrationTests` on every run (never your dev database). Point them elsewhere with
-`$env:ETUTOR_TEST_DB = "<connection string>"`.
+`$env:ETUTOR_TEST_DB = "<connection string>"`. They include `QueryCountTests`: the busiest endpoints must send the same
+number of SQL commands for one item or many (add new list endpoints to it).
+
+### Performance checks (before a release; not part of the quality gate)
+
+**API load test** (about 2 minutes; fills the test database with 41 teachers and 240 students, then times the busiest
+endpoints one at a time and 16 at once; fails if a 95th percentile is over 500 ms):
+
+```powershell
+cd backend
+$env:ETUTOR_LOAD = '1'; $env:ETUTOR_LOAD_REPORT = "$PWD\load-report.md"
+dotnet test tests/ETutor.IntegrationTests --filter "FullyQualifiedName~LoadTests"
+Remove-Item Env:ETUTOR_LOAD
+```
+
+**App scrolling benchmark** (an emulator or phone must be connected; writes `build/<list>.timeline_summary.json`
+with frame build and raster times):
+
+```powershell
+cd mobile
+flutter drive --profile --no-dds --driver=test_driver/perf_driver.dart --target=integration_test/scrolling_benchmark_test.dart
+```
+
+An emulator draws on the CPU, so its frame times are much slower than a phone's; compare runs on the same device.

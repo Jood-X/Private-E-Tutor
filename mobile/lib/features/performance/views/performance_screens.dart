@@ -14,11 +14,17 @@ import 'performance_widgets.dart';
 
 /// A pull-to-refresh page around one [LoadableCubit] value.
 class _LoadablePage<C extends Cubit<Loadable<T>>, T> extends StatelessWidget {
-  const _LoadablePage({required this.title, required this.onRefresh, required this.builder});
+  const _LoadablePage({required this.title, required this.onRefresh, this.builder, this.itemsBuilder})
+    : assert((builder == null) != (itemsBuilder == null), 'Give builder or itemsBuilder');
 
   final String Function(T? value) title;
   final Future<void> Function() onRefresh;
-  final Widget Function(T value) builder;
+
+  /// The whole loaded page as one widget (short pages).
+  final Widget Function(T value)? builder;
+
+  /// The loaded page as separate rows, built only when they scroll into view (long lists, Phase 7b.3).
+  final List<Widget> Function(BuildContext context, T value)? itemsBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -27,13 +33,28 @@ class _LoadablePage<C extends Cubit<Loadable<T>>, T> extends StatelessWidget {
       appBar: AppBar(title: Text(title(loadable.value), maxLines: 1, overflow: TextOverflow.ellipsis)),
       body: RefreshIndicator(
         onRefresh: onRefresh,
-        child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.pageGutter),
-          children: [LoadableView(loadable: loadable, onRetry: onRefresh, builder: builder)],
-        ),
+        child: switch ((itemsBuilder, loadable.value)) {
+          (final rows?, final value?) => _lazyList(rows(context, value)),
+          _ => ListView(
+            padding: const EdgeInsets.all(AppSpacing.pageGutter),
+            children: [
+              LoadableView(
+                loadable: loadable,
+                onRetry: onRefresh,
+                builder: builder ?? (T value) => Column(children: itemsBuilder!(context, value)),
+              ),
+            ],
+          ),
+        },
       ),
     );
   }
+
+  static Widget _lazyList(List<Widget> rows) => ListView.builder(
+    padding: const EdgeInsets.all(AppSpacing.pageGutter),
+    itemCount: rows.length,
+    itemBuilder: (context, index) => rows[index],
+  );
 }
 
 /// The student's own results by topic in one course.
@@ -100,63 +121,57 @@ class ClassPerformanceScreen extends StatelessWidget {
             (context) => _LoadablePage<ClassPerformanceCubit, ClassPerformance>(
               title: (_) => l10n.classPerformanceTitle,
               onRefresh: context.read<ClassPerformanceCubit>().load,
-              builder: (value) => _ClassView(performance: value, onOpenStudent: onOpenStudent),
+              itemsBuilder: (context, value) => _classRows(context, value, onOpenStudent),
             ),
       ),
     );
   }
 }
 
-class _ClassView extends StatelessWidget {
-  const _ClassView({required this.performance, required this.onOpenStudent});
+/// The class page as rows, so a long student list is built only as it scrolls into view.
+List<Widget> _classRows(
+  BuildContext context,
+  ClassPerformance performance,
+  void Function(BuildContext context, StudentPerformanceSummary student) onOpenStudent,
+) {
+  final l10n = AppLocalizations.of(context);
+  final textTheme = Theme.of(context).textTheme;
+  final students = l10n.classStudentsWithResults(performance.studentsWithResults, performance.studentCount);
 
-  final ClassPerformance performance;
-  final void Function(BuildContext context, StudentPerformanceSummary student) onOpenStudent;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final students = l10n.classStudentsWithResults(performance.studentsWithResults, performance.studentCount);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (performance.percent case final percent?) ...[
-          PerformanceSummaryCard(percent: percent, level: performance.level, detail: students),
-          const SizedBox(height: AppSpacing.sm),
-          Text(l10n.performanceHowItWorks, style: textTheme.bodySmall?.copyWith(color: AppColors.inkMuted)),
-        ] else
-          AppEmptyState(message: l10n.classPerformanceEmpty, icon: Icons.insights_outlined),
-        if (performance.groups.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.xl),
-          Text(l10n.classTopicsHeader, style: textTheme.titleLarge),
-          const SizedBox(height: AppSpacing.sm),
-          for (final group in performance.groups) ...[
-            PerformanceTile(
-              label: groupLabel(l10n, group.kind, group.name),
-              percent: group.percent,
-              level: group.level,
-              detail: [
-                l10n.classGroupStudents(group.studentCount),
-                if (group.studentsNeedingWork > 0) l10n.classNeedWork(group.studentsNeedingWork),
-              ].join(' · '),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-          ],
-        ],
-        if (performance.students.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.xl),
-          Text(l10n.classStudentsHeader, style: textTheme.titleLarge),
-          const SizedBox(height: AppSpacing.sm),
-          for (final student in performance.students) ...[
-            _StudentRow(student: student, onTap: () => onOpenStudent(context, student)),
-            const SizedBox(height: AppSpacing.sm),
-          ],
-        ],
+  return [
+    if (performance.percent case final percent?) ...[
+      PerformanceSummaryCard(percent: percent, level: performance.level, detail: students),
+      const SizedBox(height: AppSpacing.sm),
+      Text(l10n.performanceHowItWorks, style: textTheme.bodySmall?.copyWith(color: AppColors.inkMuted)),
+    ] else
+      AppEmptyState(message: l10n.classPerformanceEmpty, icon: Icons.insights_outlined),
+    if (performance.groups.isNotEmpty) ...[
+      const SizedBox(height: AppSpacing.xl),
+      Text(l10n.classTopicsHeader, style: textTheme.titleLarge),
+      const SizedBox(height: AppSpacing.sm),
+      for (final group in performance.groups) ...[
+        PerformanceTile(
+          label: groupLabel(l10n, group.kind, group.name),
+          percent: group.percent,
+          level: group.level,
+          detail: [
+            l10n.classGroupStudents(group.studentCount),
+            if (group.studentsNeedingWork > 0) l10n.classNeedWork(group.studentsNeedingWork),
+          ].join(' · '),
+        ),
+        const SizedBox(height: AppSpacing.sm),
       ],
-    );
-  }
+    ],
+    if (performance.students.isNotEmpty) ...[
+      const SizedBox(height: AppSpacing.xl),
+      Text(l10n.classStudentsHeader, style: textTheme.titleLarge),
+      const SizedBox(height: AppSpacing.sm),
+      for (final student in performance.students) ...[
+        _StudentRow(student: student, onTap: () => onOpenStudent(context, student)),
+        const SizedBox(height: AppSpacing.sm),
+      ],
+    ],
+  ];
 }
 
 class _StudentRow extends StatelessWidget {
