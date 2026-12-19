@@ -41,6 +41,7 @@ String? messageForCode(String? code, AppLocalizations l10n) => switch (code) {
   'file.infected' => l10n.errorFileInfected,
   'profile.guardian_consent_required' => l10n.errorGuardianConsent,
   'file.scan_unavailable' => l10n.errorScanUnavailable,
+  'profile.curriculum_locked' => l10n.errorCurriculumLocked,
   'profile.curriculum_not_available' ||
   'profile.grade_not_in_curriculum' ||
   'profile.stream_not_in_curriculum' ||

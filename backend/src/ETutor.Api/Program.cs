@@ -52,6 +52,12 @@ try
         return;
     }
 
+    if (args.Length > 0 && args[0] == StudentsCommand.Name)
+    {
+        Environment.ExitCode = await StudentsCommand.RunAsync(app, args[1..]);
+        return;
+    }
+
     app.UseApiPipeline();
     await app.RunAsync();
 }

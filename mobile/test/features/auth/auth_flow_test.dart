@@ -54,6 +54,10 @@ void main() {
     await _tapText(tester, 'Continue');
 
     expect(find.text('Create your account'), findsOneWidget);
+    expect(
+      find.text("Curriculum: Jordanian Tawjihi. It can't be changed after you create your account."),
+      findsOneWidget,
+    );
     await _enter(tester, 'Your name', 'Lina');
     await _enter(tester, 'Email', 'lina@etutor.test');
     await _enter(tester, 'Password', 'Correct-horse-42');

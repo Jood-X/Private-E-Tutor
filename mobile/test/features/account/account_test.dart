@@ -18,12 +18,12 @@ import '../../helpers/fake_auth_repository.dart';
 import '../../helpers/test_app.dart';
 
 Future<void> _tapText(WidgetTester tester, String text) async {
-  if (find.text(text).evaluate().isEmpty) {
-    // Lists build lazily: scroll until the row exists.
-    await tester.scrollUntilVisible(find.text(text), 200, scrollable: find.byType(Scrollable).first);
+  // Scroll until the text can really be tapped: built (lists are lazy) and not under the pinned button.
+  final target = find.text(text).hitTestable();
+  if (target.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(target, 100, scrollable: find.byType(Scrollable).first);
   }
-  await tester.ensureVisible(find.text(text).last);
-  await tester.tap(find.text(text).last);
+  await tester.tap(target.last);
   await tester.pumpAndSettle();
 }
 
@@ -169,6 +169,8 @@ void main() {
     await _tapText(tester, 'Study details');
 
     expect(find.text('Jordanian Tawjihi'), findsOneWidget);
+    // The curriculum is fixed after sign-up (D42); only grade, stream and subjects change here.
+    expect(find.textContaining("can't be changed here"), findsOneWidget);
     await _tapText(tester, 'Mathematics');
     await _tapText(tester, 'Save');
 

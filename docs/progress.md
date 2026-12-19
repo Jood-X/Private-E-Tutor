@@ -1,5 +1,26 @@
 # Progress
 
+## Curriculum fixed after sign-up (2026-12-19, D42)
+
+### Implemented and tested
+* The API refuses a curriculum change from students (422 `profile.curriculum_locked`); grade, stream and subjects
+  still change within the curriculum. Before, the app hid the curriculum but the API accepted a new one.
+* Operator command `students set-curriculum <email> <curriculumId> <gradeLevelId> [streamId]` for a student who
+  changes school system (checks the curriculum is offered in their country and the grade/stream belong to it; clears
+  subjects; logged as event 2012).
+* App: sign-up step 1 now says the curriculum can't be changed later (it used to say "You can change this later"),
+  the create-account step repeats it with the chosen curriculum, the study editor explains it, and the new error code
+  has its own message. A small `AppNotice` component (amber, with an icon) carries these notes.
+
+### Checks run
+| Check | Result |
+|---|---|
+| `scripts/check-all.ps1` | all passed: backend **191 unit + 140 integration** (+2 curriculum lock and operator change), mobile analyze clean, **319 tests** (both notices asserted) |
+
+### Not verified
+* On the emulator (it had closed); covered by widget tests only.
+* The app has no support contact yet for "our team can change it" (listed under "Needs the owner").
+
 ## Phase 7b.4: Clean-machine setup test (2026-12-19)
 
 ### How it was tested

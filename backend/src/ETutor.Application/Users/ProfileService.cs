@@ -93,6 +93,13 @@ public sealed class ProfileService(
             return Error.Forbidden(ErrorCodes.Profile.NotAStudent, "Only students have a study plan.");
         }
 
+        // The curriculum is chosen at sign-up and stays (D42); only an operator can change it (students command).
+        if (request.CurriculumId != student.CurriculumId)
+        {
+            return Error.BusinessRule(
+                ErrorCodes.Profile.CurriculumLocked, "Your curriculum was set when you signed up and can't be changed in the app.");
+        }
+
         var planErrors = await studyPlan.ValidateAsync(
             student.User!.CountryId, request.CurriculumId, request.GradeLevelId, request.StreamId, request.SubjectIds, cancellationToken);
         if (planErrors.Count > 0)
@@ -100,7 +107,6 @@ public sealed class ProfileService(
             return Result<MeDto>.Failure(planErrors);
         }
 
-        student.CurriculumId = request.CurriculumId;
         student.GradeLevelId = request.GradeLevelId;
         student.StreamId = request.StreamId;
         student.Subjects.Clear();

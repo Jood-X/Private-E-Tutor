@@ -82,7 +82,7 @@
   "@onboardingCurriculumTitle": {
     "description": "Headline of the curriculum selection step."
   },
-  "onboardingCurriculumSubtitle": "We'll show teachers and courses that match your curriculum. You can change this later.",
+  "onboardingCurriculumSubtitle": "We'll show teachers and courses that match your curriculum. Choose carefully: you can't change it after you sign up.",
   "@onboardingCurriculumSubtitle": {
     "description": "Explanation under the curriculum selection headline."
   },
@@ -2475,7 +2475,7 @@
       }
     }
   },
-  "accountCountryStudyNote": "Your curriculum must be offered in the new country. If it is not, change your study details first.",
+  "accountCountryStudyNote": "Your curriculum must be offered in the new country, or the change won't be saved.",
   "@accountCountryStudyNote": {
     "description": "Note when a student picks another country."
   },
@@ -2876,5 +2876,23 @@
   "accountExportSaved": "Saved.",
   "@accountExportSaved": {
     "description": "After saving the data file."
+  },
+  "onboardingCurriculumFixed": "Curriculum: {curriculum}. It can't be changed after you create your account.",
+  "@onboardingCurriculumFixed": {
+    "description": "Notice on the last sign-up step; the curriculum chosen in step 1 is permanent (D42).",
+    "placeholders": {
+      "curriculum": {
+        "type": "String",
+        "example": "Jordanian Tawjihi"
+      }
+    }
+  },
+  "accountCurriculumFixed": "Your curriculum was set when you signed up and can't be changed here. If you move to another school system, our team can change it for you.",
+  "@accountCurriculumFixed": {
+    "description": "Notice on the study details editor: only grade, stream and subjects can change (D42)."
+  },
+  "errorCurriculumLocked": "Your curriculum can't be changed in the app. If you move to another school system, our team can change it for you.",
+  "@errorCurriculumLocked": {
+    "description": "Error when the server refuses a curriculum change (profile.curriculum_locked)."
   }
 }

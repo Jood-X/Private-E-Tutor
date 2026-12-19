@@ -26,6 +26,8 @@ Updated at the end of every phase. Items move to "Resolved" with the phase that 
   build"); hosting on the .NET 10.0.16 runtime or later (Phase 7b.1).
 * Legal review of minors' data per country before launch (security.md). The technical side (guardian consent, account
   deletion, data export) is done (Phase 7a.4, D38).
+* A way for students to reach the team (for example a support email shown in the app): the app tells a student who
+  changes school system that "our team" can change their curriculum (D42), but there is no contact channel yet.
 * Optional: a physical Android phone for testing (L6); a Mac for iOS (after MVP).
 
 ## Resolved

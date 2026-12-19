@@ -17,7 +17,7 @@
   "settingsLanguageHint": "يتبع تخطيط التطبيق اللغة التي تختارها.",
   "onboardingStep": "الخطوة {current} من {total}",
   "onboardingCurriculumTitle": "ماذا تدرس؟",
-  "onboardingCurriculumSubtitle": "سنعرض لك المعلمين والمساقات المناسبة لمنهاجك. يمكنك تغيير ذلك لاحقًا.",
+  "onboardingCurriculumSubtitle": "سنعرض لك المعلمين والمساقات المناسبة لمنهاجك. اختر بعناية: لا يمكن تغييره بعد التسجيل.",
   "onboardingCountryLabel": "الدولة",
   "onboardingCurriculumLabel": "المنهاج",
   "onboardingSelectCountryFirst": "اختر دولتك لعرض المناهج المتاحة فيها.",
@@ -520,7 +520,7 @@
   "accountSave": "حفظ",
   "accountSaved": "تم الحفظ.",
   "accountTimeZoneNote": "تُعرض الأوقات حسب المنطقة الزمنية {zone}.",
-  "accountCountryStudyNote": "يجب أن يكون منهجك متاحًا في البلد الجديد. إن لم يكن كذلك، غيّر تفاصيل دراستك أولًا.",
+  "accountCountryStudyNote": "يجب أن يكون منهجك متاحًا في البلد الجديد، وإلا فلن يُحفظ التغيير.",
   "accountBio": "نبذة عنك",
   "accountBioHelper": "خبرتك وطريقتك في التدريس. يراها الطلاب في ملفك.",
   "accountAccepting": "أقبل طلابًا جددًا",
@@ -606,5 +606,8 @@
   "accountDeleteConfirmBody": "لا يمكن التراجع عن ذلك. أدخل كلمة المرور للتأكيد.",
   "accountDeleted": "تم حذف حسابك.",
   "errorGuardianConsent": "يجب أن يوافق أحد والديك أو الوصي عليك أولًا. راجع صفحة حسابي للتفاصيل.",
-  "accountExportSaved": "تم الحفظ."
+  "accountExportSaved": "تم الحفظ.",
+  "onboardingCurriculumFixed": "المنهاج: {curriculum}. لا يمكن تغييره بعد إنشاء حسابك.",
+  "accountCurriculumFixed": "حُدّد منهجك عند التسجيل ولا يمكن تغييره هنا. إذا انتقلت إلى نظام دراسي آخر، يمكن لفريقنا تغييره لك.",
+  "errorCurriculumLocked": "لا يمكن تغيير منهجك من التطبيق. إذا انتقلت إلى نظام دراسي آخر، يمكن لفريقنا تغييره لك."
 }

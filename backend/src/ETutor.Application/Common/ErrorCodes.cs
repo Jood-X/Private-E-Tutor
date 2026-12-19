@@ -37,6 +37,7 @@ public static class ErrorCodes
         public const string NotAStudent = "profile.not_a_student";
         public const string NotATeacher = "profile.not_a_teacher";
         public const string CurriculumNotAvailable = "profile.curriculum_not_available";
+        public const string CurriculumLocked = "profile.curriculum_locked";
         public const string GradeNotInCurriculum = "profile.grade_not_in_curriculum";
         public const string StreamNotInCurriculum = "profile.stream_not_in_curriculum";
         public const string SubjectNotInGrade = "profile.subject_not_in_grade";

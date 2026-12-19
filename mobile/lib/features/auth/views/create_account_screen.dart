@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/routes.dart';
 import '../../../design_system/components/app_flow_scaffold.dart';
+import '../../../design_system/components/app_notice.dart';
 import '../../../design_system/components/app_text_field.dart';
 import '../../../design_system/tokens/app_dimensions.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -68,6 +69,8 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
       primaryAction: AppPrimaryButton(label: l10n.onboardingCreateAccount, busy: form.isSubmitting, onPressed: _submit),
       children: [
         FormFailureBanner(form: form, fields: _fields),
+        AppNotice(message: l10n.onboardingCurriculumFixed(signup.curriculum!.name), icon: Icons.lock_outline_rounded),
+        const SizedBox(height: AppSpacing.lg),
         AutofillGroup(
           child: Column(
             children: [

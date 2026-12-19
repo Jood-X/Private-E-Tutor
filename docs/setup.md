@@ -119,6 +119,20 @@ dotnet run --project src/ETutor.Api -- teachers reject teacher@example.com
 
 A teacher must confirm their email before they can be verified. Every change is logged (event 2011).
 
+### Changing a student's curriculum
+
+Students choose their curriculum at sign-up and can't change it in the app (decision D42). For a student who really
+moves to another school system, an operator runs on the server:
+
+```powershell
+cd backend
+dotnet run --project src/ETutor.Api -- students set-curriculum student@example.com 8 812   # curriculum, grade level, [stream]
+```
+
+The IDs come from the catalog API (`/api/v1/catalog/countries/{code}/curricula`, then its grade levels and streams).
+The curriculum must be offered in the student's country. Their subjects are cleared, so they choose them again in the
+app. Every change is logged (event 2012).
+
 ### Branding
 
 * Backend: `Branding:ProductName`.

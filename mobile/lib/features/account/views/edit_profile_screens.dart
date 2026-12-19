@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/errors/failure_messages.dart';
 import '../../../design_system/components/app_choice_pill.dart';
 import '../../../design_system/components/app_flow_scaffold.dart';
+import '../../../design_system/components/app_notice.dart';
 import '../../../design_system/components/app_state_views.dart';
 import '../../../design_system/components/app_text_field.dart';
 import '../../../design_system/tokens/app_colors.dart';
@@ -371,7 +372,12 @@ class _EditStudyView extends StatelessWidget {
                   )
                   : null,
         ),
-        children: [FormFailureBanner(form: save.form, fields: const {}), const StudyChoices()],
+        children: [
+          FormFailureBanner(form: save.form, fields: const {}),
+          AppNotice(message: l10n.accountCurriculumFixed, icon: Icons.lock_outline_rounded),
+          const SizedBox(height: AppSpacing.lg),
+          const StudyChoices(),
+        ],
       ),
     );
   }
