@@ -68,44 +68,39 @@ class PerformanceTile extends StatelessWidget {
     final percentText = percentLabel(l10n, percent);
     return AppCard(
       onTap: onTap,
-      child: Semantics(
-        container: true,
-        label: '$label, $percentText, ${levelLabel(l10n, level)}, $detail',
-        button: onTap != null,
-        excludeSemantics: true,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(child: Text(label, style: textTheme.titleMedium)),
-                const SizedBox(width: AppSpacing.sm),
-                Text(percentText, style: textTheme.titleMedium, textDirection: TextDirection.ltr),
-              ],
+
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: Text(label, style: textTheme.titleMedium)),
+              const SizedBox(width: AppSpacing.sm),
+              Text(percentText, style: textTheme.titleMedium, textDirection: TextDirection.ltr),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          ClipRRect(
+            borderRadius: const BorderRadius.all(AppRadii.pill),
+            child: LinearProgressIndicator(
+              value: (percent / 100).clamp(0.0, 1.0),
+              minHeight: 8,
+              backgroundColor: AppColors.track,
+              color: _barColor(level),
             ),
-            const SizedBox(height: AppSpacing.xs),
-            ClipRRect(
-              borderRadius: const BorderRadius.all(AppRadii.pill),
-              child: LinearProgressIndicator(
-                value: (percent / 100).clamp(0.0, 1.0),
-                minHeight: 8,
-                backgroundColor: AppColors.track,
-                color: _barColor(level),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xxs,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                levelChip(l10n, level),
-                Text(detail, style: textTheme.bodySmall?.copyWith(color: AppColors.inkMuted)),
-              ],
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xxs,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              levelChip(l10n, level),
+              Text(detail, style: textTheme.bodySmall?.copyWith(color: AppColors.inkMuted)),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -125,26 +120,17 @@ class PerformanceSummaryCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final percentText = percentLabel(l10n, percent);
     return AppCard(
-      child: Semantics(
-        container: true,
-        label: '${l10n.performanceOverall}, $percentText, ${levelLabel(l10n, level)}, $detail',
-        excludeSemantics: true,
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(l10n.performanceOverall, style: textTheme.titleSmall),
-                  Text(percentText, style: textTheme.headlineMedium, textDirection: TextDirection.ltr),
-                  const SizedBox(height: AppSpacing.xxs),
-                  Text(detail, style: textTheme.bodySmall?.copyWith(color: AppColors.inkMuted)),
-                ],
-              ),
-            ),
-            levelChip(l10n, level),
-          ],
-        ),
+      // One column (the level under the score) so large text never runs out of width.
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.performanceOverall, style: textTheme.titleSmall),
+          Text(percentText, style: textTheme.headlineMedium, textDirection: TextDirection.ltr),
+          const SizedBox(height: AppSpacing.xxs),
+          levelChip(l10n, level),
+          const SizedBox(height: AppSpacing.xs),
+          Text(detail, style: textTheme.bodySmall?.copyWith(color: AppColors.inkMuted)),
+        ],
       ),
     );
   }
@@ -201,21 +187,18 @@ class PerformanceEntryCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     return AppCard(
       onTap: onTap,
-      child: Semantics(
-        button: true,
-        child: Row(
-          children: [
-            const Icon(Icons.insights_rounded, color: AppColors.primary),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [Text(title, style: textTheme.titleMedium), Text(hint, style: textTheme.bodySmall)],
-              ),
+      child: Row(
+        children: [
+          const Icon(Icons.insights_rounded, color: AppColors.primary),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [Text(title, style: textTheme.titleMedium), Text(hint, style: textTheme.bodySmall)],
             ),
-            const Icon(Icons.chevron_right_rounded, color: AppColors.inkMuted),
-          ],
-        ),
+          ),
+          const Icon(Icons.chevron_right_rounded, color: AppColors.inkMuted),
+        ],
       ),
     );
   }

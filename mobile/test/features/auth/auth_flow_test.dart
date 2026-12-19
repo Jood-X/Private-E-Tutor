@@ -1,4 +1,5 @@
 import 'package:etutor_app/core/api/api_result.dart';
+import 'package:etutor_app/design_system/components/app_text_field.dart';
 import 'package:etutor_app/features/auth/controllers/session_cubit.dart';
 import 'package:etutor_app/features/auth/models/auth_repository.dart';
 import 'package:flutter/material.dart';
@@ -18,7 +19,7 @@ Future<void> _tapText(WidgetTester tester, String text) async {
 }
 
 Future<void> _enter(WidgetTester tester, String label, String value) async {
-  final field = find.descendant(of: find.bySemanticsLabel(label), matching: find.byType(TextField));
+  final field = find.descendant(of: find.widgetWithText(AppTextField, label), matching: find.byType(TextField));
   if (field.evaluate().isEmpty) {
     await tester.scrollUntilVisible(field, 100, scrollable: find.byType(Scrollable).first);
   }

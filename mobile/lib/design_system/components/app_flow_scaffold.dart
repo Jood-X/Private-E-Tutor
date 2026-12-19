@@ -61,7 +61,7 @@ class AppFlowScaffold extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.all(AppSpacing.pageGutter),
                 children: [
-                  Semantics(header: true, child: Text(title, style: textTheme.headlineSmall)),
+                  Text(title, style: textTheme.headlineSmall),
                   if (subtitle != null) ...[
                     const SizedBox(height: AppSpacing.xs),
                     Text(subtitle!, style: textTheme.bodyMedium),
@@ -99,18 +99,15 @@ class AppPrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final action = onPressed;
-    return Semantics(
-      liveRegion: busy,
-      child: FilledButton(
-        onPressed: action == null ? null : (busy ? () {} : action),
-        child:
-            busy
-                ? const SizedBox.square(
-                  dimension: 22,
-                  child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.onPrimary),
-                )
-                : Text(label),
-      ),
+    return FilledButton(
+      onPressed: action == null ? null : (busy ? () {} : action),
+      child:
+          busy
+              ? const SizedBox.square(
+                dimension: 22,
+                child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.onPrimary),
+              )
+              : Text(label),
     );
   }
 }

@@ -168,10 +168,7 @@ class _GuardianCardState extends State<_GuardianCard> {
             ),
             const SizedBox(height: AppSpacing.sm),
             if (sent > 0)
-              Semantics(
-                liveRegion: true,
-                child: Text(l10n.guardianSent, style: textTheme.bodyMedium?.copyWith(color: AppColors.onSuccessSoft)),
-              ),
+              Text(l10n.guardianSent, style: textTheme.bodyMedium?.copyWith(color: AppColors.onSuccessSoft)),
             Align(
               alignment: AlignmentDirectional.centerEnd,
               child: FilledButton.tonal(

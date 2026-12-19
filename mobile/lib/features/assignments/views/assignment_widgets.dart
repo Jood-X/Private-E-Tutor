@@ -72,11 +72,7 @@ class SubmissionFileTile extends StatelessWidget {
       onTap: onOpen,
       child: Row(
         children: [
-          Icon(
-            file.isImage ? Icons.image_outlined : Icons.picture_as_pdf_outlined,
-            color: AppColors.primary,
-            semanticLabel: file.isImage ? l10n.fileTypeImage : l10n.fileTypePdf,
-          ),
+          Icon(file.isImage ? Icons.image_outlined : Icons.picture_as_pdf_outlined, color: AppColors.primary),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Column(

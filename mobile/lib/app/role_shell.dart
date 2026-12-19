@@ -95,10 +95,5 @@ class _RoleShellState extends State<RoleShell> with WidgetsBindingObserver {
   }
 
   static Widget _withBadge(Widget icon, int count, AppLocalizations l10n) =>
-      count == 0
-          ? icon
-          : Semantics(
-            label: l10n.scheduleBadge(count),
-            child: Badge(label: Text(count > 9 ? '9+' : '$count'), child: icon),
-          );
+      count == 0 ? icon : Badge(label: Text(count > 9 ? '9+' : '$count'), child: icon);
 }

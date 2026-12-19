@@ -172,70 +172,67 @@ class _MyRequestCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
     final cubit = context.read<MyBookingRequestsCubit>();
-    return Semantics(
-      container: true,
-      child: AppCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(child: Text(request.courseTitle, style: textTheme.titleMedium)),
-                bookingStatusChip(l10n, request.status),
-              ],
-            ),
-            Text(request.teacherName, style: textTheme.bodyMedium?.copyWith(color: AppColors.inkMuted)),
-            const SizedBox(height: AppSpacing.xs),
-            for (final slot in request.slots)
-              InfoLine(
-                icon: slot.approved ? Icons.check_circle_outline : Icons.schedule,
-                text: slotLabel(context, slot),
-                color: slot.approved ? AppColors.success : null,
-              ),
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text(request.courseTitle, style: textTheme.titleMedium)),
+              bookingStatusChip(l10n, request.status),
+            ],
+          ),
+          Text(request.teacherName, style: textTheme.bodyMedium?.copyWith(color: AppColors.inkMuted)),
+          const SizedBox(height: AppSpacing.xs),
+          for (final slot in request.slots)
             InfoLine(
-              icon: Icons.date_range_outlined,
-              text: l10n.bookingRange(dateLabel(context, request.startDate), dateLabel(context, request.endDate)),
+              icon: slot.approved ? Icons.check_circle_outline : Icons.schedule,
+              text: slotLabel(context, slot),
+              color: slot.approved ? AppColors.success : null,
             ),
-            InfoLine(icon: Icons.public, text: l10n.bookingTimeZoneNote(request.timeZoneId)),
-            if (request.status == BookingStatus.approved)
-              InfoLine(icon: Icons.event_available_outlined, text: l10n.bookingSessionCount(request.sessionCount)),
-            if (request.decisionNote case final note?) ...[
-              const SizedBox(height: AppSpacing.xs),
-              Text('“$note”', style: textTheme.bodyLarge),
-            ],
-            if (request.status == BookingStatus.pending) ...[
-              const SizedBox(height: AppSpacing.xs),
-              InfoLine(icon: Icons.info_outline, text: l10n.bookingNothingReserved),
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: TextButton(
-                  style: TextButton.styleFrom(foregroundColor: AppColors.error),
-                  onPressed: () async {
-                    if (!await confirm(
-                      context,
-                      message: l10n.bookingWithdrawConfirm,
-                      confirmLabel: l10n.actionWithdraw,
-                    )) {
-                      return;
-                    }
-                    final failure = await cubit.withdraw(request.id);
-                    if (failure != null && context.mounted) showFailure(context, failure);
-                  },
-                  child: Text(l10n.actionWithdraw),
-                ),
-              ),
-            ],
-            if (_canRequestAgain(request))
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: TextButton.icon(
-                  icon: const Icon(Icons.replay_rounded),
-                  onPressed: () => context.push(AppRoutes.bookLessons(request.courseId), extra: request),
-                  label: Text(l10n.bookingRequestAgain),
-                ),
-              ),
+          InfoLine(
+            icon: Icons.date_range_outlined,
+            text: l10n.bookingRange(dateLabel(context, request.startDate), dateLabel(context, request.endDate)),
+          ),
+          InfoLine(icon: Icons.public, text: l10n.bookingTimeZoneNote(request.timeZoneId)),
+          if (request.status == BookingStatus.approved)
+            InfoLine(icon: Icons.event_available_outlined, text: l10n.bookingSessionCount(request.sessionCount)),
+          if (request.decisionNote case final note?) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text('“$note”', style: textTheme.bodyLarge),
           ],
-        ),
+          if (request.status == BookingStatus.pending) ...[
+            const SizedBox(height: AppSpacing.xs),
+            InfoLine(icon: Icons.info_outline, text: l10n.bookingNothingReserved),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton(
+                style: TextButton.styleFrom(foregroundColor: AppColors.error),
+                onPressed: () async {
+                  if (!await confirm(
+                    context,
+                    message: l10n.bookingWithdrawConfirm,
+                    confirmLabel: l10n.actionWithdraw,
+                  )) {
+                    return;
+                  }
+                  final failure = await cubit.withdraw(request.id);
+                  if (failure != null && context.mounted) showFailure(context, failure);
+                },
+                child: Text(l10n.actionWithdraw),
+              ),
+            ),
+          ],
+          if (_canRequestAgain(request))
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton.icon(
+                icon: const Icon(Icons.replay_rounded),
+                onPressed: () => context.push(AppRoutes.bookLessons(request.courseId), extra: request),
+                label: Text(l10n.bookingRequestAgain),
+              ),
+            ),
+        ],
       ),
     );
   }

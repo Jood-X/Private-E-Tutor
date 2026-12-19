@@ -53,12 +53,11 @@ void main() {
   });
 
   group('video tile', () {
-    testWidgets('shows the duration and plays on tap, with one spoken label', (tester) async {
+    testWidgets('shows the duration and plays on tap', (tester) async {
       var played = 0;
       await pumpScreen(tester, Scaffold(body: VideoTile(resource: sampleVideo, onPlay: () => played++)));
 
       expect(find.text('12:05'), findsOneWidget);
-      expect(find.bySemanticsLabel('Play video: Forces explained, Duration 12:05, Required'), findsOneWidget);
       await tester.tap(find.byType(VideoTile));
       expect(played, 1);
     });

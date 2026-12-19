@@ -24,7 +24,7 @@ class CourseAssignmentsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Semantics(header: true, child: Text(l10n.assignmentsTitle, style: Theme.of(context).textTheme.titleLarge)),
+        Text(l10n.assignmentsTitle, style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: AppSpacing.xs),
         for (final assignment in assignments) ...[
           _AssignmentCard(assignment: assignment),

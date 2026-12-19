@@ -1,5 +1,42 @@
 # Progress
 
+## Phase 7b.2: Accessibility (2026-12-19)
+
+### Decision
+Screen readers (TalkBack / VoiceOver) are not supported, by the owner's decision (D40). The custom screen-reader code
+is removed: 71 `Semantics` / `ExcludeSemantics` / `MergeSemantics` wrappers (unwrapped, keeping their child), icon
+labels, the two spoken announcements (quiz time almost up, file attached), and the 9 strings only screen readers used.
+Nothing visible changed from that removal. Everything below helps every user and stays.
+
+### Implemented and tested
+* Accessibility sweep test (`test/accessibility/accessibility_sweep_test.dart`): 34 screens (signed out, student,
+  teacher) in English and Arabic, on a 360 x 800 dp phone: Flutter's 48 dp tap-target and text-contrast guidelines,
+  and a full layout at 200% text (any overflow fails). Each case checks it really reached its screen. The test app can
+  now start signed in and exposes its router.
+* Fixed at 200% text: the welcome screen didn't scroll (buttons cut off by 696 px); the lesson resource card, both
+  performance cards, the teacher's lesson-request card and the course editor's "Units" row ran out of width. Chips
+  and buttons now sit under the text or wrap.
+* Error red `#DC2626` → `#B91C1C`: the old red was 4.48:1 on the page background (under 4.5:1); the new one is at
+  least 5.3:1 on every surface and 6.47:1 under white text.
+* Teaching hours: the "remove hours" control was Material's chip delete icon (18 x 18 dp); it is now a 48 dp button
+  whose tooltip names the hours ("Remove 9:00 AM–12:00 PM").
+* Reduced motion: the option tiles and the onboarding sections follow the system "remove animations" setting
+  (`AppDurations.of`).
+* Already in place and checked: autofill for email, password, new password and one-time codes (password managers
+  and paste work); errors shown on their fields; colour always paired with an icon or text.
+
+### Checks run
+| Check | Result |
+|---|---|
+| Accessibility sweep, first run | 24 of 136 failed: 5 layouts at 200% text, the error-red contrast, the 18 dp remove button, 2 unlabelled rows (the last moot after D40). A test flaw was also found and fixed: signing in adopts the profile language, so "teacher · en" had run in Arabic. |
+| `scripts/check-all.ps1` | all passed: backend **191 unit + 137 integration**, mobile analyze clean, **319 tests** (+136 sweep; tests that found fields or text by spoken label now use the visible label) |
+| Android emulator, system font at 200% | the welcome screen scrolls and its three buttons are reachable (they were cut off before) |
+
+### Not verified
+* Screen readers: not supported (D40).
+* Dialogs, menus and error states inside screens are not part of the sweep (it opens each screen in its first state).
+* Landscape and tablet sizes (the sweep uses a small phone in portrait).
+
 ## Phase 7b.1: Security review (2026-12-19)
 
 ### Implemented and tested

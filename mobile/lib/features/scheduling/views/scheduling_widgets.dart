@@ -111,55 +111,43 @@ class SessionCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Semantics(
-            container: true,
-            excludeSemantics: true,
-            label: [
-              time,
-              session.courseTitle,
-              otherPerson,
-              where,
-              if (chip != null) chip.label,
-              if (session.changeReason case final reason?) reason,
-            ].join(', '),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        time,
-                        style: textTheme.titleMedium?.copyWith(
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                          decoration: cancelled ? TextDecoration.lineThrough : null,
-                        ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      time,
+                      style: textTheme.titleMedium?.copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                        decoration: cancelled ? TextDecoration.lineThrough : null,
                       ),
                     ),
-                    if (chip != null) chip,
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.xxs),
-                Text(session.courseTitle, style: textTheme.bodyLarge),
-                Text(otherPerson, style: textTheme.bodyMedium?.copyWith(color: AppColors.inkMuted)),
-                const SizedBox(height: AppSpacing.xxs),
-                Row(
-                  children: [
-                    Icon(
-                      session.mode == LessonMode.online ? Icons.videocam_outlined : Icons.place_outlined,
-                      size: 18,
-                      color: AppColors.inkMuted,
-                    ),
-                    const SizedBox(width: AppSpacing.xxs),
-                    Expanded(child: Text(where, style: textTheme.bodyMedium?.copyWith(color: AppColors.inkMuted))),
-                  ],
-                ),
-                if (session.changeReason case final reason?) ...[
-                  const SizedBox(height: AppSpacing.xxs),
-                  Text('“$reason”', style: textTheme.bodySmall),
+                  ),
+                  if (chip != null) chip,
                 ],
+              ),
+              const SizedBox(height: AppSpacing.xxs),
+              Text(session.courseTitle, style: textTheme.bodyLarge),
+              Text(otherPerson, style: textTheme.bodyMedium?.copyWith(color: AppColors.inkMuted)),
+              const SizedBox(height: AppSpacing.xxs),
+              Row(
+                children: [
+                  Icon(
+                    session.mode == LessonMode.online ? Icons.videocam_outlined : Icons.place_outlined,
+                    size: 18,
+                    color: AppColors.inkMuted,
+                  ),
+                  const SizedBox(width: AppSpacing.xxs),
+                  Expanded(child: Text(where, style: textTheme.bodyMedium?.copyWith(color: AppColors.inkMuted))),
+                ],
+              ),
+              if (session.changeReason case final reason?) ...[
+                const SizedBox(height: AppSpacing.xxs),
+                Text('“$reason”', style: textTheme.bodySmall),
               ],
-            ),
+            ],
           ),
           if (actions.isNotEmpty && !cancelled) ...[
             const SizedBox(height: AppSpacing.xs),
@@ -193,7 +181,7 @@ class SessionDayList extends StatelessWidget {
         for (final (day, items) in groupByDay(sessions)) ...[
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xs),
-            child: Semantics(header: true, child: Text(dayHeading(context, day), style: textTheme.titleSmall)),
+            child: Text(dayHeading(context, day), style: textTheme.titleSmall),
           ),
           for (final session in items) ...[cardFor(session), const SizedBox(height: AppSpacing.sm)],
         ],
@@ -239,25 +227,17 @@ class SlotChip extends StatelessWidget {
         ),
       ),
     );
-    return Semantics(
-      button: !unavailable,
-      selected: selected,
-      enabled: !unavailable,
-      label: unavailable ? '$label, $unavailableLabel' : label,
-      excludeSemantics: true,
-      child:
-          unavailable
-              ? CustomPaint(painter: const _DashedBorderPainter(), child: content)
-              : Material(
-                color: selected ? AppColors.primary : AppColors.surface,
-                shape: RoundedRectangleBorder(
-                  borderRadius: const BorderRadius.all(AppRadii.chip),
-                  side: BorderSide(color: selected ? AppColors.primary : AppColors.border),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(onTap: onPressed, child: content),
-              ),
-    );
+    return unavailable
+        ? CustomPaint(painter: const _DashedBorderPainter(), child: content)
+        : Material(
+          color: selected ? AppColors.primary : AppColors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: const BorderRadius.all(AppRadii.chip),
+            side: BorderSide(color: selected ? AppColors.primary : AppColors.border),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(onTap: onPressed, child: content),
+        );
   }
 }
 
@@ -299,7 +279,7 @@ class InfoLine extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ExcludeSemantics(child: Icon(icon, size: 18, color: color ?? AppColors.inkMuted)),
+          Icon(icon, size: 18, color: color ?? AppColors.inkMuted),
           const SizedBox(width: AppSpacing.xs),
           Expanded(child: Text(text, style: style)),
         ],

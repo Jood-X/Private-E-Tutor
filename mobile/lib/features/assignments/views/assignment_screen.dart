@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../design_system/components/app_status_chip.dart';
@@ -95,14 +94,8 @@ class _WorkState extends State<_Work> {
     if (picked == null || !mounted) return;
     final failure = await _cubit.addFile(picked);
     if (!mounted) return;
-    if (failure != null) {
-      showFailure(context, failure);
-    } else {
-      // The new row is the visible confirmation; a snackbar would cover the Hand in button.
-      unawaited(
-        SemanticsService.announce(AppLocalizations.of(context).fileAdded(picked.name), Directionality.of(context)),
-      );
-    }
+    // On success the new row is the visible confirmation; a snackbar would cover the Hand in button.
+    if (failure != null) showFailure(context, failure);
   }
 
   Future<void> _removeFile(SubmissionFile file) async {
@@ -179,12 +172,12 @@ class _WorkState extends State<_Work> {
               ],
               if (assignment.instructions.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.lg),
-                Semantics(header: true, child: Text(l10n.assignmentInstructions, style: textTheme.titleMedium)),
+                Text(l10n.assignmentInstructions, style: textTheme.titleMedium),
                 const SizedBox(height: AppSpacing.xs),
                 Text(assignment.instructions, style: textTheme.bodyLarge),
               ],
               const SizedBox(height: AppSpacing.lg),
-              Semantics(header: true, child: Text(l10n.yourAnswer, style: textTheme.titleMedium)),
+              Text(l10n.yourAnswer, style: textTheme.titleMedium),
               const SizedBox(height: AppSpacing.xs),
               if (editable)
                 Focus(
@@ -207,17 +200,14 @@ class _WorkState extends State<_Work> {
                   style: textTheme.bodyLarge,
                 ),
               if (editable)
-                Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    state.savingText
-                        ? l10n.savingAnswer
-                        : (submission?.status == SubmissionStatus.draft ? l10n.draftSaved : ''),
-                    style: textTheme.bodySmall?.copyWith(color: AppColors.inkMuted),
-                  ),
+                Text(
+                  state.savingText
+                      ? l10n.savingAnswer
+                      : (submission?.status == SubmissionStatus.draft ? l10n.draftSaved : ''),
+                  style: textTheme.bodySmall?.copyWith(color: AppColors.inkMuted),
                 ),
               const SizedBox(height: AppSpacing.lg),
-              Semantics(header: true, child: Text(l10n.attachedFiles, style: textTheme.titleMedium)),
+              Text(l10n.attachedFiles, style: textTheme.titleMedium),
               if (editable) Text(l10n.fileRules(AssignmentLimits.maxFiles), style: textTheme.bodySmall),
               const SizedBox(height: AppSpacing.xs),
               if (fileCount == 0 && state.uploadName == null) Text(l10n.noFilesYet, style: textTheme.bodyMedium),
@@ -281,27 +271,22 @@ class _UploadRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Semantics(
-      liveRegion: true,
-      label: l10n.fileUploading(name),
-      excludeSemantics: true,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(l10n.fileUploading(name), maxLines: 1, overflow: TextOverflow.ellipsis),
-            const SizedBox(height: AppSpacing.xxs),
-            ClipRRect(
-              borderRadius: const BorderRadius.all(AppRadii.pill),
-              child: LinearProgressIndicator(
-                value: progress > 0 ? progress : null,
-                minHeight: 6,
-                backgroundColor: AppColors.primarySoft,
-              ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l10n.fileUploading(name), maxLines: 1, overflow: TextOverflow.ellipsis),
+          const SizedBox(height: AppSpacing.xxs),
+          ClipRRect(
+            borderRadius: const BorderRadius.all(AppRadii.pill),
+            child: LinearProgressIndicator(
+              value: progress > 0 ? progress : null,
+              minHeight: 6,
+              backgroundColor: AppColors.primarySoft,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -317,25 +302,22 @@ class _GradeCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
     return AppCard(
-      child: Semantics(
-        container: true,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l10n.yourGrade, style: textTheme.titleSmall),
-            Text(
-              gradeLabel(l10n, submission.grade ?? 0, submission.maxPoints),
-              style: textTheme.headlineSmall,
-              textDirection: TextDirection.ltr,
-            ),
-            if (submission.feedback case final feedback? when feedback.isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.sm),
-              Text(l10n.teacherFeedback, style: textTheme.titleSmall),
-              const SizedBox(height: AppSpacing.xxs),
-              Text(feedback, style: textTheme.bodyLarge),
-            ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.yourGrade, style: textTheme.titleSmall),
+          Text(
+            gradeLabel(l10n, submission.grade ?? 0, submission.maxPoints),
+            style: textTheme.headlineSmall,
+            textDirection: TextDirection.ltr,
+          ),
+          if (submission.feedback case final feedback? when feedback.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(l10n.teacherFeedback, style: textTheme.titleSmall),
+            const SizedBox(height: AppSpacing.xxs),
+            Text(feedback, style: textTheme.bodyLarge),
           ],
-        ),
+        ],
       ),
     );
   }

@@ -1,6 +1,7 @@
 import 'package:etutor_app/app/app.dart';
 import 'package:etutor_app/app/dependencies.dart';
 import 'package:etutor_app/app/routes.dart';
+import 'package:etutor_app/core/auth/auth_tokens.dart';
 import 'package:etutor_app/core/auth/token_store.dart';
 import 'package:etutor_app/features/account/models/account_repository.dart';
 import 'package:etutor_app/features/auth/controllers/session_cubit.dart';
@@ -17,6 +18,7 @@ import 'package:etutor_app/features/settings/controllers/language_cubit.dart';
 import 'package:etutor_app/features/settings/data/language_preferences.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
+import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_account_repository.dart';
@@ -43,6 +45,7 @@ class TestApp {
     this.tokens,
     this.session,
     this.account,
+    this.router,
   );
 
   final FakeAuthRepository auth;
@@ -57,6 +60,7 @@ class TestApp {
   final InMemoryTokenStore tokens;
   final SessionCubit session;
   final FakeAccountRepository account;
+  final GoRouter router;
 
   static Future<TestApp> pump(
     WidgetTester tester, {
@@ -77,6 +81,7 @@ class TestApp {
     FakeAccountRepository? account,
     SeenDecisionsStore? seenDecisions,
     bool restoreSession = true,
+    AuthTokens? savedTokens,
   }) async {
     SharedPreferences.setMockInitialValues({if (savedLanguage != null) 'settings.language': savedLanguage});
     final preferences = LanguagePreferences(await SharedPreferences.getInstance());
@@ -92,6 +97,7 @@ class TestApp {
     final teacherPerformanceRepository = teacherPerformance ?? FakeTeacherPerformanceRepository();
     final fileGateway = files ?? FakeFileGateway();
     final tokens = InMemoryTokenStore();
+    if (savedTokens != null) await tokens.save(savedTokens);
     final session = SessionCubit(repository: authRepository, tokenStore: tokens);
     final accountRepository = account ?? FakeAccountRepository();
 
@@ -127,8 +133,9 @@ class TestApp {
       files: fileGateway,
     );
 
+    final router = buildRouter(locator);
     await tester.pumpWidget(
-      EtutorApp(languageCubit: LanguageCubit(preferences), sessionCubit: session, router: buildRouter(locator)),
+      EtutorApp(languageCubit: LanguageCubit(preferences), sessionCubit: session, router: router),
     );
     if (restoreSession) {
       await session.restore();
@@ -150,6 +157,7 @@ class TestApp {
       tokens,
       session,
       accountRepository,
+      router,
     );
   }
 }

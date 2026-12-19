@@ -27,12 +27,7 @@ class ProfileScreen extends StatelessWidget {
           children: [
             Row(
               children: [
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: Text(l10n.homeGreeting(user.displayName), style: textTheme.headlineSmall),
-                  ),
-                ),
+                Expanded(child: Text(l10n.homeGreeting(user.displayName), style: textTheme.headlineSmall)),
                 IconButton(
                   tooltip: l10n.commonSettings,
                   icon: const Icon(Icons.settings_outlined),

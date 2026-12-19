@@ -19,11 +19,7 @@ class CountrySection extends StatelessWidget {
     final cubit = context.read<CurriculumSelectionCubit>();
 
     final Widget content = switch (state.countriesStatus) {
-      LoadStatus.idle || LoadStatus.loading => AppSkeletonList(
-        semanticLabel: l10n.commonLoading,
-        itemCount: 2,
-        itemHeight: AppSizes.minTouchTarget,
-      ),
+      LoadStatus.idle || LoadStatus.loading => const AppSkeletonList(itemCount: 2, itemHeight: AppSizes.minTouchTarget),
       LoadStatus.failed => AppErrorState(
         message: state.countriesFailure!.localizedMessage(l10n),
         reference: state.countriesFailure!.localizedReference(l10n),
@@ -49,7 +45,7 @@ class CountrySection extends StatelessWidget {
       children: [
         Text(l10n.onboardingCountryLabel, style: Theme.of(context).textTheme.titleSmall),
         const SizedBox(height: AppSpacing.xs),
-        AnimatedSwitcher(duration: AppDurations.medium, child: content),
+        AnimatedSwitcher(duration: AppDurations.of(context, AppDurations.medium), child: content),
       ],
     );
   }

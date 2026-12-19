@@ -29,12 +29,7 @@ class TeacherQuizzesSection extends StatelessWidget {
       children: [
         Row(
           children: [
-            Expanded(
-              child: Semantics(
-                header: true,
-                child: Text(l10n.quizzesTitle, style: Theme.of(context).textTheme.titleLarge),
-              ),
-            ),
+            Expanded(child: Text(l10n.quizzesTitle, style: Theme.of(context).textTheme.titleLarge)),
             TextButton.icon(
               onPressed: () => _create(context),
               icon: const Icon(Icons.add_rounded),

@@ -130,7 +130,7 @@ class _ClassView extends StatelessWidget {
           AppEmptyState(message: l10n.classPerformanceEmpty, icon: Icons.insights_outlined),
         if (performance.groups.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xl),
-          Semantics(header: true, child: Text(l10n.classTopicsHeader, style: textTheme.titleLarge)),
+          Text(l10n.classTopicsHeader, style: textTheme.titleLarge),
           const SizedBox(height: AppSpacing.sm),
           for (final group in performance.groups) ...[
             PerformanceTile(
@@ -147,7 +147,7 @@ class _ClassView extends StatelessWidget {
         ],
         if (performance.students.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xl),
-          Semantics(header: true, child: Text(l10n.classStudentsHeader, style: textTheme.titleLarge)),
+          Text(l10n.classStudentsHeader, style: textTheme.titleLarge),
           const SizedBox(height: AppSpacing.sm),
           for (final student in performance.students) ...[
             _StudentRow(student: student, onTap: () => onOpenStudent(context, student)),
@@ -181,41 +181,34 @@ class _StudentRow extends StatelessWidget {
 
     return AppCard(
       onTap: onTap,
-      child: Semantics(
-        container: true,
-        button: true,
-        label: [
-          student.name,
-          if (percentText != null) percentText,
-          if (student.hasResults) levelLabel(l10n, student.level),
-          detail,
-        ].join(', '),
-        excludeSemantics: true,
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(student.name, style: textTheme.titleMedium),
+
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(student.name, style: textTheme.titleMedium),
+                // Score and level under the name, so large text never runs out of width.
+                if (percentText != null) ...[
                   const SizedBox(height: AppSpacing.xxs),
-                  Text(detail, style: textTheme.bodySmall?.copyWith(color: AppColors.inkMuted)),
+                  Wrap(
+                    spacing: AppSpacing.xs,
+                    runSpacing: AppSpacing.xxs,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(percentText, style: textTheme.titleMedium, textDirection: TextDirection.ltr),
+                      levelChip(l10n, student.level),
+                    ],
+                  ),
                 ],
-              ),
+                const SizedBox(height: AppSpacing.xxs),
+                Text(detail, style: textTheme.bodySmall?.copyWith(color: AppColors.inkMuted)),
+              ],
             ),
-            const SizedBox(width: AppSpacing.sm),
-            if (percentText != null)
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(percentText, style: textTheme.titleMedium, textDirection: TextDirection.ltr),
-                  const SizedBox(height: AppSpacing.xxs),
-                  levelChip(l10n, student.level),
-                ],
-              ),
-            const Icon(Icons.chevron_right_rounded, color: AppColors.inkMuted),
-          ],
-        ),
+          ),
+          const Icon(Icons.chevron_right_rounded, color: AppColors.inkMuted),
+        ],
       ),
     );
   }

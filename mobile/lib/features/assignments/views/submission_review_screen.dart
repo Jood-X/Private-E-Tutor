@@ -115,14 +115,14 @@ class _ReviewState extends State<_Review> {
           ],
         ),
         const SizedBox(height: AppSpacing.lg),
-        Semantics(header: true, child: Text(l10n.studentAnswer, style: textTheme.titleMedium)),
+        Text(l10n.studentAnswer, style: textTheme.titleMedium),
         const SizedBox(height: AppSpacing.xs),
         SelectableText(
           (submission.bodyText?.isNotEmpty ?? false) ? submission.bodyText! : l10n.noAnswerText,
           style: textTheme.bodyLarge,
         ),
         const SizedBox(height: AppSpacing.lg),
-        Semantics(header: true, child: Text(l10n.attachedFiles, style: textTheme.titleMedium)),
+        Text(l10n.attachedFiles, style: textTheme.titleMedium),
         const SizedBox(height: AppSpacing.xs),
         if (submission.files.isEmpty) Text(l10n.noFilesAttached, style: textTheme.bodyMedium),
         for (final file in submission.files) ...[
@@ -133,7 +133,7 @@ class _ReviewState extends State<_Review> {
           const SizedBox(height: AppSpacing.xs),
         ],
         const SizedBox(height: AppSpacing.lg),
-        Semantics(header: true, child: Text(l10n.gradeTitle, style: textTheme.titleMedium)),
+        Text(l10n.gradeTitle, style: textTheme.titleMedium),
         const SizedBox(height: AppSpacing.xs),
         AppTextField(
           label: l10n.fieldGrade(formatPoints(submission.maxPoints)),

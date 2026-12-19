@@ -133,9 +133,13 @@ class _Outline extends StatelessWidget {
             child: Text(l10n.actionArchive),
           ),
         const SizedBox(height: AppSpacing.xl),
-        Row(
+        // Side by side when they fit; "Add unit" moves under the heading with large text.
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: AppSpacing.xs,
           children: [
-            Expanded(child: Semantics(header: true, child: Text(l10n.editorUnits, style: textTheme.titleLarge))),
+            Text(l10n.editorUnits, style: textTheme.titleLarge),
             TextButton.icon(
               onPressed: () async {
                 final title = await askForText(

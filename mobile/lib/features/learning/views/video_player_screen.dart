@@ -160,27 +160,19 @@ class _YouTubePlayerViewState extends State<YouTubePlayerView> {
                       spacing: AppSpacing.xs,
                       runSpacing: AppSpacing.xs,
                       children: [
-                        if (duration != null)
-                          Semantics(
-                            label: l10n.videoDuration(formatDuration(duration)),
-                            excludeSemantics: true,
-                            child: AppStatusChip(label: formatDuration(duration)),
-                          ),
+                        if (duration != null) AppStatusChip(label: formatDuration(duration)),
                         ValueListenableBuilder<ResourceProgress?>(
                           valueListenable: context.read<VideoPlaybackCubit>().watched,
                           builder:
                               (_, watched, _) =>
                                   watched == null
                                       ? const SizedBox.shrink()
-                                      : Semantics(
-                                        liveRegion: true,
-                                        child: AppStatusChip(
-                                          label:
-                                              watched.isCompleted
-                                                  ? l10n.videoWatched
-                                                  : l10n.videoWatchedPercent(watched.coveragePercent.floor()),
-                                          tone: watched.isCompleted ? StatusTone.success : StatusTone.info,
-                                        ),
+                                      : AppStatusChip(
+                                        label:
+                                            watched.isCompleted
+                                                ? l10n.videoWatched
+                                                : l10n.videoWatchedPercent(watched.coveragePercent.floor()),
+                                        tone: watched.isCompleted ? StatusTone.success : StatusTone.info,
                                       ),
                         ),
                       ],
@@ -208,7 +200,7 @@ class _PlayerPlaceholder extends StatelessWidget {
     child: Center(
       child:
           loading
-              ? CircularProgressIndicator(semanticsLabel: AppLocalizations.of(context).commonLoading)
+              ? const CircularProgressIndicator()
               : const Icon(Icons.smart_display_outlined, size: 40, color: AppColors.primary),
     ),
   );
@@ -241,116 +233,104 @@ class VideoTile extends StatelessWidget {
     final available = video?.isAvailable ?? true;
     final watchedLabel = videoProgressLabel(l10n, progress);
     final duration = video?.durationSeconds;
-    final label = [
-      l10n.playVideo(resource.title),
-      if (duration != null) l10n.videoDuration(formatDuration(duration)),
-      if (resource.isRequired) l10n.resourceRequired,
-      if (watchedLabel != null) watchedLabel,
-    ].join(', ');
 
-    return Semantics(
-      button: available,
-      enabled: available,
-      label: available ? label : '${resource.title}. ${l10n.videoUnavailableTile}',
-      excludeSemantics: true,
-      child: AppCard(
-        onTap: available ? onPlay : null,
-        padding: EdgeInsets.zero,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ClipRRect(
-              borderRadius: const BorderRadius.vertical(top: AppRadii.card),
-              child: AspectRatio(
-                aspectRatio: 16 / 9,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    if (video?.thumbnailUrl case final thumbnail?)
-                      Image.network(
-                        thumbnail,
-                        fit: BoxFit.cover,
-                        loadingBuilder: (_, child, progress) => progress == null ? child : const _PlayerPlaceholder(),
-                        errorBuilder: (_, _, _) => const _PlayerPlaceholder(),
-                      )
-                    else
-                      const _PlayerPlaceholder(),
-                    // Scrim keeps the play button and badge readable on any thumbnail.
-                    const DecoratedBox(decoration: BoxDecoration(color: Color(0x47000000))),
-                    Center(
-                      child: Container(
-                        width: 64,
-                        height: 64,
-                        decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                        child: Icon(
-                          available ? Icons.play_arrow_rounded : Icons.block_rounded,
-                          size: 40,
-                          color: available ? AppColors.primary : AppColors.inkMuted,
-                        ),
-                      ),
-                    ),
-                    if (duration != null)
-                      PositionedDirectional(
-                        end: AppSpacing.xs,
-                        bottom: AppSpacing.xs,
-                        child: DecoratedBox(
-                          decoration: const BoxDecoration(
-                            color: Color(0xCC000000),
-                            borderRadius: BorderRadius.all(Radius.circular(6)),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                            child: Text(
-                              formatDuration(duration),
-                              textDirection: TextDirection.ltr,
-                              style: textTheme.labelMedium?.copyWith(color: Colors.white),
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Row(
+    return AppCard(
+      onTap: available ? onPlay : null,
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ClipRRect(
+            borderRadius: const BorderRadius.vertical(top: AppRadii.card),
+            child: AspectRatio(
+              aspectRatio: 16 / 9,
+              child: Stack(
+                fit: StackFit.expand,
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(resource.title, style: textTheme.titleSmall),
-                        if (!available) Text(l10n.videoUnavailableTile, style: textTheme.bodySmall),
-                        if (available && watchedLabel != null)
-                          Padding(
-                            padding: const EdgeInsets.only(top: AppSpacing.xxs),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  progress!.isCompleted ? Icons.check_circle_rounded : Icons.timelapse_rounded,
-                                  size: 16,
-                                  color: progress!.isCompleted ? AppColors.success : AppColors.inkMuted,
-                                ),
-                                const SizedBox(width: AppSpacing.xxs),
-                                Text(
-                                  watchedLabel,
-                                  style: textTheme.bodySmall?.copyWith(
-                                    color: progress!.isCompleted ? AppColors.success : AppColors.inkMuted,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                      ],
+                  if (video?.thumbnailUrl case final thumbnail?)
+                    Image.network(
+                      thumbnail,
+                      fit: BoxFit.cover,
+                      loadingBuilder: (_, child, progress) => progress == null ? child : const _PlayerPlaceholder(),
+                      errorBuilder: (_, _, _) => const _PlayerPlaceholder(),
+                    )
+                  else
+                    const _PlayerPlaceholder(),
+                  // Scrim keeps the play button and badge readable on any thumbnail.
+                  const DecoratedBox(decoration: BoxDecoration(color: Color(0x47000000))),
+                  Center(
+                    child: Container(
+                      width: 64,
+                      height: 64,
+                      decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                      child: Icon(
+                        available ? Icons.play_arrow_rounded : Icons.block_rounded,
+                        size: 40,
+                        color: available ? AppColors.primary : AppColors.inkMuted,
+                      ),
                     ),
                   ),
-                  if (resource.isRequired) AppStatusChip(label: l10n.resourceRequired, tone: StatusTone.info),
+                  if (duration != null)
+                    PositionedDirectional(
+                      end: AppSpacing.xs,
+                      bottom: AppSpacing.xs,
+                      child: DecoratedBox(
+                        decoration: const BoxDecoration(
+                          color: Color(0xCC000000),
+                          borderRadius: BorderRadius.all(Radius.circular(6)),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          child: Text(
+                            formatDuration(duration),
+                            textDirection: TextDirection.ltr,
+                            style: textTheme.labelMedium?.copyWith(color: Colors.white),
+                          ),
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),
-          ],
-        ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(resource.title, style: textTheme.titleSmall),
+                      if (!available) Text(l10n.videoUnavailableTile, style: textTheme.bodySmall),
+                      if (available && watchedLabel != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: AppSpacing.xxs),
+                          child: Row(
+                            children: [
+                              Icon(
+                                progress!.isCompleted ? Icons.check_circle_rounded : Icons.timelapse_rounded,
+                                size: 16,
+                                color: progress!.isCompleted ? AppColors.success : AppColors.inkMuted,
+                              ),
+                              const SizedBox(width: AppSpacing.xxs),
+                              Text(
+                                watchedLabel,
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: progress!.isCompleted ? AppColors.success : AppColors.inkMuted,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                if (resource.isRequired) AppStatusChip(label: l10n.resourceRequired, tone: StatusTone.info),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

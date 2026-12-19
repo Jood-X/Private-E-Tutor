@@ -174,14 +174,12 @@ class _Initials extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final initials = name.trim().split(RegExp(r'\s+')).take(2).map((part) => part.isEmpty ? '' : part[0]).join();
-    return ExcludeSemantics(
-      child: CircleAvatar(
-        radius: 24,
-        backgroundColor: AppColors.primarySoft,
-        child: Text(
-          initials.toUpperCase(),
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(color: AppColors.primaryStrong),
-        ),
+    return CircleAvatar(
+      radius: 24,
+      backgroundColor: AppColors.primarySoft,
+      child: Text(
+        initials.toUpperCase(),
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(color: AppColors.primaryStrong),
       ),
     );
   }

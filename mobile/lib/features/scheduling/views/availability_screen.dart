@@ -169,13 +169,9 @@ class _DayRow extends StatelessWidget {
                   child: Text(l10n.availabilityDayOff, style: const TextStyle(color: AppColors.inkMuted)),
                 ),
               for (final window in windows)
-                InputChip(
-                  label: Text(
-                    timeRangeLabel(context, window.start, window.end),
-                    style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]),
-                  ),
-                  deleteButtonTooltipMessage: l10n.availabilityRemove,
-                  onDeleted: () => cubit.removeWindow(window),
+                _HoursChip(
+                  label: timeRangeLabel(context, window.start, window.end),
+                  onRemove: () => cubit.removeWindow(window),
                 ),
               IconButton(
                 tooltip: l10n.availabilityAdd(dayName(context, day)),
@@ -235,7 +231,7 @@ class _TimeOffSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Semantics(header: true, child: Text(l10n.timeOffTitle, style: textTheme.titleMedium)),
+        Text(l10n.timeOffTitle, style: textTheme.titleMedium),
         Text(l10n.timeOffHelp, style: textTheme.bodySmall?.copyWith(color: AppColors.inkMuted)),
         const SizedBox(height: AppSpacing.xs),
         for (final item in timeOff) ...[
@@ -332,6 +328,44 @@ class _TimeOffDialogState extends State<_TimeOffDialog> {
           child: Text(l10n.actionSave),
         ),
       ],
+    );
+  }
+}
+
+/// One block of weekly hours with a full-size (48 dp) remove button that says which hours it removes.
+/// (Material's chip delete icon is an 18 dp target.)
+class _HoursChip extends StatelessWidget {
+  const _HoursChip({required this.label, required this.onRemove});
+
+  final String label;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: const BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.all(AppRadii.chip)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(start: AppSpacing.sm),
+              child: Text(
+                label,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  color: AppColors.primaryStrong,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: AppLocalizations.of(context).availabilityRemove(label),
+            icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.primaryStrong),
+            onPressed: onRemove,
+          ),
+        ],
+      ),
     );
   }
 }

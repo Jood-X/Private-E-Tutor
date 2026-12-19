@@ -44,46 +44,41 @@ class AnswerOptionTile extends StatelessWidget {
             ? (selected ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded)
             : (selected ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded);
 
-    return Semantics(
-      selected: selected,
-      inMutuallyExclusiveGroup: !multiple,
-      button: onTap != null,
-      child: Material(
-        color: background,
-        shape: RoundedRectangleBorder(
-          borderRadius: const BorderRadius.all(AppRadii.card),
-          side: BorderSide(color: border, width: selected || review != OptionReview.none ? 2 : 1.5),
-        ),
-        child: InkWell(
-          borderRadius: const BorderRadius.all(AppRadii.card),
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 64),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-              child: Row(
-                children: [
-                  Icon(icon, color: selected ? AppColors.primary : AppColors.inkMuted),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(text, style: textTheme.bodyLarge),
-                        if (notes.isNotEmpty)
-                          Text(
-                            notes.join(' · '),
-                            style: textTheme.labelMedium?.copyWith(
-                              color: review == OptionReview.correct ? AppColors.success : AppColors.error,
-                            ),
+    return Material(
+      color: background,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.all(AppRadii.card),
+        side: BorderSide(color: border, width: selected || review != OptionReview.none ? 2 : 1.5),
+      ),
+      child: InkWell(
+        borderRadius: const BorderRadius.all(AppRadii.card),
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 64),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+            child: Row(
+              children: [
+                Icon(icon, color: selected ? AppColors.primary : AppColors.inkMuted),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(text, style: textTheme.bodyLarge),
+                      if (notes.isNotEmpty)
+                        Text(
+                          notes.join(' · '),
+                          style: textTheme.labelMedium?.copyWith(
+                            color: review == OptionReview.correct ? AppColors.success : AppColors.error,
                           ),
-                      ],
-                    ),
+                        ),
+                    ],
                   ),
-                  if (review == OptionReview.correct) const Icon(Icons.check_circle_rounded, color: AppColors.success),
-                  if (review == OptionReview.wrongChoice) const Icon(Icons.cancel_rounded, color: AppColors.error),
-                ],
-              ),
+                ),
+                if (review == OptionReview.correct) const Icon(Icons.check_circle_rounded, color: AppColors.success),
+                if (review == OptionReview.wrongChoice) const Icon(Icons.cancel_rounded, color: AppColors.error),
+              ],
             ),
           ),
         ),

@@ -5,32 +5,26 @@ import '../tokens/app_dimensions.dart';
 
 /// Placeholder blocks shown while content loads (skeleton, not a blocking spinner).
 class AppSkeletonList extends StatelessWidget {
-  const AppSkeletonList({required this.semanticLabel, this.itemCount = 3, this.itemHeight = 64, super.key});
+  const AppSkeletonList({this.itemCount = 3, this.itemHeight = 64, super.key});
 
-  /// Localized "Loading" announcement for screen readers.
-  final String semanticLabel;
   final int itemCount;
   final double itemHeight;
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      liveRegion: true,
-      label: semanticLabel,
-      child: Column(
-        children: [
-          for (var index = 0; index < itemCount; index++) ...[
-            if (index > 0) const SizedBox(height: AppSpacing.sm),
-            Container(
-              height: itemHeight,
-              decoration: const BoxDecoration(
-                color: AppColors.surfaceMuted,
-                borderRadius: BorderRadius.all(AppRadii.card),
-              ),
+    return Column(
+      children: [
+        for (var index = 0; index < itemCount; index++) ...[
+          if (index > 0) const SizedBox(height: AppSpacing.sm),
+          Container(
+            height: itemHeight,
+            decoration: const BoxDecoration(
+              color: AppColors.surfaceMuted,
+              borderRadius: BorderRadius.all(AppRadii.card),
             ),
-          ],
+          ),
         ],
-      ),
+      ],
     );
   }
 }
@@ -73,41 +67,38 @@ class AppErrorState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    return Semantics(
-      liveRegion: true,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(AppSpacing.md),
-        decoration: const BoxDecoration(color: AppColors.errorSoft, borderRadius: BorderRadius.all(AppRadii.card)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(Icons.error_outline_rounded, color: AppColors.onErrorSoft, size: AppSizes.iconMd),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(child: Text(message, style: textTheme.bodyLarge?.copyWith(color: AppColors.onErrorSoft))),
-              ],
-            ),
-            if (reference != null) ...[
-              const SizedBox(height: AppSpacing.xs),
-              SelectableText(reference!, style: textTheme.labelSmall?.copyWith(color: AppColors.onErrorSoft)),
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: const BoxDecoration(color: AppColors.errorSoft, borderRadius: BorderRadius.all(AppRadii.card)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(Icons.error_outline_rounded, color: AppColors.onErrorSoft, size: AppSizes.iconMd),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(child: Text(message, style: textTheme.bodyLarge?.copyWith(color: AppColors.onErrorSoft))),
             ],
-            if (onRetry != null) ...[
-              const SizedBox(height: AppSpacing.sm),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton.icon(
-                  onPressed: onRetry,
-                  icon: const Icon(Icons.refresh_rounded),
-                  label: Text(retryLabel),
-                  style: TextButton.styleFrom(foregroundColor: AppColors.onErrorSoft),
-                ),
-              ),
-            ],
+          ),
+          if (reference != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            SelectableText(reference!, style: textTheme.labelSmall?.copyWith(color: AppColors.onErrorSoft)),
           ],
-        ),
+          if (onRetry != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                onPressed: onRetry,
+                icon: const Icon(Icons.refresh_rounded),
+                label: Text(retryLabel),
+                style: TextButton.styleFrom(foregroundColor: AppColors.onErrorSoft),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -123,25 +114,21 @@ class AppStepProgress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      label: label,
-      excludeSemantics: true,
-      child: Row(
-        children: [
-          for (var step = 1; step <= total; step++) ...[
-            if (step > 1) const SizedBox(width: AppSpacing.xs - 2),
-            Expanded(
-              child: Container(
-                height: AppSizes.progressHeight,
-                decoration: BoxDecoration(
-                  color: step <= current ? AppColors.primary : AppColors.border,
-                  borderRadius: const BorderRadius.all(AppRadii.pill),
-                ),
+    return Row(
+      children: [
+        for (var step = 1; step <= total; step++) ...[
+          if (step > 1) const SizedBox(width: AppSpacing.xs - 2),
+          Expanded(
+            child: Container(
+              height: AppSizes.progressHeight,
+              decoration: BoxDecoration(
+                color: step <= current ? AppColors.primary : AppColors.border,
+                borderRadius: const BorderRadius.all(AppRadii.pill),
               ),
             ),
-          ],
+          ),
         ],
-      ),
+      ],
     );
   }
 }

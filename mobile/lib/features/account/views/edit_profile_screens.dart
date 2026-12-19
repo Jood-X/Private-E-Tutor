@@ -149,7 +149,7 @@ class _EditProfileViewState extends State<_EditProfileView> {
               onRetry: context.read<CountryOptionsCubit>().load,
             )
           else if (countries.countries.isEmpty)
-            AppSkeletonList(semanticLabel: l10n.commonLoading, itemCount: 1, itemHeight: AppSizes.minTouchTarget)
+            const AppSkeletonList(itemCount: 1, itemHeight: AppSizes.minTouchTarget)
           else
             Wrap(
               spacing: AppSpacing.xs,
@@ -323,7 +323,7 @@ class EditStudyScreen extends StatelessWidget {
                 else if (state.missing)
                   AppEmptyState(icon: Icons.school_outlined, message: l10n.accountCurriculumMissing)
                 else
-                  AppSkeletonList(semanticLabel: l10n.commonLoading, itemCount: 3, itemHeight: AppSizes.minTouchTarget),
+                  const AppSkeletonList(itemCount: 3, itemHeight: AppSizes.minTouchTarget),
               ],
             );
           }

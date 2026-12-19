@@ -286,8 +286,7 @@ class _QuestionFormScreenState extends State<QuestionFormScreen> {
           ),
           const SizedBox(height: AppSpacing.sm),
         ],
-        if (_optionsError case final error?)
-          Semantics(liveRegion: true, child: Text(error, style: textTheme.bodySmall?.copyWith(color: AppColors.error))),
+        if (_optionsError case final error?) Text(error, style: textTheme.bodySmall?.copyWith(color: AppColors.error)),
         if (!fixed && _options.length < _maxOptions)
           Align(
             alignment: AlignmentDirectional.centerStart,

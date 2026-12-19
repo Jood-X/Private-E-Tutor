@@ -22,7 +22,7 @@ class CourseQuizzesSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Semantics(header: true, child: Text(l10n.quizzesTitle, style: Theme.of(context).textTheme.titleLarge)),
+        Text(l10n.quizzesTitle, style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: AppSpacing.xs),
         for (final quiz in quizzes) ...[_QuizCard(quiz: quiz), const SizedBox(height: AppSpacing.sm)],
       ],

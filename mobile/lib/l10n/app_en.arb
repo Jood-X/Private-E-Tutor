@@ -12,10 +12,6 @@
   "@commonBack": {
     "description": "Accessibility label for the back button."
   },
-  "commonLoading": "Loading",
-  "@commonLoading": {
-    "description": "Screen-reader announcement while content loads."
-  },
   "commonSettings": "Settings",
   "@commonSettings": {
     "description": "Title of the settings screen and label of its entry point."
@@ -757,26 +753,6 @@
   "@checkingVideo": {
     "description": "Shown while the server checks the link."
   },
-  "playVideo": "Play video: {title}",
-  "@playVideo": {
-    "description": "Screen-reader label of a video tile.",
-    "placeholders": {
-      "title": {
-        "type": "String",
-        "example": "Newton laws"
-      }
-    }
-  },
-  "videoDuration": "Duration {duration}",
-  "@videoDuration": {
-    "description": "Screen-reader text; duration like 4:05.",
-    "placeholders": {
-      "duration": {
-        "type": "String",
-        "example": "4:05"
-      }
-    }
-  },
   "videoUnavailableTile": "This video is no longer available.",
   "@videoUnavailableTile": {
     "description": "Shown on a video tile whose video was removed."
@@ -1014,24 +990,6 @@
   "answerSaved": "Answer saved",
   "@answerSaved": {
     "description": "Answer saved."
-  },
-  "timeLeft": "Time left {time}",
-  "@timeLeft": {
-    "description": "Countdown label for screen readers.",
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "timeAlmostUp": "{minutes, plural, =1{1 minute left} other{{minutes} minutes left}}",
-  "@timeAlmostUp": {
-    "description": "Announced at 5 and 1 minutes.",
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
   },
   "timeUp": "Time ran out, so your answers were submitted.",
   "@timeUp": {
@@ -1438,15 +1396,6 @@
   "@addFile": {
     "description": "Button."
   },
-  "fileAdded": "{name} attached",
-  "@fileAdded": {
-    "description": "After upload.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "fileUploading": "Uploading {name}…",
   "@fileUploading": {
     "description": "Upload progress label.",
@@ -1490,14 +1439,6 @@
   "fileOpenFailed": "No app on this device can open this file.",
   "@fileOpenFailed": {
     "description": "When the file could not be opened."
-  },
-  "fileTypePdf": "PDF",
-  "@fileTypePdf": {
-    "description": "File type label for screen readers."
-  },
-  "fileTypeImage": "Image",
-  "@fileTypeImage": {
-    "description": "File type label for screen readers."
   },
   "fileSizeKb": "{size} KB",
   "@fileSizeKb": {
@@ -2246,9 +2187,15 @@
       }
     }
   },
-  "availabilityRemove": "Remove these hours",
+  "availabilityRemove": "Remove {hours}",
   "@availabilityRemove": {
-    "description": "Remove window tooltip."
+    "description": "Tooltip of the button that removes one block of weekly hours (shown on long press). hours is a time range such as 9:00 AM–12:00 PM.",
+    "placeholders": {
+      "hours": {
+        "type": "String",
+        "example": "9:00 AM–12:00 PM"
+      }
+    }
   },
   "availabilityFrom": "From",
   "@availabilityFrom": {
@@ -2783,16 +2730,6 @@
   "difficultyHard": "Hard",
   "@difficultyHard": {
     "description": "Difficulty."
-  },
-  "scheduleBadge": "{count, plural, =1{1 update waiting} other{{count} updates waiting}}",
-  "@scheduleBadge": {
-    "description": "Screen-reader label of the Schedule tab badge (requests to answer or new decisions).",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "2"
-      }
-    }
   },
   "bookingYourTime": "Your time: {time}",
   "@bookingYourTime": {

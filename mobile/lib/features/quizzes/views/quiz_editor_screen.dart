@@ -204,10 +204,7 @@ class _QuizOutline extends StatelessWidget {
             ),
           ),
         const SizedBox(height: AppSpacing.xl),
-        Semantics(
-          header: true,
-          child: Text(l10n.quizQuestionCount(quiz.questions.length), style: textTheme.titleLarge),
-        ),
+        Text(l10n.quizQuestionCount(quiz.questions.length), style: textTheme.titleLarge),
         const SizedBox(height: AppSpacing.xs),
         if (quiz.questions.isEmpty) AppEmptyState(message: l10n.quizNoQuestions, icon: Icons.help_outline_rounded),
         for (final (index, item) in quiz.questions.indexed) ...[
@@ -293,7 +290,6 @@ class _QuestionCard extends StatelessWidget {
                           option.isCorrect ? Icons.check_circle_rounded : Icons.circle_outlined,
                           size: 18,
                           color: option.isCorrect ? AppColors.success : AppColors.inkMuted,
-                          semanticLabel: option.isCorrect ? l10n.correctAnswer : null,
                         ),
                         const SizedBox(width: AppSpacing.xs),
                         Expanded(child: Text(option.text, style: textTheme.bodyMedium)),

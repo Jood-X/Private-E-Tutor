@@ -70,7 +70,7 @@ class _Profile extends StatelessWidget {
           ),
         ],
         const SizedBox(height: AppSpacing.xl),
-        Semantics(header: true, child: Text(l10n.navCourses, style: textTheme.titleLarge)),
+        Text(l10n.navCourses, style: textTheme.titleLarge),
         const SizedBox(height: AppSpacing.sm),
         for (final course in teacher.courses) ...[
           _CourseCard(course: course, canRequest: teacher.isAcceptingStudents),

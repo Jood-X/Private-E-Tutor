@@ -141,58 +141,58 @@ class _RequestCard extends StatelessWidget {
       }
     }
 
-    return Semantics(
-      container: true,
-      child: AppCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Side by side when they fit; the status moves under the name with large text.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xxs,
+            children: [
+              Text(request.studentName, style: textTheme.titleMedium),
+              bookingStatusChip(l10n, request.status),
+            ],
+          ),
+          Text(request.courseTitle, style: textTheme.bodyMedium),
+          const SizedBox(height: AppSpacing.xs),
+          for (final slot in request.slots)
+            InfoLine(
+              icon:
+                  slot.hasConflict && pending
+                      ? Icons.warning_amber_rounded
+                      : (slot.approved ? Icons.check_circle_outline : Icons.schedule),
+              text:
+                  slot.hasConflict && pending ? l10n.slotConflict(slotLabel(context, slot)) : slotLabel(context, slot),
+              color: slot.hasConflict && pending ? AppColors.accentText : (slot.approved ? AppColors.success : null),
+            ),
+          InfoLine(
+            icon: Icons.date_range_outlined,
+            text: l10n.bookingRange(dateLabel(context, request.startDate), dateLabel(context, request.endDate)),
+          ),
+          InfoLine(
+            icon: request.mode == LessonMode.online ? Icons.videocam_outlined : Icons.place_outlined,
+            text: modeLabel(l10n, request.mode),
+          ),
+          if (request.status == BookingStatus.approved)
+            InfoLine(icon: Icons.event_available_outlined, text: l10n.bookingSessionCount(request.sessionCount)),
+          if (request.studentNote case final note?) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text('“$note”', style: textTheme.bodyLarge),
+          ],
+          if (pending) ...[
+            const SizedBox(height: AppSpacing.sm),
             Row(
               children: [
-                Expanded(child: Text(request.studentName, style: textTheme.titleMedium)),
-                bookingStatusChip(l10n, request.status),
+                Expanded(child: OutlinedButton(onPressed: reject, child: Text(l10n.actionReject))),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(child: FilledButton(onPressed: approve, child: Text(l10n.actionApprove))),
               ],
             ),
-            Text(request.courseTitle, style: textTheme.bodyMedium),
-            const SizedBox(height: AppSpacing.xs),
-            for (final slot in request.slots)
-              InfoLine(
-                icon:
-                    slot.hasConflict && pending
-                        ? Icons.warning_amber_rounded
-                        : (slot.approved ? Icons.check_circle_outline : Icons.schedule),
-                text:
-                    slot.hasConflict && pending
-                        ? l10n.slotConflict(slotLabel(context, slot))
-                        : slotLabel(context, slot),
-                color: slot.hasConflict && pending ? AppColors.accentText : (slot.approved ? AppColors.success : null),
-              ),
-            InfoLine(
-              icon: Icons.date_range_outlined,
-              text: l10n.bookingRange(dateLabel(context, request.startDate), dateLabel(context, request.endDate)),
-            ),
-            InfoLine(
-              icon: request.mode == LessonMode.online ? Icons.videocam_outlined : Icons.place_outlined,
-              text: modeLabel(l10n, request.mode),
-            ),
-            if (request.status == BookingStatus.approved)
-              InfoLine(icon: Icons.event_available_outlined, text: l10n.bookingSessionCount(request.sessionCount)),
-            if (request.studentNote case final note?) ...[
-              const SizedBox(height: AppSpacing.xs),
-              Text('“$note”', style: textTheme.bodyLarge),
-            ],
-            if (pending) ...[
-              const SizedBox(height: AppSpacing.sm),
-              Row(
-                children: [
-                  Expanded(child: OutlinedButton(onPressed: reject, child: Text(l10n.actionReject))),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(child: FilledButton(onPressed: approve, child: Text(l10n.actionApprove))),
-                ],
-              ),
-            ],
           ],
-        ),
+        ],
       ),
     );
   }

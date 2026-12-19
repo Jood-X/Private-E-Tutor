@@ -75,7 +75,7 @@ class _AppMarkdownState extends State<AppMarkdown> {
         };
         yield Padding(
           padding: const EdgeInsets.only(top: AppSpacing.sm),
-          child: Semantics(header: true, child: _paragraph(context, _inline(context, node.children), style)),
+          child: _paragraph(context, _inline(context, node.children), style),
         );
       case 'p':
         yield _paragraph(context, _inline(context, node.children), textTheme.bodyLarge);
@@ -145,7 +145,7 @@ class _AppMarkdownState extends State<AppMarkdown> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(width: AppSpacing.lg, child: ExcludeSemantics(child: Text(marker, style: textTheme.bodyLarge))),
+            SizedBox(width: AppSpacing.lg, child: Text(marker, style: textTheme.bodyLarge)),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,

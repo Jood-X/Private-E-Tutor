@@ -18,25 +18,21 @@ class AppProgressBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final value = total == 0 ? 0.0 : (completed / total).clamp(0.0, 1.0);
     final done = total > 0 && completed >= total;
-    return Semantics(
-      label: label,
-      excludeSemantics: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ClipRRect(
-            borderRadius: const BorderRadius.all(AppRadii.pill),
-            child: LinearProgressIndicator(
-              value: value,
-              minHeight: 8,
-              backgroundColor: AppColors.primarySoft,
-              color: done ? AppColors.success : AppColors.primary,
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ClipRRect(
+          borderRadius: const BorderRadius.all(AppRadii.pill),
+          child: LinearProgressIndicator(
+            value: value,
+            minHeight: 8,
+            backgroundColor: AppColors.primarySoft,
+            color: done ? AppColors.success : AppColors.primary,
           ),
-          const SizedBox(height: AppSpacing.xxs),
-          Text(label, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.inkMuted)),
-        ],
-      ),
+        ),
+        const SizedBox(height: AppSpacing.xxs),
+        Text(label, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.inkMuted)),
+      ],
     );
   }
 }

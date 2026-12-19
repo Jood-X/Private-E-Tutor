@@ -30,7 +30,7 @@ abstract final class AppColors {
   static const success = Color(0xFF15803D);
   static const successSoft = Color(0xFFDCFCE7);
   static const onSuccessSoft = Color(0xFF166534);
-  static const error = Color(0xFFDC2626);
+  static const error = Color(0xFFB91C1C);
   static const errorSoft = Color(0xFFFEE2E2);
   static const onErrorSoft = Color(0xFF991B1B);
 }

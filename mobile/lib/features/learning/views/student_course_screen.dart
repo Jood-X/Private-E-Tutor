@@ -180,7 +180,7 @@ class _UnitSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Semantics(header: true, child: Text(unit.title, style: textTheme.titleMedium)),
+          Text(unit.title, style: textTheme.titleMedium),
           for (final lesson in unit.lessons)
             InkWell(
               onTap: () => context.push(AppRoutes.studentLesson(lesson.id)),
@@ -225,11 +225,9 @@ class _PrivateLessonsCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const ExcludeSemantics(child: Icon(Icons.event_available_outlined, color: AppColors.primary)),
+              const Icon(Icons.event_available_outlined, color: AppColors.primary),
               const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Semantics(header: true, child: Text(l10n.bookLessonsEntryTitle, style: textTheme.titleMedium)),
-              ),
+              Expanded(child: Text(l10n.bookLessonsEntryTitle, style: textTheme.titleMedium)),
             ],
           ),
           const SizedBox(height: AppSpacing.xxs),
@@ -279,6 +277,6 @@ class _LessonStatusIcon extends StatelessWidget {
       LessonProgressStatus.inProgress => (Icons.timelapse_rounded, AppColors.primary, l10n.progressInProgress),
       null => (Icons.play_lesson_outlined, AppColors.inkMuted, null),
     };
-    return Semantics(label: label, child: Icon(icon, size: 20, color: color));
+    return Icon(icon, size: 20, color: color);
   }
 }

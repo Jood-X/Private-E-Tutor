@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../design_system/components/app_status_chip.dart';
@@ -71,7 +70,6 @@ class _Countdown extends StatefulWidget {
 class _CountdownState extends State<_Countdown> {
   Timer? _timer;
   Duration _left = Duration.zero;
-  final Set<int> _announced = {};
 
   Duration _remaining() {
     final left = widget.deadline.difference(DateTime.now().toUtc());
@@ -82,23 +80,12 @@ class _CountdownState extends State<_Countdown> {
   void initState() {
     super.initState();
     _left = _remaining();
-    // Minutes already passed when the screen opens aren't announced again.
-    _announced.addAll([
-      for (final minutes in const [5, 1])
-        if (_left.inSeconds <= minutes * 60) minutes,
-    ]);
     _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
   }
 
   void _tick() {
     final left = _remaining();
     setState(() => _left = left);
-    for (final minutes in const [5, 1]) {
-      if (left.inSeconds <= minutes * 60 && left.inSeconds > 0 && _announced.add(minutes)) {
-        final message = AppLocalizations.of(context).timeAlmostUp(minutes);
-        unawaited(SemanticsService.announce(message, Directionality.of(context)));
-      }
-    }
 
     if (left <= Duration.zero) {
       _timer?.cancel();
@@ -115,22 +102,14 @@ class _CountdownState extends State<_Countdown> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final minutes = _left.inMinutes;
     final seconds = (_left.inSeconds % 60).toString().padLeft(2, '0');
     final text = '$minutes:$seconds';
     final urgent = _left.inSeconds <= 60;
-    return Semantics(
-      label: l10n.timeLeft(text),
-      excludeSemantics: true,
-      child: Chip(
-        avatar: Icon(Icons.timer_outlined, size: 18, color: urgent ? AppColors.error : AppColors.inkMuted),
-        label: Text(text, textDirection: TextDirection.ltr),
-        labelStyle: TextStyle(
-          color: urgent ? AppColors.error : null,
-          fontFeatures: const [FontFeature.tabularFigures()],
-        ),
-      ),
+    return Chip(
+      avatar: Icon(Icons.timer_outlined, size: 18, color: urgent ? AppColors.error : AppColors.inkMuted),
+      label: Text(text, textDirection: TextDirection.ltr),
+      labelStyle: TextStyle(color: urgent ? AppColors.error : null, fontFeatures: const [FontFeature.tabularFigures()]),
     );
   }
 }
@@ -158,27 +137,23 @@ class _QuestionView extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.all(AppSpacing.pageGutter),
             children: [
-              Semantics(
-                label: l10n.questionOf(index + 1, total),
-                excludeSemantics: true,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(l10n.questionOf(index + 1, total), style: textTheme.labelLarge),
-                    const SizedBox(height: AppSpacing.xs),
-                    ClipRRect(
-                      borderRadius: const BorderRadius.all(AppRadii.pill),
-                      child: LinearProgressIndicator(
-                        value: (index + 1) / total,
-                        minHeight: 6,
-                        backgroundColor: AppColors.primarySoft,
-                      ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(l10n.questionOf(index + 1, total), style: textTheme.labelLarge),
+                  const SizedBox(height: AppSpacing.xs),
+                  ClipRRect(
+                    borderRadius: const BorderRadius.all(AppRadii.pill),
+                    child: LinearProgressIndicator(
+                      value: (index + 1) / total,
+                      minHeight: 6,
+                      backgroundColor: AppColors.primarySoft,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
               const SizedBox(height: AppSpacing.lg),
-              Semantics(header: true, child: Text(question.stem, style: textTheme.titleLarge)),
+              Text(question.stem, style: textTheme.titleLarge),
               const SizedBox(height: AppSpacing.xs),
               Text(
                 '${multiple ? l10n.chooseAll : l10n.chooseOne} · ${l10n.quizPoints(formatPoints(question.points))}',
@@ -197,14 +172,11 @@ class _QuestionView extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.sm),
               ],
-              Semantics(
-                liveRegion: true,
-                child: Text(
-                  state.saving.contains(question.questionId)
-                      ? l10n.savingAnswer
-                      : (question.isAnswered ? l10n.answerSaved : ''),
-                  style: textTheme.bodySmall?.copyWith(color: AppColors.inkMuted),
-                ),
+              Text(
+                state.saving.contains(question.questionId)
+                    ? l10n.savingAnswer
+                    : (question.isAnswered ? l10n.answerSaved : ''),
+                style: textTheme.bodySmall?.copyWith(color: AppColors.inkMuted),
               ),
             ],
           ),
@@ -270,28 +242,25 @@ class _ResultView extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
         ],
         AppCard(
-          child: Semantics(
-            liveRegion: true,
-            child: Column(
-              children: [
-                Text(l10n.quizResultTitle, style: textTheme.titleMedium),
+          child: Column(
+            children: [
+              Text(l10n.quizResultTitle, style: textTheme.titleMedium),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                '${formatPoints(score)} / ${formatPoints(attempt.maxScore)}',
+                style: textTheme.displaySmall,
+                textDirection: TextDirection.ltr,
+              ),
+              if (attempt.percent case final percent?)
+                Text('${percent.round()}%', style: textTheme.titleMedium, textDirection: TextDirection.ltr),
+              if (attempt.passed case final passed?) ...[
                 const SizedBox(height: AppSpacing.xs),
-                Text(
-                  '${formatPoints(score)} / ${formatPoints(attempt.maxScore)}',
-                  style: textTheme.displaySmall,
-                  textDirection: TextDirection.ltr,
+                AppStatusChip(
+                  label: passed ? l10n.quizPassed : l10n.quizNotPassed,
+                  tone: passed ? StatusTone.success : StatusTone.warning,
                 ),
-                if (attempt.percent case final percent?)
-                  Text('${percent.round()}%', style: textTheme.titleMedium, textDirection: TextDirection.ltr),
-                if (attempt.passed case final passed?) ...[
-                  const SizedBox(height: AppSpacing.xs),
-                  AppStatusChip(
-                    label: passed ? l10n.quizPassed : l10n.quizNotPassed,
-                    tone: passed ? StatusTone.success : StatusTone.warning,
-                  ),
-                ],
               ],
-            ),
+            ],
           ),
         ),
         const SizedBox(height: AppSpacing.lg),

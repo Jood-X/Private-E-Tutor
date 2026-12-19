@@ -155,7 +155,7 @@ class _LessonFormState extends State<_LessonForm> {
           Text(l10n.notesFormattingHelp, style: textTheme.bodySmall?.copyWith(color: AppColors.inkMuted)),
         ],
         const SizedBox(height: AppSpacing.xl),
-        Semantics(header: true, child: Text(l10n.resourcesTitle, style: textTheme.titleLarge)),
+        Text(l10n.resourcesTitle, style: textTheme.titleLarge),
         // Two actions wrap onto a second line on narrow screens or with longer Arabic labels.
         Wrap(
           spacing: AppSpacing.xs,
@@ -298,19 +298,14 @@ class _VideoDialogState extends State<_VideoDialog> {
             ),
             if (_busy) ...[
               const SizedBox(height: AppSpacing.md),
-              Semantics(
-                liveRegion: true,
-                child: Row(
-                  children: [
-                    const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(child: Text(l10n.checkingVideo)),
-                  ],
-                ),
+              Row(
+                children: [
+                  const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(child: Text(l10n.checkingVideo)),
+                ],
               ),
             ],
-            // Announce provider errors to screen readers as they appear.
-            if (_error case final error?) Semantics(liveRegion: true, label: error, child: const SizedBox.shrink()),
           ],
         ),
       ),
@@ -398,18 +393,14 @@ class _UploadDialog extends StatelessWidget {
           builder: (context, value, _) {
             final percent = (value * 100).round();
             final label = value >= 1 ? l10n.uploadChecking : l10n.uploadProgress(percent);
-            return Semantics(
-              liveRegion: true,
-              label: label,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ExcludeSemantics(child: Text(label)),
-                  const SizedBox(height: AppSpacing.sm),
-                  LinearProgressIndicator(value: value >= 1 ? null : value),
-                ],
-              ),
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(label),
+                const SizedBox(height: AppSpacing.sm),
+                LinearProgressIndicator(value: value >= 1 ? null : value),
+              ],
             );
           },
         ),

@@ -160,7 +160,7 @@ class _CountryPicker extends StatelessWidget {
             retryLabel: l10n.commonRetry,
             onRetry: cubit.loadCountries,
           ),
-          _ => AppSkeletonList(semanticLabel: l10n.commonLoading, itemCount: 1, itemHeight: AppSizes.minTouchTarget),
+          _ => const AppSkeletonList(itemCount: 1, itemHeight: AppSizes.minTouchTarget),
         },
         if (error != null) ...[
           const SizedBox(height: AppSpacing.xs),

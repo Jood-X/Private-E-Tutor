@@ -40,10 +40,7 @@ class SplashScreen extends StatelessWidget {
                         TextButton(onPressed: session.signOut, child: Text(l10n.splashSignInInstead)),
                       ],
                     )
-                    : Semantics(
-                      label: l10n.commonLoading,
-                      child: const CircularProgressIndicator(color: AppColors.primary),
-                    ),
+                    : const CircularProgressIndicator(color: AppColors.primary),
           ),
         ),
       ),

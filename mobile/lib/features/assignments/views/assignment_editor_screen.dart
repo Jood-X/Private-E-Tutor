@@ -65,10 +65,7 @@ class _EditorView extends StatelessWidget {
             ),
             if (assignment != null) ...[
               const SizedBox(height: AppSpacing.xl),
-              Semantics(
-                header: true,
-                child: Text(AppLocalizations.of(context).handedInWork, style: Theme.of(context).textTheme.titleLarge),
-              ),
+              Text(AppLocalizations.of(context).handedInWork, style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: AppSpacing.xs),
               LoadableView(
                 loadable: state.submissions,

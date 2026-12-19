@@ -23,7 +23,7 @@ class CurriculumSection extends StatelessWidget {
       content = AppEmptyState(message: l10n.onboardingSelectCountryFirst, icon: Icons.public_rounded);
     } else {
       content = switch (state.curriculaStatus) {
-        LoadStatus.idle || LoadStatus.loading => AppSkeletonList(semanticLabel: l10n.commonLoading),
+        LoadStatus.idle || LoadStatus.loading => const AppSkeletonList(),
         LoadStatus.failed => AppErrorState(
           message: state.curriculaFailure!.localizedMessage(l10n),
           reference: state.curriculaFailure!.localizedReference(l10n),
@@ -52,7 +52,7 @@ class CurriculumSection extends StatelessWidget {
       children: [
         Text(l10n.onboardingCurriculumLabel, style: Theme.of(context).textTheme.titleSmall),
         const SizedBox(height: AppSpacing.xs),
-        AnimatedSwitcher(duration: AppDurations.medium, child: content),
+        AnimatedSwitcher(duration: AppDurations.of(context, AppDurations.medium), child: content),
       ],
     );
   }

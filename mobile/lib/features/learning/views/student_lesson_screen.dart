@@ -127,7 +127,7 @@ class _Lesson extends StatelessWidget {
         ],
         if (lesson.resources.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xl),
-          Semantics(header: true, child: Text(l10n.resourcesTitle, style: textTheme.titleLarge)),
+          Text(l10n.resourcesTitle, style: textTheme.titleLarge),
           const SizedBox(height: AppSpacing.xs),
           for (final resource in lesson.resources) ...[
             if (resource.type == ResourceType.video)
@@ -143,7 +143,7 @@ class _Lesson extends StatelessWidget {
         ],
         if (quizzes.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xl),
-          Semantics(header: true, child: Text(l10n.lessonQuizzesTitle, style: textTheme.titleLarge)),
+          Text(l10n.lessonQuizzesTitle, style: textTheme.titleLarge),
           const SizedBox(height: AppSpacing.xxs),
           Text(l10n.lessonQuizzesHint, style: textTheme.bodyMedium),
           const SizedBox(height: AppSpacing.xs),
@@ -329,10 +329,14 @@ class _ResourceTile extends StatelessWidget {
                             style: textTheme.bodySmall?.copyWith(color: AppColors.inkMuted),
                             textDirection: TextDirection.ltr,
                           ),
+                        // Under the title rather than beside it, so large text still fits the row.
+                        if (resource.isRequired) ...[
+                          const SizedBox(height: AppSpacing.xxs),
+                          AppStatusChip(label: l10n.resourceRequired, tone: StatusTone.info),
+                        ],
                       ],
                     ),
                   ),
-                  if (resource.isRequired) AppStatusChip(label: l10n.resourceRequired, tone: StatusTone.info),
                   const SizedBox(width: AppSpacing.xs),
                   Icon(
                     isLink ? Icons.open_in_new_rounded : Icons.chevron_right_rounded,
@@ -346,32 +350,27 @@ class _ResourceTile extends StatelessWidget {
           const Divider(height: 1),
           Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(AppSpacing.md, AppSpacing.xxs, AppSpacing.xs, AppSpacing.xxs),
-            child: Row(
-              children: [
-                const Spacer(),
-                if (done)
-                  Semantics(
-                    liveRegion: true,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm, horizontal: AppSpacing.xs),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.check_circle_rounded, color: AppColors.success, size: 20),
-                          const SizedBox(width: AppSpacing.xxs),
-                          Text(l10n.progressDone, style: textTheme.labelLarge?.copyWith(color: AppColors.success)),
-                        ],
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child:
+                  done
+                      ? Padding(
+                        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm, horizontal: AppSpacing.xs),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.check_circle_rounded, color: AppColors.success, size: 20),
+                            const SizedBox(width: AppSpacing.xxs),
+                            Text(l10n.progressDone, style: textTheme.labelLarge?.copyWith(color: AppColors.success)),
+                          ],
+                        ),
+                      )
+                      : TextButton.icon(
+                        onPressed:
+                            () => _markDone(context, (cubit) => cubit.completeResource(resource.id), l10n.progressDone),
+                        icon: const Icon(Icons.check_rounded),
+                        label: Text(l10n.actionMarkDone),
                       ),
-                    ),
-                  )
-                else
-                  TextButton.icon(
-                    onPressed:
-                        () => _markDone(context, (cubit) => cubit.completeResource(resource.id), l10n.progressDone),
-                    icon: const Icon(Icons.check_rounded),
-                    label: Text(l10n.actionMarkDone),
-                  ),
-              ],
             ),
           ),
         ],

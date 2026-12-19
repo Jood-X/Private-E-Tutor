@@ -35,7 +35,7 @@ whitespace, and bento tiles on dashboards.
 | accent-text | `#B45309` | Amber text on white 5.02:1 |
 | background / surface | `#F4F7F6` / `#FFFFFF` | — |
 | ink / muted | `#0F172A` / `#475569` | 16.6:1 / 7.0:1 on background |
-| success / warning / error | `#15803D` / `#B45309` / `#DC2626` | ≥ 4.8:1 on white, always paired with an icon and text |
+| success / warning / error | `#15803D` / `#B45309` / `#B91C1C` | ≥ 4.6:1 on the page background (error ≥ 5.3:1 on every surface; `#DC2626` was 4.48:1 on the background, changed in Phase 7b.2), always paired with an icon and text |
 | input border | `#64748B` | ≥ 3:1 non-text contrast |
 | dark mode (post-MVP) | primary `#2DD4BF` on `#0B1514` | 9.97:1. Tokens are defined from day one. |
 
@@ -68,5 +68,7 @@ inputs, 18–20 for cards. **Icons:** Lucide line icons at a 1.75 stroke. Never 
 ## Pre-delivery gate (per UI phase)
 
 The skill's `pro-rules.md` checklist runs on every UI phase: small phone (375 px) and landscape,
-largest text size, reduced motion, 48 dp targets, safe areas, screen-reader order and labels, both
-locales, and dark-mode contrast once dark mode is enabled.
+largest text size, reduced motion, 48 dp targets, safe areas, both locales, and dark-mode contrast once dark
+mode is enabled. Screen readers are not supported (D40), so screen-reader order and labels are not part of the gate.
+`mobile/test/accessibility/accessibility_sweep_test.dart` checks tap targets, contrast and 200% text on every main
+screen in both languages; new screens should be added to it.

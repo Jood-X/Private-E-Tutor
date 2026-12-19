@@ -126,7 +126,7 @@ class _Form extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Semantics(header: true, child: Text(title, style: textTheme.titleMedium)),
+          Text(title, style: textTheme.titleMedium),
           if (help != null) Text(help, style: textTheme.bodySmall?.copyWith(color: AppColors.inkMuted)),
         ],
       ),
@@ -283,38 +283,34 @@ class _Summary extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
     final slots = state.slots;
-    return Semantics(
-      container: true,
-      liveRegion: true,
-      child: DecoratedBox(
-        decoration: const BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.all(AppRadii.card)),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(l10n.bookingPerWeek(slots.length), style: textTheme.titleMedium),
-              for (final slot in slots) ...[
+    return DecoratedBox(
+      decoration: const BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.all(AppRadii.card)),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.bookingPerWeek(slots.length), style: textTheme.titleMedium),
+            for (final slot in slots) ...[
+              Text(
+                '${dayName(context, slot.day)} · '
+                '${timeRangeLabel(context, slot.start, slot.start + slot.durationMinutes)}',
+                style: textTheme.bodyMedium,
+              ),
+              // When the student's own clock differs from the teacher's, say what time it is for them.
+              if (_localIfDifferent(state.firstStarts[slot.day], slot) case final local?)
                 Text(
-                  '${dayName(context, slot.day)} · '
-                  '${timeRangeLabel(context, slot.start, slot.start + slot.durationMinutes)}',
-                  style: textTheme.bodyMedium,
-                ),
-                // When the student's own clock differs from the teacher's, say what time it is for them.
-                if (_localIfDifferent(state.firstStarts[slot.day], slot) case final local?)
-                  Text(
-                    l10n.bookingYourTime(
-                      '${dayName(context, local.weekday % 7)} · '
-                      '${timeRangeLabel(context, local.hour * 60 + local.minute, local.hour * 60 + local.minute + slot.durationMinutes)}',
-                    ),
-                    style: textTheme.bodySmall?.copyWith(color: AppColors.primaryStrong),
+                  l10n.bookingYourTime(
+                    '${dayName(context, local.weekday % 7)} · '
+                    '${timeRangeLabel(context, local.hour * 60 + local.minute, local.hour * 60 + local.minute + slot.durationMinutes)}',
                   ),
-              ],
-              if (slots.isNotEmpty) Text(l10n.bookingTotal(state.lessonCount), style: textTheme.bodyMedium),
-              const SizedBox(height: AppSpacing.xs),
-              InfoLine(icon: Icons.info_outline, text: l10n.bookingNothingReserved, color: AppColors.primaryStrong),
+                  style: textTheme.bodySmall?.copyWith(color: AppColors.primaryStrong),
+                ),
             ],
-          ),
+            if (slots.isNotEmpty) Text(l10n.bookingTotal(state.lessonCount), style: textTheme.bodyMedium),
+            const SizedBox(height: AppSpacing.xs),
+            InfoLine(icon: Icons.info_outline, text: l10n.bookingNothingReserved, color: AppColors.primaryStrong),
+          ],
         ),
       ),
     );

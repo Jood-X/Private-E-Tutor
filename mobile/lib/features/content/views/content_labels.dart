@@ -58,7 +58,7 @@ class LoadableView<T> extends StatelessWidget {
         onRetry: onRetry,
       );
     }
-    return AppSkeletonList(semanticLabel: l10n.commonLoading);
+    return const AppSkeletonList();
   }
 }
 

@@ -85,7 +85,7 @@ class StudyChoices extends StatelessWidget {
             onRetry: cubit.load,
           )
         else if (state.optionsStatus != LoadStatus.loaded)
-          AppSkeletonList(semanticLabel: l10n.commonLoading, itemCount: 2, itemHeight: AppSizes.minTouchTarget)
+          const AppSkeletonList(itemCount: 2, itemHeight: AppSizes.minTouchTarget)
         else ...[
           _PillGroup(
             label: l10n.onboardingGradeLabel,
@@ -139,7 +139,7 @@ class _SubjectsSection extends StatelessWidget {
             ),
         ],
       ),
-      _ => AppSkeletonList(semanticLabel: l10n.commonLoading, itemCount: 2, itemHeight: AppSizes.minTouchTarget),
+      _ => const AppSkeletonList(itemCount: 2, itemHeight: AppSizes.minTouchTarget),
     };
 
     return Column(

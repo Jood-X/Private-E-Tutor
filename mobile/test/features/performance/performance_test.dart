@@ -93,11 +93,6 @@ void main() {
       expect(find.text('Needs work'), findsOneWidget);
       expect(find.text('1 of 4 right'), findsOneWidget);
 
-      // Each row is one sentence for screen readers.
-      final semantics = tester.ensureSemantics();
-      expect(find.bySemanticsLabel('Energy, 25%, Needs work, 1 of 4 right'), findsOneWidget);
-      semantics.dispose();
-
       await tester.scrollUntilVisible(find.text('Unit: Motion'), 200, scrollable: find.byType(Scrollable).first);
       expect(find.text('Too early to tell'), findsOneWidget);
     });

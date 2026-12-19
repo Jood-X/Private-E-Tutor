@@ -40,4 +40,8 @@ abstract final class AppShadows {
 abstract final class AppDurations {
   static const fast = Duration(milliseconds: 150);
   static const medium = Duration(milliseconds: 250);
+
+  /// [duration], or no animation when the user turned animations off in the system settings.
+  static Duration of(BuildContext context, Duration duration) =>
+      MediaQuery.disableAnimationsOf(context) ? Duration.zero : duration;
 }

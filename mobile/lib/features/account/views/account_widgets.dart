@@ -83,21 +83,18 @@ class _ResendCodeButtonState extends State<ResendCodeButton> {
     return Column(
       children: [
         if (_sent)
-          Semantics(
-            liveRegion: true,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.check_circle_outline, color: AppColors.success, size: AppSizes.iconMd),
-                const SizedBox(width: AppSpacing.xs),
-                Flexible(
-                  child: Text(
-                    l10n.accountCodeResent,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.onSuccessSoft),
-                  ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.check_circle_outline, color: AppColors.success, size: AppSizes.iconMd),
+              const SizedBox(width: AppSpacing.xs),
+              Flexible(
+                child: Text(
+                  l10n.accountCodeResent,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.onSuccessSoft),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         Center(
           child: TextButton(

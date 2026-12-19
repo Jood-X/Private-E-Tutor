@@ -14,25 +14,19 @@ class AppChoicePill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textStyle = Theme.of(context).textTheme.titleSmall;
-    return Semantics(
-      selected: selected,
-      button: true,
-      excludeSemantics: true,
-      label: label,
-      child: Material(
-        color: selected ? AppColors.primary : AppColors.surface,
-        shape: StadiumBorder(side: BorderSide(color: selected ? AppColors.primary : AppColors.border, width: 1.5)),
-        child: InkWell(
-          customBorder: const StadiumBorder(),
-          onTap: onPressed,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: AppSizes.minTouchTarget),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-              child: Center(
-                widthFactor: 1,
-                child: Text(label, style: textStyle?.copyWith(color: selected ? AppColors.onPrimary : AppColors.ink)),
-              ),
+    return Material(
+      color: selected ? AppColors.primary : AppColors.surface,
+      shape: StadiumBorder(side: BorderSide(color: selected ? AppColors.primary : AppColors.border, width: 1.5)),
+      child: InkWell(
+        customBorder: const StadiumBorder(),
+        onTap: onPressed,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: AppSizes.minTouchTarget),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            child: Center(
+              widthFactor: 1,
+              child: Text(label, style: textStyle?.copyWith(color: selected ? AppColors.onPrimary : AppColors.ink)),
             ),
           ),
         ),

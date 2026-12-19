@@ -156,7 +156,7 @@ void main() {
       await form.close();
     });
 
-    testWidgets('unavailable days and taken times are labelled; the summary says nothing is reserved', (tester) async {
+    testWidgets('unavailable days and taken times are marked; the summary says nothing is reserved', (tester) async {
       final scheduling = FakeStudentSchedulingRepository();
       var booked = false;
       await pumpScreen(
@@ -170,12 +170,14 @@ void main() {
 
       expect(find.text("Times are in the teacher's time zone (Asia/Amman)."), findsOneWidget);
       expect(find.text('Not available'), findsNWidgets(5)); // only Sunday and Tuesday are open
-      expect(find.bySemanticsLabel('Mon, Not available'), findsOneWidget);
 
       await tester.tap(find.text('Sun'));
       await tester.pumpAndSettle();
       expect(find.text('Start time on Sunday'), findsOneWidget);
-      expect(find.bySemanticsLabel('5:00 PM, Booked'), findsOneWidget);
+      expect(
+        find.descendant(of: find.widgetWithText(SlotChip, '5:00 PM'), matching: find.text('Booked')),
+        findsOneWidget,
+      );
 
       await tester.ensureVisible(find.text('4:00 PM'));
       await tester.tap(find.text('4:00 PM'));
