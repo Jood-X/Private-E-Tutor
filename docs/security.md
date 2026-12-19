@@ -105,7 +105,7 @@ Living document: each phase updates the "Implemented" and "Open risks" sections.
 | Double booking is prevented by the database: every session holds one row per 15-minute cell for the teacher and the student, keyed (user, cell start); a clash fails the whole transaction (409) | `SlotReservation` key, `BookingService.ApproveAsync`, `SessionService.RescheduleAsync` | `SecondApprovalForTheSameTime_…`, `ParallelApprovals_ForTheSameTime_OnlyOneCommits`, `Sessions_CanBeCancelledAndRescheduled_…` |
 | Only the course's teacher sees and decides its requests and sessions; students see only their own (404 otherwise); a request's course must belong to its teacher (composite foreign key) | `BookingService`, `SessionService`, `SchedulingConfigurations` | `Approval_MaterializesSessions_…`, `Request_IsCheckedAgainstAvailability_…` |
 | Meeting links must be https; the app opens https links only | `ApproveBookingRequestValidator`, `openMeeting` | unit and widget tests |
-| Schedules are private (`private, no-store`) | `SchedulingController` (every action calls `NoStore()`) | not covered by a test yet |
+| Schedules are private (`private, no-store`) | `SchedulingController` (every action calls `NoStore()`); since 7b.1 every response defaults to `no-store` | `PrivateResponses_AreNotCached_…` (7b.1) |
 
 ## Implemented (Phase 7a.1, accounts and files)
 
@@ -128,6 +128,25 @@ Living document: each phase updates the "Implemented" and "Open risks" sections.
 | Account deletion needs the password again; sign-in data, names and free text are erased, sessions revoked, records anonymised | `AccountDataService.DeleteAsync`, `IdentityService.EraseAsync` | `Delete_NeedsThePassword_ThenErasesTheAccount_…` |
 | Guardian consent for under-18 students: unguessable link (stored hashed, 14 days), plain HTML page with a strict CSP, POST to agree; joining courses and booking blocked until then | `GuardianConsentService`, `ConsentController` | `GuardianConsentTests` (3) |
 
+## Implemented (Phase 7b.1, security review)
+
+| Control | Where | Tested by |
+|---|---|---|
+| No known vulnerable packages: Microsoft packages on 10.0.16 and the transitive `Microsoft.Bcl.Cryptography` pinned to its patched release (GHSA-jhxf-6qff-p2jg, GHSA-47j5-f64q-w7xc, GHSA-fq9x-gv3c-8fxr); NuGet audit fails the build on new advisories | `Directory.Packages.props` (transitive pinning on) | `dotnet list package --vulnerable` (clean); the build itself |
+| Every endpoint's access rule is an explicit choice: public endpoints must be on a list, `/teacher/` needs the teacher policy, `/learning/` the student policy, and anything open to every signed-in user must be listed | conventions | `EndpointAuthorizationTests` |
+| Every response defaults to `Cache-Control: no-store` and `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'` (an action's own values win; the guardian page has its own CSP, now with `frame-ancestors 'none'`) | `AddResponseHeadersAsync` | `Responses_CarrySecurityAndTraceHeaders`, `PrivateResponses_AreNotCached_…` |
+| Request bodies are limited to 1 MB; only the upload endpoints allow more (lesson PDFs 21 MB, submission files 11 MB, including form overhead) | `Program.cs` (Kestrel), `[RequestSizeLimit]` | manual: a 2 MB login body gets 413 with the error envelope, a 3 MB lesson PDF still uploads (Kestrel only; the test host doesn't enforce it) |
+| Android: no cloud backup or device transfer of app data (tokens are keystore-bound) | `AndroidManifest.xml`, `data_extraction_rules.xml` | release build |
+| Android release signing from the owner's `key.properties` (never committed; `*.jks`, `*.keystore` ignored) | `app/build.gradle.kts` | release build |
+| Release builds refuse a non-https API address | `AppConfig.checked` | `app_config_test` |
+
+Reviewed without changes: ownership filters in the 7a endpoints (resource order, topic rename, booking preview),
+HTML encoding in the emails and the guardian page, rate limits on every credential, code and consent endpoint,
+JWT validation, the dev seed refusing non-Development environments, app logging (warnings and above only in
+release, no bodies), the YouTube WebView (navigation limited to the embed page; links open outside), and the git
+history (no secrets, only test fixtures). Flutter packages have no published advisories (`flutter pub outdated`);
+major-version updates are left for after the MVP.
+
 ## Planned (by phase)
 
 | Phase | Control |
@@ -139,6 +158,9 @@ Living document: each phase updates the "Implemented" and "Open risks" sections.
 * **Unconfirmed emails can still use the app (D35):** a student can register with an address they don't own until
   they are asked to confirm it; teachers can't be verified without confirming. Production also needs the owner's
   email provider (`Email:Mode=Smtp`).
+* **Access tokens live up to 15 minutes:** a password reset or account deletion revokes refresh tokens at once, but an
+  access token already issued stays valid until it expires (15 minutes, D17). Checking the account on every request
+  would cost a database read per call; revisit if shorter revocation is needed.
 * **Lockout reveals that an account exists:** a locked-out response (`auth.locked_out`) is only returned for real
   accounts. Accepted trade-off for a clearer user message; revisit if enumeration becomes a concern.
 * **Lockout can be used to annoy a known user** (5 wrong passwords lock them out for 15 minutes). The per-IP

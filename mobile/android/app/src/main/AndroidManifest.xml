@@ -1,7 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- The app talks to the API. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- No cloud backup: the sign-in tokens are tied to this device's keystore and can't be restored elsewhere. -->
     <application
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:label="E-Tutor"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">

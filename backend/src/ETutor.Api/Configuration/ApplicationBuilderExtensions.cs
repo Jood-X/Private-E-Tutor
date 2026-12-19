@@ -34,6 +34,17 @@ internal static class ApplicationBuilderExtensions
             app.UseHttpsRedirection();
         }
 
+        // Development only. Before authentication: the deny-by-default fallback would otherwise answer 401.
+        if (app.Environment.IsDevelopment())
+        {
+            var productName = app.Services.GetRequiredService<IOptions<BrandingOptions>>().Value.ProductName;
+            app.UseSwaggerUI(options =>
+            {
+                options.SwaggerEndpoint("/openapi/v1.json", $"{productName} API v1");
+                options.DocumentTitle = $"{productName} API";
+            });
+        }
+
         app.UseRequestLocalization();
         app.UseCors(ServiceCollectionExtensions.CorsPolicyName);
         app.UseAuthentication();
@@ -46,19 +57,16 @@ internal static class ApplicationBuilderExtensions
 
         if (app.Environment.IsDevelopment())
         {
-            var productName = app.Services.GetRequiredService<IOptions<BrandingOptions>>().Value.ProductName;
             app.MapOpenApi().AllowAnonymous();
-            app.UseSwaggerUI(options =>
-            {
-                options.SwaggerEndpoint("/openapi/v1.json", $"{productName} API v1");
-                options.DocumentTitle = $"{productName} API";
-            });
         }
 
         return app;
     }
 
-    /// <summary>Adds the trace ID and baseline security headers to every response.</summary>
+    /// <summary>
+    /// Adds the trace ID and baseline security headers to every response. Responses are not cached and may not load
+    /// anything unless the endpoint says otherwise (an action's own Cache-Control or Content-Security-Policy wins).
+    /// </summary>
     private static Task AddResponseHeadersAsync(HttpContext context, Func<Task> next)
     {
         context.Response.OnStarting(() =>
@@ -68,6 +76,17 @@ internal static class ApplicationBuilderExtensions
             headers.XContentTypeOptions = "nosniff";
             headers.XFrameOptions = "DENY";
             headers["Referrer-Policy"] = "no-referrer";
+            if (!headers.ContainsKey("Cache-Control"))
+            {
+                headers.CacheControl = "no-store";
+            }
+
+            // Swagger UI (development only) needs its scripts and styles.
+            if (!headers.ContainsKey("Content-Security-Policy") && !context.Request.Path.StartsWithSegments("/swagger"))
+            {
+                headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'";
+            }
+
             return Task.CompletedTask;
         });
         return next();

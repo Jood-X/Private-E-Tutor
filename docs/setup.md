@@ -137,6 +137,32 @@ Mobile (from `mobile/`):
 
 Plain HTTP is allowed **only in Android debug builds** (`android/app/src/debug/AndroidManifest.xml`). Release builds require HTTPS.
 
+## Release build
+
+**App (Android).** A release build needs the API's https address and the owner's upload key:
+
+1. Create the upload key once and keep it safe (losing it means you can't update the app in the store):
+   `keytool -genkey -v -keystore $HOME\etutor-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload`
+2. Create `mobile/android/key.properties` (ignored by git, like every `*.jks`):
+
+   ```properties
+   storeFile=C:/Users/<you>/etutor-upload.jks
+   storePassword=<password>
+   keyAlias=upload
+   keyPassword=<password>
+   ```
+
+3. Build: `flutter build appbundle --dart-define=API_BASE_URL=https://<your-api-host>` (or `flutter build apk`).
+
+Without `key.properties` the build is signed with the debug key (Gradle prints a warning); such a build can't be
+published. A release build refuses to start if `API_BASE_URL` isn't https. The app turns off Android backups:
+sign-in tokens are tied to the phone's keystore and can't be restored on another phone (users sign in again).
+
+**API.** Run on the latest .NET 10 runtime patch (security fixes ship as patches: at least 10.0.16 since Phase 7b.1;
+`dotnet --list-runtimes`). Check packages before each release with
+`dotnet list backend/ETutor.slnx package --vulnerable --include-transitive`; the build already fails on known
+vulnerable packages (NuGet audit, warnings as errors). Request bodies are limited to 1 MB except the upload endpoints.
+
 ## Troubleshooting
 
 | Symptom | Cause and fix |

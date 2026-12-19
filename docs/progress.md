@@ -1,5 +1,46 @@
 # Progress
 
+## Phase 7b.1: Security review (2026-12-19)
+
+### Implemented and tested
+* Vulnerable packages fixed: `dotnet list package --vulnerable` reported a high-severity advisory in
+  `Microsoft.Bcl.Cryptography` 10.0.2 (via SqlClient and IdentityModel) and two in the Identity packages 10.0.15.
+  All Microsoft packages moved to 10.0.16, IdentityModel to 8.25.0, and `Microsoft.Bcl.Cryptography` is pinned to
+  10.0.16 with central transitive pinning. The scan is now clean. (The build would have failed on the next restore
+  anyway: NuGet audit warnings are errors.)
+* Endpoint inventory test: every endpoint must be public on purpose (listed), or need a role policy (`/teacher/` the
+  teacher policy, `/learning/` the student policy), or be listed as open to any signed-in user (`/me`, `/resources/`).
+* Every response now defaults to `Cache-Control: no-store` and `Content-Security-Policy: default-src 'none';
+  frame-ancestors 'none'`; endpoints that set their own keep them. The guardian page's CSP adds
+  `frame-ancestors 'none'`. This also closes the Phase 6 gap "schedule `no-store` not covered by a test".
+* Request bodies are capped at 1 MB (Kestrel); the two upload endpoints keep their own larger limits. A
+  `Kestrel:Limits` entry in appsettings was tried first and had no effect, so the limit is set in `Program.cs`.
+* Swagger UI works again in development: it sat after authorization, so the deny-by-default fallback answered 401.
+* Android: backups and device transfer are off (tokens are keystore-bound); release signing reads the owner's
+  `android/key.properties` (falls back to the debug key with a Gradle warning); `*.jks` and `*.keystore` are ignored.
+* App: a release build refuses to start without an https `API_BASE_URL`.
+* `docs/setup.md` has a new "Release build" section (upload key, `key.properties`, https address, .NET patch level).
+
+### Reviewed, no change needed
+Ownership filters in the 7a endpoints, HTML encoding in the emails and the guardian page, rate limits on every
+credential, code and consent endpoint, JWT validation, the dev seed (Development only), app logging, the YouTube
+WebView's navigation rules, and the git history (no secrets; only test fixtures). Flutter packages: no published
+advisories; several are a major version behind (`file_picker`, `go_router`, `flutter_secure_storage`, `intl`),
+left for after the MVP (D39).
+
+### Checks run
+| Check | Result |
+|---|---|
+| `dotnet list package --vulnerable --include-transitive` | before: 3 advisories (1 high via transitive packages, plus Identity); after: none in any project |
+| `scripts/check-all.ps1` | all passed: backend **191 unit + 137 integration** (+1 endpoint inventory, +1 default `no-store`; header test extended), mobile analyze clean, **183 tests** (+2 release API address) |
+| Running API (Kestrel) | 2 MB login body: 413 with the error envelope; 3 MB lesson PDF as the test teacher: 201 (then deleted); catalog response carries `no-store` and the CSP; `/swagger` 200 |
+| `flutter build apk --release` (https API address) | built (58.5 MB); `aapt` shows `allowBackup=false`, `fullBackupContent=false`, the data extraction rules, not debuggable; the APK installed and opened on the `flutter_emulator` AVD at the welcome screen |
+
+### Not verified
+* Signing with a real upload key (needs the owner's key; the fallback path was used).
+* The production .NET runtime patch level: this machine has the 10.0.15 runtime; the app's packages are patched,
+  but hosting must run 10.0.16 or later (owner's deployment step).
+
 ## Phase 7a.4: Personal data and catalog (2026-12-19)
 
 ### Implemented and tested

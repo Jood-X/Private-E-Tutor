@@ -18,6 +18,9 @@ try
         .ReadFrom.Services(services)
         .Enrich.FromLogContext());
 
+    // Request bodies are small JSON; only the upload endpoints allow more (their own [RequestSizeLimit]).
+    builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = MaxJsonRequestBytes);
+
     builder.Services
         .AddApplication()
         .AddInfrastructure(builder.Configuration)
@@ -63,4 +66,8 @@ finally
 }
 
 /// <summary>Entry point; public so integration tests can host the API with WebApplicationFactory.</summary>
-public partial class Program;
+public partial class Program
+{
+    /// <summary>Largest request body outside the upload endpoints (1 MB).</summary>
+    public const long MaxJsonRequestBytes = 1024 * 1024;
+}

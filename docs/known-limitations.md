@@ -21,6 +21,8 @@ Updated at the end of every phase. Items move to "Resolved" with the phase that 
 
 ### Needs the owner (nothing else blocks)
 * Production accounts at deployment: email provider (SMTP, D35), hosting and file storage (L12), a ClamAV scanner (container), optional YouTube API key (L15).
+* Release: an Android upload key in `mobile/android/key.properties` and the API's https address (setup.md, "Release
+  build"); hosting on the .NET 10.0.16 runtime or later (Phase 7b.1).
 * Legal review of minors' data per country before launch (security.md). The technical side (guardian consent, account
   deletion, data export) is done (Phase 7a.4, D38).
 * Optional: a physical Android phone for testing (L6); a Mac for iOS (after MVP).

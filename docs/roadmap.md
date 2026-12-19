@@ -11,7 +11,7 @@
 | 5b | Assessments: question bank, quizzes and mock exams, assignments and grading, topic analytics | **Done** (quizzes and exams, assignments, performance by topic; see `progress.md`) |
 | 6 | Scheduling: availability, booking requests with auto-enrollment, recurring bookings, sessions, DB-enforced conflict prevention, time zones | **Done** (see `progress.md`) |
 | 7a | Close the gaps (D34): email verification, password reset and profile screens (D21); file scanning and storage abstraction; teacher verification command; forwarded headers; catalog review; lesson PDFs, Markdown notes and course editing in the app; assessment settings in the app; schedule badge and time-off handling; guardian consent, account deletion and data export | **Done**: **7a.1** (accounts, file scanning and cleanup, teacher command, forwarded headers), **7a.2 done** (lesson PDFs, Markdown notes, course editing, assessment settings, lesson quizzes count), **7a.3 done** (schedule badge, time off cancels lessons, request again, student's own time, daily video re-check), **7a.4 done** (data export, account deletion, guardian consent, Tawjihi fields); see `progress.md` |
-| 7b | Release preparation: security review, accessibility audit, performance checks, clean-machine setup test | |
+| 7b | Release preparation (D39): security review, accessibility audit, performance checks, clean-machine setup test | **In progress**: **7b.1 done** (security review); 7b.2 accessibility, 7b.3 performance, 7b.4 clean-machine setup to come |
 
 Post-MVP candidates: teacher web dashboard (Flutter web), iOS, dark mode, push notifications, messaging,
 cloud video provider with signed playback, payments, AI features.

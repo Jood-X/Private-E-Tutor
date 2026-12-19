@@ -36,7 +36,7 @@ public sealed class ConsentController(GuardianConsentService consents) : Control
     private ContentResult Page(ConsentPageModel? model, bool confirmed)
     {
         Response.Headers.CacheControl = "no-store";
-        Response.Headers["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'";
+        Response.Headers["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'";
         var arabic = model?.Language == "ar";
         string T(string en, string ar) => WebUtility.HtmlEncode(arabic ? ar : en);
         var product = WebUtility.HtmlEncode(model?.ProductName ?? "E-Tutor");

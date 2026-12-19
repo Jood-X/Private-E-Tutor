@@ -100,6 +100,20 @@ public sealed class ApiConventionsTests(ApiFactory factory)
         Assert.Equal("DENY", response.Headers.GetValues("X-Frame-Options").Single());
         Assert.Equal("no-referrer", response.Headers.GetValues("Referrer-Policy").Single());
         Assert.Matches("^[0-9a-f]{32}$", response.Headers.GetValues("X-Trace-Id").Single());
+        Assert.True(response.Headers.CacheControl?.NoStore);
+        Assert.Equal("default-src 'none'; frame-ancestors 'none'", response.Headers.GetValues("Content-Security-Policy").Single());
+    }
+
+    [Fact]
+    public async Task PrivateResponses_AreNotCached_EvenWhereTheActionSaysNothing()
+    {
+        var client = await SignedInClientAsync();
+
+        foreach (var path in new[] { "/api/v1/me", "/api/v1/learning/sessions", "/api/v1/learning/bookings" })
+        {
+            var response = await client.GetAsync(path);
+            Assert.True(response.Headers.CacheControl?.NoStore, path);
+        }
     }
 
     [Fact]
